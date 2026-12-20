@@ -139,3 +139,11 @@ body[data-pre-view="dashboard"] .pre-dashboard { gap:13px; }
 body[data-pre-view="registro"] .pre-general-register, body[data-pre-view="anulaciones"] .pre-modal { gap:12px; }
 body[data-pre-view="registro"] .pre-general-register>.pre-table-wrap, body[data-pre-view="anulaciones"] .pre-modal>.pre-table-wrap { flex:1; min-width:0; max-height:calc(100vh - 330px); }
 body[data-pre-view] .pre-modal>header { flex:0 0 auto; }
+body[data-pre-view="dashboard"] #preDashboardModal>.pre-modal>header,
+body[data-pre-view] #preDashboardRefresh,
+body[data-pre-view] #preDashboardClose,
+body[data-pre-view] #preCloseList,
+body[data-pre-view] #preCloseListBottom,
+body[data-pre-view] #preCancellationsRefresh,
+body[data-pre-view] #preCancellationsClose,
+body[data-pre-view] #preCancellationsModal .pre-dashboard-tools { display:none!important; }
