@@ -125,7 +125,7 @@
 
         if (navState.isCollaborator) {
           if (status) {
-            status.querySelector('strong').textContent = `Sesión verificada en Supabase · ${profile.full_name}`;
+            status.querySelector('strong').textContent = `Sesión verificada · ${profile.full_name}`;
             status.querySelector('p').textContent = 'Tu acceso muestra únicamente los módulos asignados por Administración. Todas tus operaciones quedan sincronizadas en tiempo real.';
           }
           return;
@@ -150,7 +150,7 @@
         });
         document.querySelectorAll('.stat-card small').forEach(label => { label.textContent = 'Dato real de Supabase'; });
         if (badge) badge.textContent = '● Conectado a Supabase';
-        status.querySelector('strong').textContent = 'Sesión verificada en Supabase';
+        status.querySelector('strong').textContent = 'Sesión verificada';
         status.querySelector('p').textContent = `Sesión activa como ${profile.full_name} (${profile.role}). Los módulos visibles responden a su matriz de permisos.`;
         return;
       }

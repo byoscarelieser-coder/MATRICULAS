@@ -1,0 +1,234 @@
+/* ============================================================================
+   MATRÍCULA CLM 2027 — CAPA DE MOVIMIENTO E INTERACTIVIDAD
+   Solo agrega animaciones suaves. No oculta, no borra ni reordena nada.
+   Se desactiva al imprimir y si el usuario prefiere menos movimiento.
+   ============================================================================ */
+
+:root {
+  --clm-ease: cubic-bezier(.22, .9, .32, 1);
+  --clm-ease-pop: cubic-bezier(.34, 1.4, .64, 1);
+}
+
+/* ---------- Entradas suaves (fill-mode backwards: al terminar no queda transform) ---------- */
+@keyframes clmFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes clmFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes clmPop {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes clmSlideRight {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes clmPulseValue {
+  0%   { transform: scale(1);    color: inherit; }
+  35%  { transform: scale(1.14); color: #00AEEF; }
+  100% { transform: scale(1);    color: inherit; }
+}
+@keyframes clmRipple {
+  from { transform: translate(-50%, -50%) scale(0); opacity: .38; }
+  to   { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+@keyframes clmLiveDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .45); }
+  50%      { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+}
+@keyframes clmShimmer {
+  from { background-position: -200% 0; }
+  to   { background-position: 200% 0; }
+}
+
+.clm-reveal {
+  animation: clmFadeUp .55s var(--clm-ease) backwards;
+  animation-delay: calc(var(--clm-i, 0) * 55ms);
+}
+
+.topbar,
+.app-topbar,
+.pre-subnav {
+  animation: clmFadeIn .45s ease backwards;
+}
+
+.sidebar-nav .nav-link {
+  animation: clmSlideRight .45s var(--clm-ease) backwards;
+  animation-delay: calc(var(--clm-i, 0) * 35ms);
+}
+
+/* ---------- Tarjetas: elevación al pasar el mouse ---------- */
+.module-card,
+.stat-card,
+.guide-card,
+.enrollment-sector-card,
+.enrollment-total-card,
+.perm-user-card,
+.pre-dashboard-block {
+  transition:
+    transform .28s var(--clm-ease),
+    box-shadow .28s var(--clm-ease),
+    border-color .28s ease;
+}
+.module-card:hover,
+.stat-card:hover,
+.guide-card:hover,
+.enrollment-sector-card:hover,
+.enrollment-total-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px -14px rgba(21, 87, 140, .35);
+  border-color: rgba(0, 174, 239, .45);
+}
+.perm-user-card:hover,
+.pre-dashboard-block:hover {
+  box-shadow: 0 12px 26px -16px rgba(21, 87, 140, .32);
+}
+
+/* Icono de la tarjeta del panel se mueve levemente */
+.module-card svg,
+.module-card .module-icon {
+  transition: transform .35s var(--clm-ease-pop);
+}
+.module-card:hover svg,
+.module-card:hover .module-icon {
+  transform: scale(1.12) rotate(-4deg);
+}
+
+/* ---------- Menú lateral ---------- */
+.nav-link {
+  transition: background-color .2s ease, color .2s ease, padding-left .25s var(--clm-ease);
+}
+.nav-link .nav-icon {
+  transition: transform .25s var(--clm-ease-pop);
+}
+.nav-link:hover .nav-icon {
+  transform: translateX(3px) scale(1.08);
+}
+
+/* ---------- Botones: respuesta al toque ---------- */
+.action-btn,
+.panel-btn,
+.pre-action,
+.logout-button,
+.btn-refresh,
+.btn-release-session,
+button[type="submit"] {
+  transition:
+    transform .16s ease,
+    box-shadow .22s ease,
+    filter .2s ease,
+    background-color .2s ease;
+}
+.action-btn:not(:disabled):hover,
+.panel-btn:not(:disabled):hover,
+.pre-action:not(:disabled):hover,
+.logout-button:hover,
+.btn-refresh:not(:disabled):hover,
+.btn-release-session:hover,
+button[type="submit"]:not(:disabled):hover {
+  filter: brightness(1.05);
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .35);
+}
+.action-btn:not(:disabled):active,
+.panel-btn:not(:disabled):active,
+.pre-action:not(:disabled):active,
+.logout-button:active,
+.btn-refresh:not(:disabled):active,
+.btn-release-session:active,
+button[type="submit"]:not(:disabled):active {
+  transform: scale(.97);
+}
+
+.clm-ripple-host { overflow: hidden; }
+.clm-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: currentColor;
+  animation: clmRipple .6s ease-out forwards;
+}
+
+/* ---------- Campos: foco con brillo institucional ---------- */
+.filter-field input,
+.filter-field select,
+.form-group input,
+.form-group select {
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.filter-field input:focus,
+.filter-field select:focus,
+.form-group input:focus,
+.form-group select:focus {
+  box-shadow: 0 0 0 3px rgba(0, 174, 239, .18);
+}
+
+/* ---------- Tablas: fila resaltada ---------- */
+.report-table tbody tr,
+.pre-wide-table tbody tr {
+  transition: background-color .18s ease;
+}
+.report-table tbody tr:hover,
+.pre-wide-table tbody tr:hover {
+  background-color: rgba(0, 174, 239, .07);
+}
+
+/* ---------- Ventanas (modales) aparecen con efecto ---------- */
+.db-modal-backdrop:not([hidden]),
+.pre-modal-backdrop:not([hidden]) {
+  animation: clmFadeIn .22s ease backwards;
+}
+.db-modal-backdrop:not([hidden]) .db-modal,
+.pre-modal-backdrop:not([hidden]) .pre-modal {
+  animation: clmPop .32s var(--clm-ease-pop) backwards;
+}
+
+/* ---------- Indicador "conectado" con latido ---------- */
+.connection-status,
+.conn-pill {
+  transition: background-color .3s ease, color .3s ease;
+}
+.clm-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  vertical-align: middle;
+  animation: clmLiveDot 1.8s ease-in-out infinite;
+}
+
+/* ---------- Valor que cambia en tiempo real ---------- */
+.clm-value-pulse {
+  display: inline-block;
+  animation: clmPulseValue .7s var(--clm-ease);
+}
+
+/* ---------- Texto "Cargando…" con brillo ---------- */
+.empty-cell {
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 174, 239, .06) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: clmShimmer 2.2s linear infinite;
+}
+
+/* ---------- Accesibilidad e impresión ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media print {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .clm-ripple,
+  .clm-live-dot { display: none !important; }
+  .empty-cell { background: none !important; }
+}
