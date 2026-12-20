@@ -1,14 +1,20 @@
 
 :root {
-    --navy: #142b4a;
-    --navy-light: #1d3b60;
-    --blue: #2463a6;
-    --cyan: #19a7b8;
-    --background: #f3f6fa;
+    --inatec-celeste: #00aeef;
+    --inatec-azul: #15578c;
+    --inatec-azul-dark: #0b3156;
+    --inatec-magenta: #e6007e;
+    --inatec-verde: #7cb342;
+    --inatec-stripe: linear-gradient(90deg, #00aeef 0%, #15578c 35%, #e6007e 68%, #7cb342 100%);
+    --navy: #0c355d;
+    --navy-light: #15578c;
+    --blue: #15578c;
+    --cyan: #00aeef;
+    --background: #f3f7fb;
     --white: #ffffff;
-    --text: #26364b;
-    --muted: #8190a3;
-    --border: #e7edf3;
+    --text: #1c3148;
+    --muted: #64748b;
+    --border: #dfe8f1;
 }
 
 * {
@@ -38,7 +44,8 @@ body {
     width: 255px;
     flex: 0 0 255px;
     height: 100vh;
-    background: var(--navy);
+    background: linear-gradient(180deg, #0a2d50 0%, #114373 60%, #15578c 100%);
+    border-top: 3px solid #00aeef;
     color: white;
     padding: 26px 18px;
     display: flex;
@@ -197,6 +204,8 @@ body.sidebar-collapsed .sidebar {
     z-index: 15;
     min-height: 76px;
     background: white;
+    border-top: 3px solid transparent;
+    border-image: var(--inatec-stripe) 1;
     border-bottom: 1px solid var(--border);
     padding: 12px 28px;
     display: flex;
@@ -275,7 +284,9 @@ body.sidebar-collapsed .sidebar {
 }
 
 .welcome {
-    background: linear-gradient(115deg, #17365c, #246c9d);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(115deg, #0c355d 0%, #15578c 55%, #0092cc 100%);
     color: white;
     padding: 30px;
     border-radius: 14px;
@@ -283,12 +294,24 @@ body.sidebar-collapsed .sidebar {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 34px;
+    box-shadow: 0 12px 30px rgba(21, 87, 140, 0.18);
+}
+
+.welcome::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: var(--inatec-stripe);
 }
 
 .eyebrow {
-    font-size: 10px;
-    letter-spacing: 2px;
-    color: #b9dff0;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: #9be4ff;
 }
 
 .welcome h2 {

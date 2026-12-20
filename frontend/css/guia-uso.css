@@ -1,6 +1,7 @@
 .guide-page { max-width: 1220px; margin: 0 auto; }
-.guide-hero { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:30px 32px; border-radius:16px; color:#fff; background:linear-gradient(125deg,#10243d,#245b91); box-shadow:0 12px 32px rgba(16,36,61,.12); }
-.guide-eyebrow { color:#a9d8ff; font-size:11px; font-weight:800; letter-spacing:.12em; }
+.guide-hero { position:relative; overflow:hidden; display:flex; justify-content:space-between; align-items:center; gap:24px; padding:30px 32px; border-radius:16px; color:#fff; background:linear-gradient(125deg,#0c355d 0%,#15578c 58%,#0092cc 100%); box-shadow:0 12px 32px rgba(21,87,140,.16); }
+.guide-hero::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:linear-gradient(90deg,#00aeef 0%,#15578c 35%,#e6007e 68%,#7cb342 100%); }
+.guide-eyebrow { color:#9be4ff; font-size:11px; font-weight:800; letter-spacing:.12em; }
 .guide-hero h2 { margin:8px 0; font:800 clamp(23px,3vw,34px)/1.15 Manrope,'Segoe UI',sans-serif; }
 .guide-hero p { max-width:680px; margin:0; color:#e2edf8; line-height:1.65; }
 .guide-hero-actions { display:flex; flex-wrap:wrap; gap:10px; flex:none; }

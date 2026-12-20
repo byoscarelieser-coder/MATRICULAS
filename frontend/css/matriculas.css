@@ -7,36 +7,41 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --navy: #10243d;
-  --navy-light: #1a3758;
-  --border: #d8e0ea;
-  --text: #1c2c3d;
+  --inatec-celeste: #00aeef;
+  --inatec-azul: #15578c;
+  --inatec-magenta: #e6007e;
+  --inatec-verde: #7cb342;
+  --inatec-stripe: linear-gradient(90deg, #00aeef 0%, #15578c 35%, #e6007e 68%, #7cb342 100%);
+  --navy: #0c355d;
+  --navy-light: #15578c;
+  --border: #d5e2ef;
+  --text: #1c3148;
   --muted: #64748b;
 
-  /* Colores oficiales de la Hoja Ficha Matrículas 2027 */
-  --sheet-navy: #36537c;
-  --sheet-sub: #d9e2f3;
-  --sheet-label-bg: #f2f5fa;
-  --sheet-border: #49576a;
+  /* Colores oficiales INATEC para la Hoja Ficha Matrículas 2027 */
+  --sheet-navy: #15578c;
+  --sheet-sub: #dcebf8;
+  --sheet-label-bg: #f1f7fc;
+  --sheet-border: #3d5672;
   --sheet-ink: #111827;
-  --cell-focus: #1a73e8;
+  --cell-focus: #00aeef;
 
-  /* Colores exactos del Panel Derecho MATRÍCULAS CLM 2027 */
-  --panel-bg: #f6f8fb;
-  --btn-new: #189652;
-  --btn-new-hover: #138045;
-  --btn-save: #0d6e55;
-  --btn-save-hover: #0a5a45;
-  --btn-recover: #1a73d9;
-  --btn-recover-hover: #155db3;
-  --btn-cancel: #c94652;
-  --btn-cancel-disabled: #da9399;
+  /* Colores exactos del Panel Derecho MATRÍCULAS CLM 2027 (armonizados con INATEC) */
+  --panel-bg: #f4f8fc;
+  --btn-new: #689f38;
+  --btn-new-hover: #558b2f;
+  --btn-save: #008cc8;
+  --btn-save-hover: #0073a8;
+  --btn-recover: #15578c;
+  --btn-recover-hover: #0f4470;
+  --btn-cancel: #d81b60;
+  --btn-cancel-disabled: #e395b2;
   --btn-registry: #f38a0c;
   --btn-registry-hover: #da7805;
-  --btn-print: #7b52b8;
-  --btn-print-hover: #6741a1;
-  --btn-logout: #5d6673;
-  --btn-logout-hover: #49515c;
+  --btn-print: #8e24aa;
+  --btn-print-hover: #721b8a;
+  --btn-logout: #54657a;
+  --btn-logout-hover: #3f4e61;
 }
 
 * {
@@ -82,16 +87,18 @@ button {
 .app-topbar {
   flex: 0 0 auto;
   z-index: 40;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   height: 48px;
   padding: 0 18px;
-  background: linear-gradient(90deg, #0d2138 0%, #153356 60%, #102845 100%);
+  background: linear-gradient(90deg, #0b3156 0%, #15578c 62%, #0082ba 100%);
   color: #ffffff;
-  border-bottom: 1px solid rgba(25, 167, 184, 0.28);
-  box-shadow: 0 2px 10px rgba(8, 22, 40, 0.22);
+  border-bottom: 3px solid transparent;
+  border-image: var(--inatec-stripe) 1;
+  box-shadow: 0 2px 10px rgba(11, 49, 86, 0.24);
 }
 
 .topbar-left {

@@ -1,12 +1,17 @@
 
 :root {
-  --navy: #10243d;
-  --navy-light: #193b5e;
-  --blue: #1688c8;
-  --cyan: #55c5ed;
-  --text: #23364b;
-  --muted: #8290a0;
-  --border: #dfe6ee;
+  --inatec-celeste: #00aeef;
+  --inatec-azul: #15578c;
+  --inatec-magenta: #e6007e;
+  --inatec-verde: #7cb342;
+  --inatec-stripe: linear-gradient(90deg, #00aeef 0%, #15578c 35%, #e6007e 68%, #7cb342 100%);
+  --navy: #0c355d;
+  --navy-light: #15578c;
+  --blue: #0096d6;
+  --cyan: #00aeef;
+  --text: #1c3148;
+  --muted: #64748b;
+  --border: #d9e5f0;
   --white: #ffffff;
 }
 
@@ -55,7 +60,7 @@ body {
   justify-content: center;
   padding: clamp(24px, 4vh, 48px) 10%;
   color: white;
-  background: linear-gradient(145deg, #10243d, #173958 70%, #10243d);
+  background: linear-gradient(145deg, #0b2f54, #15578c 65%, #0082ba);
 }
 
 .brand-bg-img {
@@ -77,8 +82,20 @@ body {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 85% 15%, rgba(22, 136, 200, 0.28) 0, transparent 42%),
-    linear-gradient(150deg, rgba(12, 30, 54, 0.86) 0%, rgba(18, 48, 80, 0.74) 55%, rgba(10, 25, 44, 0.90) 100%);
+    radial-gradient(circle at 86% 14%, rgba(0, 174, 239, 0.30) 0, transparent 42%),
+    radial-gradient(circle at 14% 88%, rgba(230, 0, 126, 0.16) 0, transparent 38%),
+    linear-gradient(150deg, rgba(10, 42, 74, 0.88) 0%, rgba(21, 87, 140, 0.78) 55%, rgba(9, 36, 64, 0.92) 100%);
+}
+
+.login-layout::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 100;
+  background: var(--inatec-stripe);
 }
 
 .brand-panel::before,

@@ -8,25 +8,30 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --navy: #10243d;
-  --navy-light: #183653;
-  --blue: #2563a6;
-  --blue-light: #eaf3fc;
-  --cyan: #13a9b8;
-  --cyan-light: #e8f8f8;
+  --inatec-celeste: #00aeef;
+  --inatec-azul: #15578c;
+  --inatec-magenta: #e6007e;
+  --inatec-verde: #7cb342;
+  --inatec-stripe: linear-gradient(90deg, #00aeef 0%, #15578c 35%, #e6007e 68%, #7cb342 100%);
+  --navy: #0c355d;
+  --navy-light: #15578c;
+  --blue: #15578c;
+  --blue-light: #e7f4fc;
+  --cyan: #00aeef;
+  --cyan-light: #e5f7fe;
   --white: #ffffff;
-  --background: #f3f6fa;
+  --background: #f3f7fb;
   --surface: #ffffff;
-  --text: #1c2c3d;
-  --muted: #718096;
-  --border: #e5eaf0;
-  --success: #16845b;
-  --success-bg: #e9f7f0;
+  --text: #1c3148;
+  --muted: #64748b;
+  --border: #dfe8f1;
+  --success: #5e9229;
+  --success-bg: #eef7e4;
   --warning: #a66b0a;
   --warning-bg: #fff6e5;
-  --danger: #c44949;
-  --danger-bg: #fff0f0;
-  --shadow: 0 8px 30px rgba(16, 36, 61, 0.06);
+  --danger: #d91c5c;
+  --danger-bg: #fff0f6;
+  --shadow: 0 8px 30px rgba(12, 53, 93, 0.07);
   --radius: 16px;
 }
 
@@ -271,6 +276,8 @@ body.sidebar-collapsed .sidebar {
   gap: 12px 16px;
   min-height: 82px;
   padding: 14px 28px;
+  border-top: 3px solid transparent;
+  border-image: var(--inatec-stripe) 1;
   background: var(--white);
   border-bottom: 1px solid var(--border);
 }
