@@ -59,9 +59,9 @@ Deno.serve(async request => {
     return Response.json({ error: createError?.message ?? 'User creation failed' }, { status: 400, headers: cors });
   }
 
-  const { error: insertError } = await admin.from('profiles').insert({
+  const { error: insertError } = await admin.from('profiles').upsert({
     id: data.user.id, email, username, full_name: fullName, role, active: true,
-  });
+  }, { onConflict: 'id' });
   if (insertError) {
     await admin.auth.admin.deleteUser(data.user.id);
     return Response.json({ error: insertError.message }, { status: 400, headers: cors });

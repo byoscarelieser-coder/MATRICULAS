@@ -6,3 +6,5 @@ dist/
 .supabase/
 0.30.0
 .vscode/
+.agents/
+skills-lock.json
