@@ -68,7 +68,7 @@
 .pre-dashboard>header p { margin:5px 0 0; color:#66798e; font-size:11px; }
 .pre-dashboard-tools { display:flex; gap:8px; }
 .pre-dashboard-tools button { min-height:34px; padding:6px 10px; border:0; border-radius:7px; color:#fff; background:#245e91; font-weight:700; cursor:pointer; }
-.pre-dashboard-kpis { display:grid; grid-template-columns:repeat(9,minmax(90px,1fr)); gap:7px; }
+.pre-dashboard-kpis { display:grid; grid-template-columns:repeat(8,minmax(105px,1fr)); gap:8px; }
 .pre-dashboard-kpis article { display:grid; gap:5px; min-height:64px; padding:9px; border:1px solid #d6e0eb; border-radius:7px; background:linear-gradient(140deg,#fff,#f4f8fc); }
 .pre-dashboard-kpis span { color:#36537c; font-size:8px; font-weight:800; }
 .pre-dashboard-kpis strong { justify-self:end; color:#0b6170; font:800 21px Manrope,'Segoe UI',sans-serif; }

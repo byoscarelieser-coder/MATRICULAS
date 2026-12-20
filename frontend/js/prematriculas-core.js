@@ -38,13 +38,15 @@
   const SHIFT_SCHEDULES = {
     MATUTINO: '7:00 AM - 12:30 PM',
     VESPERTINO: '12:00 PM - 6:00 PM',
-    'SÁBADO Y DOMINGO': '7:30 AM - 4:15 PM',
+    'SÁBADO': '7:30 AM - 4:15 PM',
+    DOMINGO: '7:30 AM - 4:15 PM',
   };
 
   const SHIFT_CLASS_DAYS = {
     MATUTINO: 'LUNES A VIERNES',
     VESPERTINO: 'LUNES A VIERNES',
-    'SÁBADO Y DOMINGO': 'SÁBADO Y DOMINGO',
+    'SÁBADO': 'SÁBADO',
+    DOMINGO: 'DOMINGO',
   };
 
   const NICARAGUA_DEPARTMENTS_MUNICIPALITIES = {
@@ -463,21 +465,46 @@
     return '';
   }
 
+  function inferTrainingType(specialty) {
+    for (const types of Object.values(TECHNICAL_OFFER)) {
+      for (const [type, courses] of Object.entries(types)) {
+        if (courses.includes(specialty)) return type;
+      }
+    }
+    return '';
+  }
+
   function renderSpecialties(selected = '') {
     const sector = byId('technical_sector')?.value || '';
     const type = byId('training_type')?.value || '';
     const select = byId('specialty_course');
     if (!select) return;
-    let courses = [];
+    const prevValue = selected || select.value || '';
+
     if (sector && type) {
-      courses = TECHNICAL_OFFER[sector]?.[type] || [];
-    } else if (sector) {
-      courses = Object.values(TECHNICAL_OFFER[sector] || {}).flat();
-    } else if (type) {
-      courses = Object.values(TECHNICAL_OFFER).flatMap(t => t[type] || []);
+      const courses = TECHNICAL_OFFER[sector]?.[type] || [];
+      select.innerHTML = '<option value="">Seleccionar especialidad…</option>'
+        + courses.map(course => `<option value="${escapeHtml(course)}">${escapeHtml(course)}</option>`).join('');
+      if (prevValue && courses.includes(prevValue)) select.value = prevValue;
+    } else {
+      const groupsHtml = [];
+      const allCourses = [];
+      for (const [secName, typesObj] of Object.entries(TECHNICAL_OFFER)) {
+        if (sector && secName !== sector) continue;
+        for (const [typeName, courses] of Object.entries(typesObj)) {
+          if (type && typeName !== type) continue;
+          if (!courses.length) continue;
+          allCourses.push(...courses);
+          groupsHtml.push(
+            `<optgroup label="${escapeHtml(secName)} · ${escapeHtml(typeName)}">`
+            + courses.map(course => `<option value="${escapeHtml(course)}">${escapeHtml(course)}</option>`).join('')
+            + '</optgroup>'
+          );
+        }
+      }
+      select.innerHTML = '<option value="">Seleccionar especialidad / carrera técnica…</option>' + groupsHtml.join('');
+      if (prevValue && allCourses.includes(prevValue)) select.value = prevValue;
     }
-    select.innerHTML = '<option value="">Seleccionar especialidad…</option>' + courses.map(course => `<option value="${escapeHtml(course)}">${escapeHtml(course)}</option>`).join('');
-    if (selected && courses.includes(selected)) select.value = selected;
     syncPrintMirrors();
   }
 
@@ -631,7 +658,6 @@
       class_days: () => [
         { value: '', label: '— En blanco —', isBlank: true },
         'LUNES A VIERNES',
-        'SÁBADO Y DOMINGO',
         'SÁBADO',
         'DOMINGO',
       ],
@@ -881,22 +907,31 @@
   function renderDashboard() {
     const kpiContainer = byId('preDashboardKpis');
     if (!kpiContainer) return;
+    const activeRows = state.rows.filter(row => row.status !== 'ANULADA' && row.status !== 'NO_CONTINUA');
     const count = predicate => state.rows.filter(predicate).length;
+    const countActive = predicate => activeRows.filter(predicate).length;
     const generalType = 'TÉCNICO GENERAL';
     const specialistType = 'TÉCNICO ESPECIALISTA';
+    const commerceCount = countActive(row => (row.technical_sector || inferSector(row.specialty_course)) === 'COMERCIO Y SERVICIO');
+    const industryCount = countActive(row => (row.technical_sector || inferSector(row.specialty_course)) === 'INDUSTRIA Y CONSTRUCCIÓN');
     const kpis = [
       ['TOTAL PRE-MATRÍCULAS', state.rows.length],
+      ['COMERCIO Y SERVICIO', commerceCount],
+      ['INDUSTRIA Y CONSTRUCCIÓN', industryCount],
       ['TÉCNICOS GENERALES', count(row => row.training_type === generalType)],
+      ['TÉCNICOS ESPECIALISTAS', count(row => row.training_type === specialistType)],
       ['VARONES', count(row => normalize(row.sex) === 'masculino')],
       ['MUJERES', count(row => normalize(row.sex) === 'femenino')],
       ['ANULADAS', count(row => row.status === 'ANULADA')],
     ];
     kpiContainer.innerHTML = kpis.map(([label, value]) => `<article><span>${escapeHtml(label)}</span><strong>${value}</strong></article>`).join('');
     const dashboardShifts = ['MATUTINO', 'VESPERTINO', 'SÁBADO', 'DOMINGO'];
-    const activeCourseRows = course => state.rows.filter(row => normalize(row.specialty_course) === normalize(course) && row.status !== 'ANULADA' && row.status !== 'NO_CONTINUA');
+    const activeCourseRows = course => activeRows.filter(row => normalize(row.specialty_course) === normalize(course));
     const shiftValue = (course, shift) => activeCourseRows(course).filter(row => {
-      if (shift === 'SÁBADO' || shift === 'DOMINGO') return row.shift_name === shift || row.shift_name === 'SÁBADO Y DOMINGO';
-      return row.shift_name === shift;
+      const sh = normalizeUpper(row.shift_name);
+      if (shift === 'SÁBADO') return sh === 'SABADO' || sh === 'SABATINO' || sh === 'SABADO Y DOMINGO';
+      if (shift === 'DOMINGO') return sh === 'DOMINGO' || sh === 'DOMINICAL' || sh === 'SABADO Y DOMINGO';
+      return sh === normalizeUpper(shift);
     }).length;
     const renderShiftTable = (targetId, courses) => {
       const target = byId(targetId);
@@ -904,7 +939,7 @@
       const totals = [0, 0, 0, 0, 0];
       const body = courses.map(course => {
         const values = dashboardShifts.map(shift => shiftValue(course, shift));
-        const uniqueTotal = activeCourseRows(course).filter(row => ['MATUTINO', 'VESPERTINO', 'SÁBADO', 'DOMINGO', 'SÁBADO Y DOMINGO'].includes(row.shift_name)).length;
+        const uniqueTotal = activeCourseRows(course).length;
         values.forEach((value, index) => { totals[index] += value; });
         totals[4] += uniqueTotal;
         return `<tr><td>${escapeHtml(course)}</td>${values.map(value => `<td>${value}</td>`).join('')}<td>${uniqueTotal}</td></tr>`;
@@ -1477,6 +1512,21 @@
       syncPrintMirrors();
     });
     byId('training_type')?.addEventListener('change', () => renderSpecialties());
+    byId('specialty_course')?.addEventListener('change', () => {
+      const chosen = byId('specialty_course')?.value || '';
+      if (chosen) {
+        const autoSector = inferSector(chosen);
+        const autoType = inferTrainingType(chosen);
+        if (autoSector && byId('technical_sector') && byId('technical_sector').value !== autoSector) {
+          byId('technical_sector').value = autoSector;
+        }
+        if (autoType && byId('training_type') && byId('training_type').value !== autoType) {
+          byId('training_type').value = autoType;
+        }
+        renderSpecialties(chosen);
+      }
+      syncPrintMirrors();
+    });
     byId('shift_name')?.addEventListener('change', updateSchedule);
     byId('modality')?.addEventListener('change', () => {
       if (normalizeUpper(byId('modality').value) === 'VIRTUAL') {

@@ -58,6 +58,7 @@
       sesiones: byId('panelSesiones'),
       anulaciones: byId('panelAnulaciones'),
       bitacora: byId('panelBitacora'),
+      reseteo: byId('panelReseteo'),
     };
 
     const state = {
@@ -65,10 +66,13 @@
       supabase: null,
       profile: null,
       canRelease: false,
+      isSuperAdmin: false,
       activeTab: 'sesiones',
       sessions: [],
       cancellations: [],
       auditRows: [],
+      backups: [],
+      pendingResetScope: null,
     };
 
     function setTab(tabKey) {
@@ -358,6 +362,409 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    // ========================================================================
+    // ZONA EXCLUSIVA SUPERADMINISTRADOR: RESPALDO FECHADO, REINICIO EN 0 Y RECUPERACIÓN
+    // ========================================================================
+    const LOCAL_BACKUPS_KEY = 'clm2027_system_backups_local_v1';
+    const LOCAL_SEQ_KEY = 'clm2027_local_seq_v1';
+    const LOCAL_PRE_KEY = 'technical_pre_enrollments_local_v1';
+    const LOCAL_PRE_AUDIT_KEY = 'technical_pre_enrollment_audit_local_v1';
+
+    function showResetFeedback(el, msg, kind = '') {
+      if (!el) return;
+      el.hidden = !msg;
+      el.textContent = msg || '';
+      el.className = `reset-feedback${kind ? ` is-${kind}` : ''}`;
+    }
+
+    function fileStamp(iso) {
+      const d = iso ? new Date(iso) : new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+    }
+
+    function downloadBackupJson(payload, scope, isoDate) {
+      const filename = `RESPALDO_${scope}_${fileStamp(isoDate)}.json`;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return filename;
+    }
+
+    function scopeLabel(scope) {
+      return ({
+        CLM: 'Matrículas CLM 2027',
+        PREMATRICULA: 'Prematrícula Técnica',
+        AMBOS: 'CLM 2027 + Prematrícula Técnica',
+      })[scope] || scope;
+    }
+
+    function readLocalBackups() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_BACKUPS_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeLocalBackups(list) {
+      try {
+        localStorage.setItem(LOCAL_BACKUPS_KEY, JSON.stringify((list || []).slice(0, 30)));
+      } catch {}
+    }
+
+    function notifyAllTabsRefresh() {
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          new BroadcastChannel('clm2027_live_sync').postMessage({ type: 'system_reset_or_restore' });
+          new BroadcastChannel('technical_pre_enrollments_live_v1').postMessage({ type: 'refresh' });
+        }
+      } catch {}
+    }
+
+    async function loadBackups() {
+      if (!state.isSuperAdmin) return;
+      if (state.mode === 'supabase' && state.supabase) {
+        const { data, error } = await state.supabase
+          .from('system_backups')
+          .select('id,scope,action_type,reason,clm_count,pre_count,created_by_name,created_by_email,created_at,restored_at,restored_by_name')
+          .order('created_at', { ascending: false })
+          .limit(40);
+        if (!error && Array.isArray(data)) {
+          state.backups = data;
+        }
+      } else {
+        state.backups = readLocalBackups();
+      }
+      renderBackups();
+    }
+
+    function renderBackups() {
+      const tbody = byId('backupsTableBody');
+      if (!tbody) return;
+      tbody.replaceChildren();
+      if (!state.backups.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">No hay respaldos registrados todavía.</td></tr>';
+        return;
+      }
+
+      for (const b of state.backups) {
+        const tr = document.createElement('tr');
+        const countsText = `CLM: ${b.clm_count ?? 0} · Prematrícula: ${b.pre_count ?? 0}`;
+        const statusText = b.restored_at
+          ? `Restaurado el ${formatDateTimeEs(b.restored_at)}${b.restored_by_name ? ` por ${b.restored_by_name}` : ''}`
+          : 'Disponible para recuperación';
+        const vals = [
+          formatDateTimeEs(b.created_at),
+          scopeLabel(b.scope),
+          b.action_type === 'RESET_BACKUP' ? 'Respaldo previo a reinicio' : 'Respaldo manual',
+          countsText,
+          b.created_by_name || b.created_by_email || '—',
+          b.reason || '—',
+          statusText,
+        ];
+        vals.forEach(text => {
+          const td = document.createElement('td');
+          td.textContent = text;
+          tr.append(td);
+        });
+
+        const tdAct = document.createElement('td');
+        tdAct.className = 'no-print';
+        const wrap = document.createElement('div');
+        wrap.className = 'backup-row-actions';
+
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = 'backup-action-btn';
+        dlBtn.textContent = '⬇ Descargar .json';
+        dlBtn.addEventListener('click', async () => {
+          try {
+            let payload = b.payload || null;
+            if (!payload && state.mode === 'supabase' && state.supabase) {
+              const { data, error } = await state.supabase
+                .from('system_backups')
+                .select('payload')
+                .eq('id', b.id)
+                .maybeSingle();
+              if (error || !data?.payload) throw new Error(error?.message || 'No se pudo descargar el respaldo.');
+              payload = data.payload;
+            }
+            if (!payload) throw new Error('Respaldo sin contenido descargable.');
+            const name = downloadBackupJson(payload, b.scope, b.created_at);
+            showResetFeedback(byId('resetFeedback'), `Respaldo descargado: ${name}`, 'success');
+          } catch (err) {
+            showResetFeedback(byId('resetFeedback'), err.message || 'No se pudo descargar el respaldo.', 'error');
+          }
+        });
+
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.className = 'backup-action-btn is-restore';
+        restoreBtn.textContent = '♻️ Restaurar';
+        restoreBtn.addEventListener('click', async () => {
+          const ok = window.confirm(
+            `¿Desea restaurar el respaldo del ${formatDateTimeEs(b.created_at)} (${scopeLabel(b.scope)}: ${countsText})?\n\n` +
+            'Los registros respaldados se volverán a cargar y los consecutivos se sincronizarán automáticamente.'
+          );
+          if (!ok) return;
+          await executeRestore({ backupId: b.id, scope: b.scope, payload: b.payload || null });
+        });
+
+        wrap.append(dlBtn, restoreBtn);
+        tdAct.append(wrap);
+        tr.append(tdAct);
+        tbody.append(tr);
+      }
+    }
+
+    async function executeBackupOrReset({ action, scope, reason }) {
+      const fb = byId('resetFeedback');
+      const modalFb = byId('resetModalFeedback');
+      if (!state.isSuperAdmin) {
+        showResetFeedback(fb, 'Acceso denegado. Operación exclusiva de SUPERADMINISTRADOR.', 'error');
+        return false;
+      }
+
+      if (state.mode === 'supabase' && state.supabase) {
+        const { data, error } = await state.supabase.functions.invoke('admin-system-reset', {
+          body: { action, scope, reason },
+        });
+        if (error || data?.error) {
+          let detail = data?.error || error?.message || 'No se pudo completar la operación en Supabase.';
+          try { const bodyErr = await error?.context?.json?.(); if (bodyErr?.error) detail = bodyErr.error; } catch {}
+          showResetFeedback(action === 'backup_and_reset' ? modalFb : fb, detail, 'error');
+          return false;
+        }
+        const filename = data?.payload ? downloadBackupJson(data.payload, scope, data.backup?.created_at) : '';
+        notifyAllTabsRefresh();
+        await Promise.all([loadBackups(), loadData()]);
+        const msg = action === 'backup_and_reset'
+          ? `✅ Respaldo descargado (${filename}) y ${scopeLabel(scope)} reiniciado a CERO (consecutivos reiniciados).`
+          : `✅ Respaldo manual creado y descargado: ${filename}`;
+        showResetFeedback(fb, msg, 'success');
+        return true;
+      }
+
+      // Modo local: respaldar en historial local + descargar archivo .json con fecha/hora + limpiar si corresponde
+      const createdAt = new Date().toISOString();
+      const clmRows = (() => { try { return JSON.parse(localStorage.getItem(LOCAL_ENROLLMENTS_KEY) || '[]'); } catch { return []; } })();
+      const preRows = (() => { try { return JSON.parse(localStorage.getItem(LOCAL_PRE_KEY) || '[]'); } catch { return []; } })();
+      const snapClm = (scope === 'CLM' || scope === 'AMBOS') ? clmRows : [];
+      const snapPre = (scope === 'PREMATRICULA' || scope === 'AMBOS') ? preRows : [];
+
+      const payload = {
+        format: 'CLM_2027_SYSTEM_BACKUP_V1',
+        scope,
+        created_at: createdAt,
+        created_by_name: state.profile.full_name,
+        created_by_email: state.profile.email,
+        reason: reason || 'Respaldo preventivo manual',
+        counts: { enrollments: snapClm.length, technical_pre_enrollments: snapPre.length },
+        enrollments: snapClm,
+        technical_pre_enrollments: snapPre,
+      };
+
+      const record = {
+        id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `bk-${Date.now()}`,
+        scope,
+        action_type: action === 'backup_and_reset' ? 'RESET_BACKUP' : 'MANUAL_BACKUP',
+        reason: reason || 'Respaldo preventivo manual',
+        clm_count: snapClm.length,
+        pre_count: snapPre.length,
+        created_by_name: state.profile.full_name,
+        created_by_email: state.profile.email,
+        created_at: createdAt,
+        payload,
+      };
+
+      const existing = readLocalBackups();
+      existing.unshift(record);
+      writeLocalBackups(existing);
+      const filename = downloadBackupJson(payload, scope, createdAt);
+
+      if (action === 'backup_and_reset') {
+        if (scope === 'CLM' || scope === 'AMBOS') {
+          localStorage.setItem(LOCAL_ENROLLMENTS_KEY, '[]');
+          localStorage.setItem(LOCAL_SEQ_KEY, '0');
+        }
+        if (scope === 'PREMATRICULA' || scope === 'AMBOS') {
+          localStorage.setItem(LOCAL_PRE_KEY, '[]');
+          localStorage.setItem(LOCAL_PRE_AUDIT_KEY, '[]');
+        }
+        window.CLMAuth?.logAuditEvent?.({
+          actor: state.profile,
+          action: 'REINICIO DE DATOS A CERO',
+          detail: `Alcance: ${scopeLabel(scope)} · Respaldo: ${filename} · Motivo: ${reason}`,
+        });
+      }
+
+      notifyAllTabsRefresh();
+      await Promise.all([loadBackups(), loadData()]);
+      showResetFeedback(
+        fb,
+        action === 'backup_and_reset'
+          ? `✅ Respaldo descargado (${filename}) y ${scopeLabel(scope)} reiniciado a CERO.`
+          : `✅ Respaldo manual creado y descargado: ${filename}`,
+        'success'
+      );
+      return true;
+    }
+
+    async function executeRestore({ backupId = null, scope = 'AMBOS', payload = null }) {
+      const fb = byId('resetFeedback');
+      if (!state.isSuperAdmin) {
+        showResetFeedback(fb, 'Acceso denegado. Solo SUPERADMINISTRADOR puede restaurar respaldos.', 'error');
+        return;
+      }
+      showResetFeedback(fb, 'Restaurando respaldo…', 'warning');
+
+      if (state.mode === 'supabase' && state.supabase) {
+        const { data, error } = await state.supabase.functions.invoke('admin-system-reset', {
+          body: { action: 'restore_backup', backupId, scope, payload },
+        });
+        if (error || data?.error) {
+          let detail = data?.error || error?.message || 'No se pudo restaurar el respaldo.';
+          try { const bodyErr = await error?.context?.json?.(); if (bodyErr?.error) detail = bodyErr.error; } catch {}
+          showResetFeedback(fb, detail, 'error');
+          return;
+        }
+        notifyAllTabsRefresh();
+        await Promise.all([loadBackups(), loadData()]);
+        const r = data?.restored || {};
+        showResetFeedback(
+          fb,
+          `✅ Respaldo restaurado en Supabase (CLM: ${r.clm_restored ?? 0}, Estudiantes: ${r.students_restored ?? 0}, Prematrícula: ${r.pre_restored ?? 0}).`,
+          'success'
+        );
+        return;
+      }
+
+      // Modo local
+      let snap = payload;
+      if (!snap && backupId) {
+        snap = readLocalBackups().find(b => b.id === backupId)?.payload || null;
+      }
+      if (!snap || typeof snap !== 'object') {
+        showResetFeedback(fb, 'No se encontró contenido válido en el respaldo.', 'error');
+        return;
+      }
+      const effScope = String(snap.scope || scope || 'AMBOS').toUpperCase();
+      if ((effScope === 'CLM' || effScope === 'AMBOS') && Array.isArray(snap.enrollments)) {
+        localStorage.setItem(LOCAL_ENROLLMENTS_KEY, JSON.stringify(snap.enrollments));
+        const maxNum = snap.enrollments.reduce((m, it) => Math.max(m, Number(it.enrollment_number) || 0), 0);
+        localStorage.setItem(LOCAL_SEQ_KEY, String(maxNum));
+      }
+      if ((effScope === 'PREMATRICULA' || effScope === 'AMBOS') && Array.isArray(snap.technical_pre_enrollments)) {
+        localStorage.setItem(LOCAL_PRE_KEY, JSON.stringify(snap.technical_pre_enrollments));
+      }
+      if (backupId) {
+        const list = readLocalBackups().map(b => b.id === backupId
+          ? { ...b, restored_at: new Date().toISOString(), restored_by_name: state.profile.full_name }
+          : b
+        );
+        writeLocalBackups(list);
+      }
+      notifyAllTabsRefresh();
+      await Promise.all([loadBackups(), loadData()]);
+      showResetFeedback(fb, '✅ Respaldo restaurado correctamente en el sistema.', 'success');
+    }
+
+    function openResetModal(scope) {
+      if (!state.isSuperAdmin) return;
+      state.pendingResetScope = scope;
+      const modal = byId('systemResetModal');
+      if (!modal) return;
+      byId('systemResetScopeDesc').textContent = `Módulo seleccionado: ${scopeLabel(scope)}. Se creará un respaldo fechado antes de borrar.`;
+      byId('resetReasonInput').value = '';
+      byId('resetConfirmWord').value = '';
+      showResetFeedback(byId('resetModalFeedback'), '');
+      modal.hidden = false;
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeResetModal() {
+      const modal = byId('systemResetModal');
+      if (!modal) return;
+      modal.hidden = true;
+      modal.setAttribute('aria-hidden', 'true');
+      state.pendingResetScope = null;
+    }
+
+    document.querySelectorAll('[data-reset-scope]').forEach(btn => {
+      btn.addEventListener('click', () => openResetModal(btn.getAttribute('data-reset-scope')));
+    });
+
+    byId('closeSystemResetModal')?.addEventListener('click', closeResetModal);
+    byId('cancelSystemResetBtn')?.addEventListener('click', closeResetModal);
+    byId('systemResetModal')?.addEventListener('click', e => {
+      if (e.target === byId('systemResetModal')) closeResetModal();
+    });
+
+    byId('systemResetForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const scope = state.pendingResetScope;
+      const reason = (byId('resetReasonInput')?.value || '').trim();
+      const word = (byId('resetConfirmWord')?.value || '').trim().toUpperCase();
+      const modalFb = byId('resetModalFeedback');
+      if (!scope) return;
+      if (reason.length < 5) {
+        showResetFeedback(modalFb, 'Debe escribir un motivo oficial de al menos 5 caracteres.', 'error');
+        return;
+      }
+      if (word !== 'REINICIAR') {
+        showResetFeedback(modalFb, 'Debe escribir exactamente la palabra REINICIAR para confirmar.', 'error');
+        return;
+      }
+      const btn = byId('confirmSystemResetBtn');
+      btn.disabled = true;
+      showResetFeedback(modalFb, 'Generando respaldo con fecha/hora y reiniciando a cero…', 'warning');
+      const ok = await executeBackupOrReset({ action: 'backup_and_reset', scope, reason });
+      btn.disabled = false;
+      if (ok) closeResetModal();
+    });
+
+    byId('btnManualBackup')?.addEventListener('click', async () => {
+      const btn = byId('btnManualBackup');
+      btn.disabled = true;
+      showResetFeedback(byId('resetFeedback'), 'Creando y descargando respaldo con fecha y hora…', 'warning');
+      await executeBackupOrReset({ action: 'backup_only', scope: 'AMBOS', reason: 'Respaldo preventivo manual' });
+      btn.disabled = false;
+    });
+
+    byId('btnRefreshBackups')?.addEventListener('click', loadBackups);
+
+    byId('restoreBackupFileInput')?.addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object' || parsed.format !== 'CLM_2027_SYSTEM_BACKUP_V1') {
+          showResetFeedback(byId('resetFeedback'), 'El archivo seleccionado no es un respaldo oficial CLM 2027 (.json).', 'error');
+          return;
+        }
+        const ok = window.confirm(
+          `¿Restaurar el archivo "${file.name}"?\n\n` +
+          `Alcance: ${scopeLabel(parsed.scope || 'AMBOS')}\n` +
+          `Fecha del respaldo: ${formatDateTimeEs(parsed.created_at)}\n` +
+          `Matrículas CLM: ${parsed.enrollments?.length ?? 0} · Prematrículas: ${parsed.technical_pre_enrollments?.length ?? 0}`
+        );
+        if (!ok) return;
+        await executeRestore({ scope: parsed.scope || 'AMBOS', payload: parsed });
+      } catch (err) {
+        showResetFeedback(byId('resetFeedback'), `No se pudo leer el archivo .json: ${err.message || err}`, 'error');
+      }
+    });
+
     searchInput?.addEventListener('input', renderAll);
     byId('btnRefreshAudit')?.addEventListener('click', loadData);
     byId('btnExportAuditExcel')?.addEventListener('click', exportActiveTabExcel);
@@ -395,6 +802,7 @@
       state.profile = profile;
       const perms = window.CLMAuth.getPermissions(profile);
       state.canRelease = Boolean(perms.manageUsers);
+      state.isSuperAdmin = String(profile?.role || '').toUpperCase() === 'SUPERADMINISTRADOR';
       nameEl.textContent = profile.full_name;
       roleEl.textContent = profile.role;
       avatarEl.textContent = window.CLMAuth.getInitials(profile.full_name);
@@ -403,6 +811,14 @@
       document.querySelectorAll('[data-module]').forEach(el => {
         el.hidden = !allowed.has(el.getAttribute('data-module'));
       });
+
+      const tabReset = byId('tabResetSystem');
+      if (tabReset) tabReset.hidden = !state.isSuperAdmin;
+      if (!state.isSuperAdmin && panels.reseteo) panels.reseteo.hidden = true;
+      if (state.isSuperAdmin) {
+        loadBackups();
+        if (window.location.hash === '#zona-reseteo') setTab('reseteo');
+      }
     }
 
     bootFn = async function bootAudit() {

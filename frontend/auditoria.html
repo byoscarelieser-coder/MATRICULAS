@@ -105,6 +105,9 @@
               <button type="button" class="audit-tab" data-tab="bitacora" role="tab" aria-selected="false">
                 ◷ Bitácora Auditoría CLM 2027 (<span id="countBitacora">0</span>)
               </button>
+              <button type="button" class="audit-tab audit-tab-superadmin" id="tabResetSystem" data-tab="reseteo" role="tab" aria-selected="false" hidden>
+                🛡️ Respaldo y Reinicio (0)
+              </button>
             </div>
 
             <div class="export-actions">
@@ -190,6 +193,78 @@
           </div>
         </article>
 
+        <!-- PANEL 4: RESPALDO FECHADO, REINICIO EN CERO Y RESTAURACIÓN (EXCLUSIVO SUPERADMINISTRADOR) -->
+        <article class="report-sheet audit-panel" id="panelReseteo" hidden>
+          <div class="report-banner reset-banner">🛡️ ZONA EXCLUSIVA SUPERADMINISTRADOR — RESPALDO CON FECHA/HORA, REINICIO A CERO Y RECUPERACIÓN</div>
+          <div class="reset-zone-body">
+            <div class="reset-info-banner">
+              <strong>Protección automática antes de borrar:</strong> antes de dejar en cero cualquier módulo, el sistema crea y descarga automáticamente un archivo de respaldo (<code>.json</code>) con <strong>fecha y hora exacta</strong> y guarda una copia en el historial de recuperación. <strong>Nunca</strong> se borran usuarios, permisos ni el catálogo oficial de 106 cursos.
+            </div>
+
+            <div class="reset-feedback" id="resetFeedback" hidden role="status" aria-live="polite"></div>
+
+            <div class="reset-cards-grid">
+              <section class="reset-card is-safe">
+                <h3>💾 Respaldo preventivo manual</h3>
+                <p>Genera y descarga ahora una copia completa (CLM + Prematrícula) con fecha y hora, sin borrar ningún registro.</p>
+                <div class="reset-card-actions">
+                  <button type="button" class="reset-btn is-primary" id="btnManualBackup">💾 Crear y descargar respaldo ahora</button>
+                  <label class="reset-btn is-secondary reset-upload-label">
+                    📂 Restaurar desde archivo .json
+                    <input type="file" id="restoreBackupFileInput" accept=".json,application/json" hidden>
+                  </label>
+                </div>
+              </section>
+
+              <section class="reset-card is-danger">
+                <h3>🧹 Dejar en cero: Matrículas CLM 2027</h3>
+                <p>Respalda y descarga primero, luego deja en cero las matrículas CLM, estudiantes y reinicia el consecutivo a <strong>01</strong>.</p>
+                <button type="button" class="reset-btn is-danger" data-reset-scope="CLM">🗑️ Respaldar y reiniciar CLM a 0</button>
+              </section>
+
+              <section class="reset-card is-danger">
+                <h3>🧹 Dejar en cero: Prematrícula Técnica</h3>
+                <p>Respalda y descarga primero, luego deja en cero las prematrículas técnicas y reinicia el consecutivo a <strong>PM-2027-0001</strong>.</p>
+                <button type="button" class="reset-btn is-danger" data-reset-scope="PREMATRICULA">🗑️ Respaldar y reiniciar Prematrícula a 0</button>
+              </section>
+
+              <section class="reset-card is-critical">
+                <h3>⚠️ Dejar en cero: TODO (CLM + Prematrícula)</h3>
+                <p>Respalda y descarga ambos sistemas con fecha/hora y deja en cero tanto CLM 2027 como Prematrícula Técnica (consecutivos desde 01).</p>
+                <button type="button" class="reset-btn is-critical" data-reset-scope="AMBOS">⚠️ Respaldar y reiniciar TODO a 0</button>
+              </section>
+            </div>
+
+            <div class="reset-history-header">
+              <div>
+                <h3>📦 Historial de respaldos guardados para recuperación</h3>
+                <p>Descargue o restaure cualquier punto de respaldo con un clic.</p>
+              </div>
+              <button type="button" class="action-btn btn-refresh" id="btnRefreshBackups">↻ Actualizar respaldos</button>
+            </div>
+
+            <div class="report-table-wrap">
+              <table class="report-table audit-table">
+                <thead>
+                  <tr>
+                    <th>FECHA Y HORA</th>
+                    <th>ALCANCE</th>
+                    <th>TIPO</th>
+                    <th>REGISTROS RESPALDADOS</th>
+                    <th>RESPONSABLE</th>
+                    <th>MOTIVO</th>
+                    <th>ESTADO / RECUPERACIÓN</th>
+                    <th class="no-print">ACCIONES</th>
+                  </tr>
+                </thead>
+                <tbody id="backupsTableBody">
+                  <tr><td colspan="8" class="empty-cell">No hay respaldos registrados todavía.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
       </section>
     </main>
     <div class="audit-detail-overlay no-print" id="cancellationDetailModal" hidden aria-hidden="true">
@@ -199,6 +274,38 @@
     </section>
   </div>
 </div>
+
+  <!-- MODAL CONFIRMACIÓN SEGURA DE REINICIO EN CERO (SUPERADMINISTRADOR) -->
+  <div class="audit-detail-overlay no-print" id="systemResetModal" hidden aria-hidden="true">
+    <section class="audit-detail-dialog reset-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="systemResetModalTitle">
+      <header class="audit-detail-header reset-modal-header">
+        <div>
+          <h2 id="systemResetModalTitle">Confirmar reinicio de datos en cero</h2>
+          <p id="systemResetScopeDesc">Se respaldarán automáticamente los datos antes de reiniciar.</p>
+        </div>
+        <button type="button" id="closeSystemResetModal" aria-label="Cerrar">×</button>
+      </header>
+      <form id="systemResetForm" class="reset-modal-form">
+        <div class="reset-modal-warning">
+          <strong>Paso 1 automático:</strong> se creará y descargará un respaldo completo con fecha y hora (<code>.json</code>).<br>
+          <strong>Paso 2:</strong> se borrarán los registros del módulo seleccionado y el consecutivo volverá a iniciar en cero (<code>01</code> / <code>PM-2027-0001</code>).
+        </div>
+        <label class="reset-field">
+          <span>Motivo oficial del reinicio (mínimo 5 caracteres) *</span>
+          <textarea id="resetReasonInput" rows="2" required minlength="5" placeholder="Ej. Cierre de pruebas y preparación para inicio oficial de matrículas 2027"></textarea>
+        </label>
+        <label class="reset-field">
+          <span>Para confirmar, escriba exactamente la palabra <strong>REINICIAR</strong> *</span>
+          <input type="text" id="resetConfirmWord" required autocomplete="off" placeholder="Escriba REINICIAR">
+        </label>
+        <div class="reset-feedback" id="resetModalFeedback" hidden></div>
+        <div class="reset-modal-actions">
+          <button type="button" class="reset-btn is-secondary" id="cancelSystemResetBtn">Cancelar</button>
+          <button type="submit" class="reset-btn is-critical" id="confirmSystemResetBtn">💾 Respaldar y dejar en cero</button>
+        </div>
+      </form>
+    </section>
+  </div>
 
 </body>
 </html>
