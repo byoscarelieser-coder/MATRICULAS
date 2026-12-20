@@ -497,18 +497,45 @@ footer {
     }
 }
 
+@media (max-width: 900px) {
+    body:not(.sidebar-collapsed) aside.sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 960;
+        width: min(268px, 84vw) !important;
+        min-width: min(268px, 84vw) !important;
+        height: 100vh;
+        overflow-y: auto;
+        box-shadow: 0 24px 60px rgba(8, 22, 40, 0.45);
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px 14px;
+        min-height: auto;
+    }
+
+    .topbar-right {
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
 @media (max-width: 700px) {
     .topbar {
-        padding: 14px 16px;
+        padding: 12px 14px;
         min-height: auto;
     }
 
     .content {
-        padding: 20px 16px;
+        padding: 16px 12px;
     }
 
     .welcome {
-        padding: 22px;
+        padding: 20px 16px;
     }
 
     .welcome h2 {

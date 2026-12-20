@@ -1298,3 +1298,24 @@ button:disabled {
     width: 100%;
   }
 }
+
+@media (max-width: 900px) {
+  body:not(.sidebar-collapsed) aside.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 960;
+    width: min(268px, 84vw) !important;
+    min-width: min(268px, 84vw) !important;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(8, 22, 40, 0.45);
+  }
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+    height: auto;
+  }
+  .table-container {
+    -webkit-overflow-scrolling: touch;
+  }
+}

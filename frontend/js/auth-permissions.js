@@ -1687,12 +1687,104 @@
     });
   }
 
+  // ==========================================================================
+  // CAPA 7 DE SEGURIDAD: CIERRE AUTOMÁTICO DE SESIÓN POR INACTIVIDAD (30 MIN)
+  // ==========================================================================
+  function initIdleSessionTimeoutGuard() {
+    if (window.__CLM_IDLE_GUARD_INIT__) return;
+    const anchor = document.querySelector('header.topbar, nav.app-topbar');
+    if (!anchor) return; // No aplica en login.html ni recuperar.html
+    window.__CLM_IDLE_GUARD_INIT__ = true;
+
+    const IDLE_WARN_MS = 28 * 60 * 1000;
+    const IDLE_LOCK_MS = 30 * 60 * 1000;
+    let lastActivityAt = Date.now();
+    let warnShown = false;
+
+    const removeWarnToast = () => {
+      const el = document.getElementById('clmIdleWarnWindow');
+      if (el) el.remove();
+      warnShown = false;
+    };
+
+    const bumpActivity = () => {
+      lastActivityAt = Date.now();
+      if (warnShown) removeWarnToast();
+    };
+
+    ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll'].forEach(evt => {
+      window.addEventListener(evt, bumpActivity, { passive: true });
+    });
+
+    async function forceIdleSignOut() {
+      removeWarnToast();
+      try {
+        const local = readLocalSession();
+        if (local?.email) releaseActiveSession(local.email, 'Cierre automático por inactividad (30 min)');
+        const sb = window.__CLM_SUPABASE_CLIENT__;
+        if (sb) {
+          const { data: { session } } = await sb.auth.getSession();
+          if (session?.user?.id) {
+            await sb.from('active_sessions')
+              .update({
+                status: 'FINALIZADA',
+                enrollment_code: null,
+                last_activity_at: new Date().toISOString(),
+                observation: 'Cierre automático por inactividad (30 min)',
+              })
+              .eq('user_id', session.user.id);
+          }
+          await sb.auth.signOut();
+        }
+      } catch {}
+      clearLocalSession();
+      try { sessionStorage.clear(); } catch {}
+      window.location.replace('login.html?timeout=1');
+    }
+
+    window.setInterval(() => {
+      const idleMs = Date.now() - lastActivityAt;
+      if (idleMs >= IDLE_LOCK_MS) {
+        forceIdleSignOut();
+        return;
+      }
+      if (idleMs >= IDLE_WARN_MS && !warnShown) {
+        warnShown = true;
+        ensureGlobalQuotaAlertStyle();
+        let stack = document.getElementById('clmGlobalAlertStack');
+        if (!stack) {
+          stack = document.createElement('div');
+          stack.id = 'clmGlobalAlertStack';
+          stack.className = 'clm-alert-stack no-print';
+          document.body.append(stack);
+        }
+        const win = document.createElement('section');
+        win.id = 'clmIdleWarnWindow';
+        win.className = 'clm-alert-window is-extra';
+        win.setAttribute('role', 'alert');
+        win.innerHTML =
+          '<div class="clm-aw-header">' +
+            '<div class="clm-aw-title-wrap"><span class="clm-aw-title">🔒 Seguridad · Sesión por expirar</span></div>' +
+            '<button type="button" class="clm-aw-close" aria-label="Seguir trabajando" title="Seguir trabajando">×</button>' +
+          '</div>' +
+          '<div class="clm-aw-body">' +
+            '<strong class="clm-aw-course">Cierre automático en 2 minutos</strong>' +
+            '<p class="clm-aw-desc">Por seguridad anti-robo, la sesión se cerrará tras 30 minutos sin actividad. Mueva el cursor o cierre este aviso para continuar.</p>' +
+          '</div>';
+        win.querySelector('.clm-aw-close')?.addEventListener('click', bumpActivity);
+        stack.prepend(win);
+      }
+    }, 15000);
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initCollapsibleSidebar, { once: true });
     document.addEventListener('DOMContentLoaded', initGlobalQuotaAlertWatcher, { once: true });
+    document.addEventListener('DOMContentLoaded', initIdleSessionTimeoutGuard, { once: true });
   } else {
     initCollapsibleSidebar();
     initGlobalQuotaAlertWatcher();
+    initIdleSessionTimeoutGuard();
   }
 
   window.CLMAuth = {

@@ -36,6 +36,32 @@
       message.hidden = false;
     };
 
+    // Capa 6: Protección anti-fuerza bruta (límite progresivo de intentos fallidos)
+    const GUARD_KEY = 'clm2027_login_guard_v1';
+    const readGuard = () => {
+      try {
+        const g = JSON.parse(localStorage.getItem(GUARD_KEY) || '{}');
+        return { fails: Number(g.fails) || 0, lockedUntil: Number(g.lockedUntil) || 0 };
+      } catch {
+        return { fails: 0, lockedUntil: 0 };
+      }
+    };
+    const writeGuard = g => { try { localStorage.setItem(GUARD_KEY, JSON.stringify(g)); } catch {} };
+    const resetGuard = () => { try { localStorage.removeItem(GUARD_KEY); } catch {} };
+    const recordFailure = () => {
+      const g = readGuard();
+      g.fails += 1;
+      if (g.fails >= 8) g.lockedUntil = Date.now() + 5 * 60 * 1000;
+      else if (g.fails >= 5) g.lockedUntil = Date.now() + 60 * 1000;
+      writeGuard(g);
+      return g;
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('timeout') === '1') {
+      showMessage('🔒 Su sesión se cerró automáticamente tras 30 minutos de inactividad para proteger la información.', 'warning');
+    }
+
     togglePassword?.addEventListener('click', () => {
       const visible = passwordInput.type === 'text';
       passwordInput.type = visible ? 'password' : 'text';
@@ -46,6 +72,13 @@
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
+
+      const guard = readGuard();
+      if (guard.lockedUntil > Date.now()) {
+        const secs = Math.ceil((guard.lockedUntil - Date.now()) / 1000);
+        showMessage(`🛡️ Acceso bloqueado temporalmente por múltiples intentos fallidos. Intente nuevamente en ${secs} segundo(s).`, 'error');
+        return;
+      }
 
       const rawIdentifier = emailInput.value.trim().toLowerCase();
       const cleanUserHandle = window.CLMAuth?.normalizeUsername
@@ -68,7 +101,12 @@
         if (!resolvedEmail) {
           loginButton.disabled = false;
           loginButton.querySelector('span').textContent = 'INICIAR SESIÓN';
-          showMessage('Usuario o contraseña incorrectos. Revise sus credenciales o consulte al administrador.');
+          const updated = recordFailure();
+          showMessage(
+            updated.lockedUntil > Date.now()
+              ? '🛡️ Demasiados intentos fallidos. Acceso bloqueado temporalmente por seguridad.'
+              : 'Credenciales inválidas. Revise su usuario/correo y contraseña o consulte al administrador.'
+          );
           return;
         }
 
@@ -76,8 +114,14 @@
         loginButton.disabled = false;
         loginButton.querySelector('span').textContent = 'INICIAR SESIÓN';
         if (error) {
-          showMessage('No fue posible iniciar sesión. Revise sus credenciales o consulte al administrador.');
+          const updated = recordFailure();
+          showMessage(
+            updated.lockedUntil > Date.now()
+              ? '🛡️ Demasiados intentos fallidos. Acceso bloqueado temporalmente por seguridad.'
+              : 'Credenciales inválidas. Revise su usuario/correo y contraseña o consulte al administrador.'
+          );
         } else {
+          resetGuard();
           try { await state.supabase.rpc('record_user_last_access'); } catch {}
           try {
             const { data: { user } } = await state.supabase.auth.getUser();
@@ -123,10 +167,8 @@
         return uEmail === rawIdentifier || (cleanUserHandle && uHandle === cleanUserHandle);
       });
       if (!matched) {
-        showMessage(
-          'Usuario o correo no autorizado. Ej.: oscarelieser, admin, colaborador, auditor o su correo institucional.',
-          'error'
-        );
+        recordFailure();
+        showMessage('Credenciales inválidas. Revise su usuario/correo y contraseña o consulte al administrador.', 'error');
         return;
       }
       if (!matched.active) {
@@ -141,10 +183,18 @@
       if (matched.password_hash) {
         const valid = await auth.verifyLocalPassword(matched, password);
         if (!valid) {
-          showMessage('Contraseña incorrecta. Si requiere cambio, solicítelo al Administrador o Superadministrador.', 'error');
+          const updated = recordFailure();
+          showMessage(
+            updated.lockedUntil > Date.now()
+              ? '🛡️ Demasiados intentos fallidos. Acceso bloqueado temporalmente por seguridad.'
+              : 'Credenciales inválidas. Si requiere cambio, solicítelo al Administrador o Superadministrador.',
+            'error'
+          );
           return;
         }
       }
+
+      resetGuard();
 
       auth.writeLocalSession(matched);
       auth.upsertActiveSession({

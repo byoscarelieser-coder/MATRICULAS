@@ -88,16 +88,22 @@
 @media(max-width:620px) { .pre-intro { align-items:flex-start; flex-direction:column; padding:18px; }.pre-fields,.pre-documents { grid-template-columns:1fr; }.pre-span-2 { grid-column:auto; }.pre-control { grid-template-columns:1fr; }.pre-session-card,.pre-search,.pre-feedback { grid-column:auto; }.pre-list-tools { grid-template-columns:1fr; }.pre-modal { padding:13px; } }
 /* Nota provisional dentro de la Sección VI en la hoja oficial de Pre-Matrícula */
 .pre-sheet-provisional-note {
-  margin: 6px 0 0;
-  padding: 7px 9px;
-  border: 1px solid #d9b468;
-  border-left: 3px solid #d97706;
-  border-radius: 3px;
+  margin: 8px auto 2px;
+  max-width: 97%;
+  padding: 10px 14px;
+  border: 1px solid #e0b96a;
+  border-top: 3px solid #d97706;
+  border-radius: 6px;
   background: #fffbeb;
   color: #451a03;
-  font-size: 7.4pt;
-  line-height: 1.32;
-  text-align: justify;
+  font-size: 8.8pt;
+  line-height: 1.45;
+  text-align: center;
+}
+.pre-sheet-provisional-note strong {
+  color: #92400e;
+  font-size: 9.2pt;
+  letter-spacing: 0.3px;
 }
 
 body.pre-sheet-mode .pre-print-footer,
@@ -128,14 +134,16 @@ body.pre-sheet-mode .panel-log-box.is-warning {
     background: #fff !important;
   }
   body.pre-sheet-mode .pre-sheet-provisional-note {
-    margin: 4px 0 0 !important;
-    padding: 4px 6px !important;
+    margin: 5px auto 0 !important;
+    max-width: 98% !important;
+    padding: 5px 8px !important;
     border: 1px solid #94a3b8 !important;
-    border-left: 2.5px solid #1e3a5f !important;
+    border-top: 2px solid #1e3a5f !important;
     background: #ffffff !important;
     color: #111827 !important;
-    font-size: 6.4pt !important;
-    line-height: 1.22 !important;
+    font-size: 7.4pt !important;
+    line-height: 1.28 !important;
+    text-align: center !important;
   }
   body.pre-sheet-mode #preForm {
     display: block !important;
