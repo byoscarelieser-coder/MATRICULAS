@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243d">
+  <meta name="description" content="Sistema de Gestión de Matrícula CLM 2027">
+  <title>Acceso | MATRÍCULA CLM 2027</title>
+  <link rel="stylesheet" href="css/login.css">
+  <script defer src="js/auth-permissions.js" data-classic-fallback></script>
+  <script defer src="js/login-core.js" data-classic-fallback></script>
+  <script type="module" src="js/login.js"></script>
+</head>
+
+<body>
+  <main class="login-layout">
+
+    <section class="brand-panel">
+      <img
+        src="./assets/img/jcu.png"
+        alt=""
+        aria-hidden="true"
+        class="brand-bg-img"
+      >
+      <div class="brand-bg-overlay" aria-hidden="true"></div>
+
+      <div class="brand-content">
+        <div class="brand-logo">
+          <img
+            src="./assets/img/logo-inatec.png"
+            alt="INATEC Tecnológico Nacional"
+            class="brand-logo-img"
+          >
+        </div>
+
+        <p class="brand-kicker">PLATAFORMA INSTITUCIONAL</p>
+        <h1>MATRÍCULA<br><span>CLM 2027</span></h1>
+        <p class="brand-campus">
+          Centro Cultural y Politécnico José Coronel Urtecho
+          <span class="brand-motto">¡No Volverá el Pasado!</span>
+        </p>
+
+        <div class="brand-line"></div>
+
+        <h2>Gestión académica<br>en un solo lugar.</h2>
+
+        <p class="brand-description">
+          Plataforma para la administración, registro y seguimiento
+          de las matrículas de formación técnica profesional y Capacitación.
+        </p>
+      </div>
+
+      <div class="brand-footer">
+        <span>GESTIÓN · CONTROL · TRANSPARENCIA</span>
+        <span>VERSIÓN 2027</span>
+      </div>
+    </section>
+
+    <section class="form-panel">
+      <div class="form-container">
+
+        <div class="mobile-brand">
+          <div class="mobile-icon">CLM</div>
+          <span>MATRÍCULA 2027</span>
+        </div>
+
+        <div class="welcome">
+          <span class="welcome-tag">ACCESO AL SISTEMA</span>
+          <h2>Bienvenido</h2>
+          <p>Ingresa tus credenciales para continuar.</p>
+        </div>
+
+        <form id="loginForm" autocomplete="on">
+
+          <div class="field-group">
+            <label for="username">Usuario o correo institucional</label>
+            <div class="input-wrapper">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21c0-4 3-7 8-7s8 3 8 7"/>
+              </svg>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Usuario o correo@institucion.edu.ni"
+                autocomplete="username"
+                required
+                maxlength="60"
+              >
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="password">Contraseña</label>
+            <div class="input-wrapper">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="10" width="16" height="11" rx="2"/>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+              </svg>
+
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Escribe tu contraseña"
+                autocomplete="current-password"
+                required
+                maxlength="128"
+              >
+
+              <button
+                type="button"
+                class="toggle-password"
+                id="togglePassword"
+                aria-label="Mostrar contraseña"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <span class="security-label">
+              <span class="security-dot"></span>
+              Acceso protegido
+            </span>
+            <a href="#" id="forgotPassword">¿Olvidaste tu contraseña?</a>
+          </div>
+
+          <button type="submit" class="login-button" id="loginButton">
+            <span>INICIAR SESIÓN</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </button>
+
+          <div id="loginMessage" class="login-message"
+               role="status" aria-live="polite" hidden></div>
+
+        </form>
+
+        <a class="technical-pre-login-link" href="login.html?next=prematriculas.html">Ingresar a Prematrícula Técnica</a>
+
+        <div class="access-notice">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5l-8-3Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <p>Acceso exclusivo para colaboradores autorizados.</p>
+        </div>
+
+        <footer class="form-footer">
+          <p>MATRÍCULA CLM 2027</p>
+          <span>Sistema de Gestión Institucional</span>
+        </footer>
+
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

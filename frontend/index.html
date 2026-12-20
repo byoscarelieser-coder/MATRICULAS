@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de gestión de matrículas 2027">
+    <title>MATRÍCULA 2027 | Sistema de Gestión</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div>
+                <h2>MATRÍCULA</h2>
+                <span>GESTIÓN 2027</span>
+                <small class="brand-institution">Centro Cultural y Politécnico José Coronel Urtecho</small>
+            </div>
+        </div>
+
+        <div class="menu-label">MENÚ PRINCIPAL</div>
+
+        <nav class="navigation">
+            <a href="prematriculas.html" class="nav-link" data-module="prematriculas" hidden>▤ <span>Prematrícula Técnica</span></a>
+            <a href="#inicio" class="nav-link active" data-module="inicio">▦ <span>Panel principal</span></a>
+            <a href="estudiantes.html" class="nav-link" data-module="estudiantes" hidden>♙ <span>Estudiantes</span></a>
+            <a href="matriculas.html" class="nav-link" data-module="matriculas">▤ <span>Matrículas</span></a>
+            <a href="cursos.html" class="nav-link" data-module="cursos" hidden>▣ <span>Cursos y Oferta</span></a>
+            <a href="reportes.html" class="nav-link" data-module="reportes" hidden>▥ <span>Reportes</span></a>
+            <a href="guia-uso.html" class="nav-link" data-module="documentos" hidden>▧ <span>Guía de uso</span></a>
+            <a href="usuarios.html" class="nav-link" data-module="usuarios" hidden>♙ <span>Usuarios</span></a>
+            <a href="permisos.html" class="nav-link" data-module="permisos" hidden>♧ <span>Permisos</span></a>
+            <a href="auditoria.html" class="nav-link" data-module="auditoria" hidden>◷ <span>Auditoría</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            Sistema en desarrollo
+            <small>Versión 0.1.0</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">Gestión académica / 2027</span>
+                <h1>Panel principal</h1>
+            </div>
+            <div class="user-area">
+                <div class="user-avatar">AD</div>
+                <div>
+                    <strong id="currentUser">Cargando sesión…</strong>
+                    <small id="currentRole">Cuenta institucional</small>
+                </div>
+                <button type="button" class="logout-button" id="logoutButton">Cerrar sesión</button>
+            </div>
+        </header>
+
+        <section id="inicio" class="content">
+            <div class="welcome">
+                <div>
+                    <span class="eyebrow">INATEC · CENTRO CULTURAL Y POLITÉCNICO JOSÉ CORONEL URTECHO</span>
+                    <h2>Bienvenido al Sistema de Matrícula 2027</h2>
+                    <p>¡No Volverá el Pasado! · Administración y seguimiento de la matrícula de formación técnica.</p>
+                </div>
+                <div class="year">2027</div>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Resumen general</h2>
+                    <p>Los indicadores se habilitarán al conectar la base de datos.</p>
+                </div>
+                <span class="connection-badge">● Sin conexión a la base de datos</span>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span class="stat-icon blue">♙</span>
+                    <p>Estudiantes registrados</p>
+                    <strong id="studentCount">—</strong>
+                    <small>Pendiente de conexión</small>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-icon cyan">▤</span>
+                    <p>Matrículas realizadas</p>
+                    <strong id="enrollmentCount">—</strong>
+                    <small>Pendiente de conexión</small>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-icon purple">▣</span>
+                    <p>Cursos disponibles</p>
+                    <strong id="courseCount">—</strong>
+                    <small>Pendiente de conexión</small>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-icon orange">◷</span>
+                    <p>Cupos disponibles</p>
+                    <strong id="offeringCount">—</strong>
+                    <small>Pendiente de conexión</small>
+                </article>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Módulos del sistema</h2>
+                    <p>Acceso a las principales áreas de gestión.</p>
+                </div>
+            </div>
+
+            <div class="modules-grid">
+                <a href="prematriculas.html" class="module-card" data-module="prematriculas" hidden>
+                    <span>▤</span>
+                    <h3>Prematrícula Técnica</h3>
+                    <p>Registro independiente de aspirantes a carreras técnicas, seguimiento, impresión y anulaciones.</p>
+                    <small>Abrir prematrícula →</small>
+                </a>
+                <a href="estudiantes.html" class="module-card" data-module="estudiantes" hidden>
+                    <span>♙</span>
+                    <h3>Estudiantes</h3>
+                    <p>Base de datos oficial de matrículas (56 columnas), búsqueda y exportación Excel.</p>
+                    <small>Abrir base de datos →</small>
+                </a>
+
+                <a href="matriculas.html" class="module-card" data-module="matriculas">
+                    <span>▤</span>
+                    <h3>Matrículas</h3>
+                    <p>Ficha oficial de matrícula 2027, registro e impresión.</p>
+                    <small>Abrir ficha →</small>
+                </a>
+
+                <a href="cursos.html" class="module-card" data-module="cursos" hidden>
+                    <span>▣</span>
+                    <h3>Cursos y Oferta</h3>
+                    <p>Catálogo oficial (106 cursos), becas, turnos, horarios e importación desde Excel.</p>
+                    <small>Administrar oferta →</small>
+                </a>
+
+                <a href="usuarios.html" class="module-card" data-module="usuarios" hidden>
+                    <span>♙</span>
+                    <h3>Usuarios y Roles</h3>
+                    <p>Administración de cuentas y contraseñas por rol.</p>
+                    <small>Administrar →</small>
+                </a>
+
+                <a href="permisos.html" class="module-card" data-module="permisos" hidden>
+                    <span>♧</span>
+                    <h3>Permisos y Hojas</h3>
+                    <p>Control de hojas por usuario y autorizaciones por matrícula.</p>
+                    <small>Configurar permisos →</small>
+                </a>
+
+                <a href="reportes.html" class="module-card" data-module="reportes" hidden>
+                    <span>▥</span>
+                    <h3>Reportes</h3>
+                    <p>Resumen CLM 2027 — Dirección, avance por sector y exportación Excel / PDF.</p>
+                    <small>Abrir reportes →</small>
+                </a>
+
+                <a href="auditoria.html" class="module-card" data-module="auditoria" hidden>
+                    <span>◷</span>
+                    <h3>Auditoría y Sesiones</h3>
+                    <p>Sesiones activas 2027, anulaciones y bitácora de auditoría.</p>
+                    <small>Abrir auditoría →</small>
+                </a>
+            </div>
+
+            <div class="notice" id="dashboardStatus">
+                <strong>Estado del proyecto</strong>
+                <p>La interfaz está en construcción. Todavía no registra estudiantes ni modifica la hoja oficial de Google Sheets.</p>
+            </div>
+        </section>
+
+        <footer>
+            MATRÍCULA 2027 · Sistema de gestión académica
+        </footer>
+    </main>
+
+    <script defer src="js/auth-permissions.js" data-classic-fallback></script>
+    <script defer src="js/catalog-ofertas.js" data-classic-fallback></script>
+    <script defer src="js/dashboard-core.js" data-classic-fallback></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

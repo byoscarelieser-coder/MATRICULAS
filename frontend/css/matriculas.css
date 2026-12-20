@@ -1,0 +1,1672 @@
+/* =====================================================
+   MATRÍCULA CLM 2027
+   HOJA OFICIAL EDITABLE + PANEL LATERAL DERECHO
+   Réplica exacta del flujo institucional INATEC
+===================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy: #10243d;
+  --navy-light: #1a3758;
+  --border: #d8e0ea;
+  --text: #1c2c3d;
+  --muted: #64748b;
+
+  /* Colores oficiales de la Hoja Ficha Matrículas 2027 */
+  --sheet-navy: #36537c;
+  --sheet-sub: #d9e2f3;
+  --sheet-label-bg: #f2f5fa;
+  --sheet-border: #49576a;
+  --sheet-ink: #111827;
+  --cell-focus: #1a73e8;
+
+  /* Colores exactos del Panel Derecho MATRÍCULAS CLM 2027 */
+  --panel-bg: #f6f8fb;
+  --btn-new: #189652;
+  --btn-new-hover: #138045;
+  --btn-save: #0d6e55;
+  --btn-save-hover: #0a5a45;
+  --btn-recover: #1a73d9;
+  --btn-recover-hover: #155db3;
+  --btn-cancel: #c94652;
+  --btn-cancel-disabled: #da9399;
+  --btn-registry: #f38a0c;
+  --btn-registry-hover: #da7805;
+  --btn-print: #7b52b8;
+  --btn-print-hover: #6741a1;
+  --btn-logout: #5d6673;
+  --btn-logout-hover: #49515c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #e6ebf1;
+  color: var(--text);
+  font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif;
+  font-size: 13px;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* =====================================================
+   BARRA SUPERIOR COMPACTA DE NAVEGACIÓN
+===================================================== */
+
+.app-topbar {
+  flex: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 48px;
+  padding: 0 18px;
+  background: linear-gradient(90deg, #0d2138 0%, #153356 60%, #102845 100%);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(25, 167, 184, 0.28);
+  box-shadow: 0 2px 10px rgba(8, 22, 40, 0.22);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topbar-left::-webkit-scrollbar {
+  display: none;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: 0.55px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.brand-badge {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #17b8c1, #2373b8);
+  font-size: 10.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(23, 184, 193, 0.28);
+}
+
+.topbar-sep {
+  display: inline-block;
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+.topbar-nav-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #d4e3f3;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.topbar-link .tl-ico {
+  font-size: 13px;
+  opacity: 0.88;
+}
+
+.topbar-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.topbar-back-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  padding: 6px 13px;
+}
+
+.conn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgba(22, 163, 74, 0.18);
+  color: #86efac;
+  border: 1px solid rgba(134, 239, 172, 0.36);
+}
+
+.conn-pill.connected {
+  background: rgba(22, 163, 74, 0.24);
+  color: #a7f3d0;
+  border-color: rgba(167, 243, 208, 0.45);
+}
+
+/* =====================================================
+   LAYOUT DIVIDIDO: HOJA COMPLETA (IZQ) + PANEL LATERAL (DER)
+===================================================== */
+
+.workspace-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 276px;
+  overflow: hidden;
+}
+
+.sheet-viewport {
+  height: 100%;
+  min-width: 0;
+  display: block;
+  padding: 10px 14px 24px;
+  overflow-y: auto;
+  overflow-x: auto;
+  background: #e6ebf1;
+}
+
+/* =====================================================
+   HOJA OFICIAL EDITABLE (FICHA MATRICULAS 2027)
+===================================================== */
+
+.official-sheet {
+  width: 100%;
+  min-width: 0;
+  background: #ffffff;
+  color: var(--sheet-ink);
+  font-family: Arial, 'Segoe UI', sans-serif;
+  padding: 14px 20px 20px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 18px rgba(15, 29, 48, 0.08);
+}
+
+/* ENCABEZADO */
+.sheet-header {
+  display: grid;
+  grid-template-columns: minmax(150px, 240px) 1fr minmax(140px, 200px);
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1.5px solid #cbd5e1;
+}
+
+.sheet-logo {
+  display: flex;
+  align-items: center;
+}
+
+.sheet-logo-left {
+  justify-content: flex-start;
+}
+
+.sheet-logo-right {
+  justify-content: flex-end;
+}
+
+.custom-logo-img {
+  display: block;
+  max-height: 68px;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+.fallback-logo-gob {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gob-triangle {
+  width: 38px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.gob-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.gob-text strong {
+  font-size: 8px;
+  color: #1b65a7;
+}
+
+.gob-slogan {
+  margin-top: 2px;
+  font-size: 9px;
+  font-style: italic;
+  font-weight: 700;
+  color: #e91e63;
+}
+
+.sheet-title-block {
+  text-align: center;
+  line-height: 1.22;
+}
+
+.sheet-course-banner {
+  margin: 0 0 2px;
+  min-height: 16px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #111827;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+}
+
+.sheet-main-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #0f172a;
+}
+
+.sheet-center-name {
+  margin: 3px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.sheet-center-motto {
+  margin: 1px 0 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.fallback-logo-inatec {
+  text-align: right;
+  line-height: 1.05;
+}
+
+.inatec-wordmark {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #0092d1;
+}
+
+.inatec-sub {
+  font-size: 9px;
+  font-weight: 700;
+  color: #e91e63;
+  margin-bottom: 3px;
+}
+
+.inatec-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.inatec-dots span {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.dot-blue { background: #1c5aa6; }
+.dot-pink { background: #e91e63; }
+.dot-green { background: #6cb33f; }
+
+/* TABLAS DE LA FICHA */
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 9px;
+  font-size: 11px;
+}
+
+.sheet-meta-table {
+  margin-bottom: 10px;
+}
+
+.sheet-meta-table .col-meta-l1 { width: 21%; }
+.sheet-meta-table .col-meta-v1 { width: 30%; }
+.sheet-meta-table .col-meta-l2 { width: 34%; }
+.sheet-meta-table .col-meta-v2 { width: 15%; }
+
+.sheet-table .col-l1 { width: 21.5%; }
+.sheet-table .col-v1 { width: 27%; }
+.sheet-table .col-gap { width: 2.5%; }
+.sheet-table .col-l2 { width: 22%; }
+.sheet-table .col-v2 { width: 27%; }
+
+.sheet-table th,
+.sheet-table td {
+  border: 1px solid var(--sheet-border);
+  height: 26px;
+  vertical-align: middle;
+  padding: 0;
+}
+
+.sheet-table tbody th {
+  background: var(--sheet-label-bg);
+  color: #162436;
+  font-weight: 700;
+  font-size: 10px;
+  text-align: left;
+  padding: 3px 7px;
+  line-height: 1.18;
+}
+
+.sheet-table tbody td {
+  background: #ffffff;
+  color: #111827;
+  font-size: 11px;
+}
+
+.sheet-table tbody td.cell-gap {
+  background: #ffffff;
+}
+
+.sheet-table tbody td.cell-empty-label {
+  background: var(--sheet-label-bg);
+}
+
+.sheet-table tbody td.cell-empty-split {
+  padding: 0;
+}
+
+.split-cell-wrap {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 25px;
+}
+
+.split-cell-left {
+  flex: 1 1 50%;
+  border-right: 1px solid var(--sheet-border);
+}
+
+.split-cell-right {
+  flex: 1 1 50%;
+}
+
+.sheet-table tr.section-bar th {
+  background: var(--sheet-navy);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  padding: 4px 8px;
+  letter-spacing: 0.25px;
+  height: 24px;
+}
+
+/* CONTROLES INLINE DENTRO DE CELDAS (ESTILO HOJA INTERACTIVA) */
+.cell-input {
+  position: relative;
+}
+
+.sheet-control {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 24px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #111827;
+  font-family: Arial, 'Segoe UI', sans-serif;
+  font-size: 11.5px;
+  padding: 3px 7px;
+  line-height: 1.2;
+}
+
+.sheet-control.text-center {
+  text-align: center;
+}
+
+.sheet-control:hover {
+  background: #f8fbff;
+}
+
+.sheet-control:focus {
+  background: #eef6ff;
+  box-shadow: inset 0 0 0 1.8px var(--cell-focus);
+}
+
+.sheet-control[readonly] {
+  background: #fafcff;
+  color: #1e3a5f;
+  font-weight: 700;
+}
+
+select.sheet-control {
+  padding-right: 18px;
+  cursor: pointer;
+}
+
+/* COMBOBOX HÍBRIDO: SELECCIÓN DE LISTA + ESCRITURA MANUAL */
+.cell-combo {
+  position: relative;
+}
+
+.sheet-combo {
+  padding-right: 22px;
+}
+
+.combo-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 22px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #475569;
+  font-size: 11px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.combo-toggle:hover {
+  color: #0f172a;
+  background: rgba(26, 115, 232, 0.1);
+}
+
+.combo-menu {
+  position: fixed;
+  z-index: 1200;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px 0;
+  font-family: Arial, 'Segoe UI', sans-serif;
+}
+
+.combo-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #0f172a;
+  font-size: 11.5px;
+  text-align: left;
+  padding: 6px 10px;
+  cursor: pointer;
+  line-height: 1.25;
+}
+
+.combo-option:hover,
+.combo-option.active {
+  background: #1a73e8;
+  color: #ffffff;
+}
+
+.combo-option.is-blank {
+  color: #64748b;
+  font-style: italic;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 2px;
+}
+
+.combo-option.is-blank:hover,
+.combo-option.is-blank.active {
+  color: #ffffff;
+}
+
+.combo-option-meta {
+  font-size: 10px;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+.combo-empty {
+  padding: 8px 10px;
+  font-size: 11px;
+  color: #64748b;
+  font-style: italic;
+}
+
+textarea.sheet-campus-area {
+  resize: none;
+  height: auto;
+  min-height: 46px;
+  font-size: 9.8px;
+  line-height: 1.28;
+  padding: 4px 6px;
+  overflow: hidden;
+  white-space: normal;
+  word-break: break-word;
+}
+
+textarea.sheet-followup-area {
+  resize: none;
+  height: auto;
+  min-height: 30px;
+  font-size: 10px;
+  line-height: 1.28;
+  padding: 3px 6px;
+  overflow: hidden;
+  white-space: normal;
+  word-break: break-word;
+  font-weight: 600;
+}
+
+.print-only-val {
+  display: none;
+  width: 100%;
+  padding: 2px 5px;
+  font-size: 9px;
+}
+
+.print-only-val.text-center {
+  text-align: center;
+}
+
+/* REPITENTE Y CHECKBOXES */
+.cell-repeater {
+  padding: 0;
+}
+
+.repeater-wrap {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  min-height: 25px;
+}
+
+.repeater-check-half {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 50%;
+  border-right: 1px solid var(--sheet-border);
+  cursor: pointer;
+}
+
+.repeater-extra-half {
+  flex: 1 1 50%;
+}
+
+.sheet-docs-table tr.docs-subheader th {
+  background: var(--sheet-sub);
+  color: #132847;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  padding: 4px 6px;
+  height: 23px;
+}
+
+.sheet-docs-table td {
+  padding: 2px 7px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.sheet-docs-table td.doc-check-cell {
+  text-align: center;
+  padding: 2px;
+}
+
+.sheet-checkbox {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #2b4c7e;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+/* OBSERVACIONES */
+.sheet-obs-table {
+  margin-bottom: 16px;
+}
+
+.obs-cell {
+  padding: 0 !important;
+}
+
+.sheet-obs-textarea {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  padding: 6px 8px;
+  font-family: Arial, 'Segoe UI', sans-serif;
+  font-size: 11.5px;
+  color: #111827;
+  background: transparent;
+}
+
+.sheet-obs-textarea:focus {
+  background: #eef6ff;
+  box-shadow: inset 0 0 0 1.8px var(--cell-focus);
+}
+
+/* FIRMAS */
+.sheet-signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  padding: 18px 16px 4px;
+}
+
+.signature-col {
+  text-align: center;
+}
+
+.signature-name {
+  min-height: 16px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #111827;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.signature-line {
+  border-top: 1.3px solid #1e293b;
+  margin-bottom: 5px;
+}
+
+.signature-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #162436;
+  letter-spacing: 0.25px;
+}
+
+.sheet-audit-footer {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 10px;
+  color: #334155;
+  line-height: 1.3;
+}
+
+.sheet-audit-footer strong {
+  color: #0f172a;
+}
+
+.sheet-audit-footer.is-pending {
+  color: #64748b;
+  font-style: italic;
+}
+
+.sheet-quota-alert {
+  margin: 6px 0 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.sheet-quota-alert.is-blocked {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1.5px solid #dc2626;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.14);
+}
+
+.sheet-quota-alert.is-extra {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1.5px solid #d97706;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.14);
+}
+
+.sheet-quota-alert.is-ok {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+/* =====================================================
+   PANEL DERECHO: MATRÍCULAS CLM 2027
+===================================================== */
+
+.control-panel {
+  height: 100%;
+  overflow-y: auto;
+  padding: 12px 14px 14px;
+  background: var(--panel-bg);
+  border-left: 1px solid #d5dde7;
+  box-shadow: -2px 0 12px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.panel-title {
+  margin: 2px 0 0;
+  text-align: center;
+  color: #1e293b;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.panel-status-card {
+  background: #ffffff;
+  border: 1px solid #dce3ec;
+  border-radius: 9px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 2px 8px rgba(16, 36, 61, 0.04);
+}
+
+.status-row {
+  font-size: 11px;
+  line-height: 1.32;
+  color: #334155;
+  word-break: break-word;
+}
+
+.status-row strong {
+  color: #0f172a;
+}
+
+.status-user-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.status-email-row {
+  font-size: 10.5px;
+  color: #475569;
+}
+
+.switch-user-btn {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #1769aa;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.switch-user-btn:hover {
+  background: #eaf3fc;
+  border-color: #93c5fd;
+}
+
+.panel-enrollment-badge {
+  margin-top: 4px;
+  color: #1769aa;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.panel-enrollment-badge.assigned {
+  color: #0d6e55;
+}
+
+.panel-enrollment-badge.cancelled {
+  color: #c94652;
+}
+
+.panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.panel-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.panel-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.panel-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.panel-btn:disabled {
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-ico {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.btn-new { background: var(--btn-new); }
+.btn-new:hover:not(:disabled) { background: var(--btn-new-hover); }
+
+.btn-save { background: var(--btn-save); }
+.btn-save:hover:not(:disabled) { background: var(--btn-save-hover); }
+.btn-save:disabled { background: #7aa79a; }
+
+.btn-recover { background: var(--btn-recover); }
+.btn-recover:hover:not(:disabled) { background: var(--btn-recover-hover); }
+
+.btn-cancel { background: var(--btn-cancel); }
+.btn-cancel:disabled { background: var(--btn-cancel-disabled); }
+
+.btn-registry { background: var(--btn-registry); }
+.btn-registry:hover:not(:disabled) { background: var(--btn-registry-hover); }
+
+.btn-print { background: var(--btn-print); }
+.btn-print:hover:not(:disabled) { background: var(--btn-print-hover); }
+
+.btn-logout { background: var(--btn-logout); }
+.btn-logout:hover:not(:disabled) { background: var(--btn-logout-hover); }
+
+.panel-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 11.5px;
+  outline: none;
+  transition: 0.16s;
+}
+
+.panel-input:focus {
+  border-color: #1a73d9;
+  box-shadow: 0 0 0 3px rgba(26, 115, 217, 0.14);
+}
+
+.panel-input::placeholder {
+  color: #94a3b8;
+}
+
+.panel-log-box {
+  min-height: 54px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 1px solid #dce3ec;
+  border-radius: 9px;
+  color: #334155;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.panel-log-box.success {
+  border-color: #9ddbc0;
+  background: #effaf4;
+  color: #115e3d;
+}
+
+.panel-log-box.error {
+  border-color: #f0b8bd;
+  background: #fff3f4;
+  color: #9e232f;
+}
+
+.panel-log-box.warning {
+  border-color: #f0d79c;
+  background: #fffaf0;
+  color: #825305;
+}
+
+/* =====================================================
+   MODALES (REGISTRO CLM 2027, EDICIÓN, ANULACIÓN)
+===================================================== */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(9, 25, 43, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  width: min(100%, 490px);
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
+  overflow-y: auto;
+}
+
+.modal.modal-wide {
+  width: min(100%, 1100px);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.modal-header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 20px;
+}
+
+.modal-close:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.modal-summary {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f7f9fc;
+  border: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #1e293b;
+}
+
+.modal-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.modal-field {
+  margin-bottom: 12px;
+}
+
+.modal-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+}
+
+.modal-input:focus {
+  border-color: #1a73d9;
+  box-shadow: 0 0 0 3px rgba(26, 115, 217, 0.14);
+}
+
+.modal textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 12.5px;
+  outline: none;
+  resize: vertical;
+}
+
+.modal textarea:focus {
+  border-color: #1a73d9;
+  box-shadow: 0 0 0 3px rgba(26, 115, 217, 0.14);
+}
+
+.modal-feedback {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #fff2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.modal-btn {
+  min-height: 36px;
+  padding: 0 15px;
+  border-radius: 8px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.modal-btn.primary {
+  background: var(--btn-save);
+  color: #ffffff;
+}
+
+.modal-btn.danger {
+  background: var(--btn-cancel);
+  color: #ffffff;
+}
+
+.modal-btn.secondary {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+/* REGISTRO CLM 2027 DENTRO DEL MODAL */
+.registry-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.r-stat {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.r-stat span {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.r-stat strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 20px;
+  color: var(--navy);
+}
+
+.registry-filters {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr auto;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.registry-filters input,
+.registry-filters select {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.registry-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.registry-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.registry-table thead {
+  background: #f1f5f9;
+}
+
+.registry-table th {
+  padding: 10px 12px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.registry-table td {
+  padding: 10px 12px;
+  border-top: 1px solid #edf2f7;
+  font-size: 12px;
+  color: #1e293b;
+}
+
+.registry-table tbody tr:hover:not(:has(.empty-state)) {
+  background: #f8fbff;
+}
+
+.empty-state {
+  padding: 30px 16px !important;
+  text-align: center;
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 14px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.badge.active {
+  background: #e6f7ef;
+  color: #12704a;
+}
+
+.badge.cancelled {
+  background: #feecef;
+  color: #b83242;
+}
+
+.row-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.row-btn {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.row-btn:hover {
+  background: #eaf3fc;
+  border-color: #93c5fd;
+}
+
+.row-btn.danger {
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.row-btn.danger:hover {
+  background: #fee2e2;
+}
+
+.registry-footer {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* =====================================================
+   RESPONSIVO — MANTIENE EL PANEL LATERAL EN ESCRITORIO,
+   LAPTOPS, PANTALLA DIVIDIDA Y TABLETS
+===================================================== */
+
+@media (max-width: 1180px) {
+  .workspace-shell {
+    grid-template-columns: minmax(0, 1fr) 252px;
+  }
+
+  .sheet-viewport {
+    padding: 8px 10px 20px;
+  }
+
+  .official-sheet {
+    padding: 12px 14px 16px;
+  }
+
+  .sheet-header {
+    grid-template-columns: minmax(120px, 180px) 1fr minmax(115px, 165px);
+  }
+
+  .custom-logo-img {
+    max-height: 54px;
+  }
+
+  .sheet-main-title {
+    font-size: 16.5px;
+  }
+
+  .sheet-center-name,
+  .sheet-center-motto {
+    font-size: 12.5px;
+  }
+
+  .sheet-table tbody th {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
+
+  .sheet-control {
+    font-size: 10.5px;
+    padding: 2px 5px;
+  }
+
+  .control-panel {
+    padding: 10px 11px 12px;
+    gap: 7px;
+  }
+
+  .panel-btn {
+    min-height: 34px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 900px) {
+  .workspace-shell {
+    grid-template-columns: minmax(0, 1fr) 224px;
+  }
+
+  .sheet-table tbody th {
+    font-size: 8.2px;
+  }
+
+  .sheet-control {
+    font-size: 9.5px;
+  }
+
+  .panel-title {
+    font-size: 14px;
+  }
+
+  .panel-enrollment-badge {
+    font-size: 12px;
+  }
+
+  .panel-btn {
+    min-height: 32px;
+    font-size: 10.5px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 680px) {
+  html,
+  body {
+    height: auto;
+    overflow: auto;
+  }
+
+  .app-topbar {
+    padding: 8px 12px;
+    flex-wrap: wrap;
+  }
+
+  .workspace-shell {
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sheet-viewport {
+    height: auto;
+    overflow-y: visible;
+    overflow-x: auto;
+  }
+
+  .official-sheet {
+    min-width: 620px;
+  }
+
+  .control-panel {
+    height: auto;
+    overflow-y: visible;
+    border-left: 0;
+    border-top: 1px solid #d5dde7;
+    box-shadow: none;
+  }
+
+  .registry-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .registry-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================================
+   IMPRESIÓN OFICIAL (UNA SOLA HOJA CARTA — US LETTER)
+===================================================== */
+
+@page {
+  size: letter portrait;
+  margin: 7mm 8mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print,
+  .app-topbar,
+  .control-panel,
+  .modal-overlay,
+  .combo-toggle,
+  .combo-menu {
+    display: none !important;
+  }
+
+  .sheet-combo {
+    padding-right: 4px !important;
+  }
+
+  .workspace-shell,
+  .sheet-viewport {
+    display: block !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .official-sheet {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .sheet-header {
+    grid-template-columns: 165px 1fr 165px !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .custom-logo-img {
+    max-height: 54px !important;
+  }
+
+  .sheet-course-banner {
+    font-size: 10.5px !important;
+    min-height: 12px !important;
+  }
+
+  .sheet-main-title {
+    font-size: 15px !important;
+  }
+
+  .sheet-center-name {
+    font-size: 12px !important;
+  }
+
+  .sheet-center-motto {
+    font-size: 11.5px !important;
+  }
+
+  .sheet-table {
+    margin-bottom: 6px !important;
+    font-size: 8.5px !important;
+  }
+
+  .sheet-table th,
+  .sheet-table td {
+    height: 17px !important;
+  }
+
+  .sheet-table tr.section-bar th {
+    font-size: 8.5px !important;
+    padding: 2.5px 6px !important;
+    height: 17px !important;
+  }
+
+  .sheet-table tbody th {
+    font-size: 7.8px !important;
+    padding: 1.5px 4px !important;
+  }
+
+  .sheet-table tbody td {
+    font-size: 8.5px !important;
+  }
+
+  .sheet-control {
+    min-height: 16px !important;
+    font-size: 8.5px !important;
+    padding: 1px 4px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  textarea.sheet-campus-area {
+    height: auto !important;
+    font-size: 7.4px !important;
+    line-height: 1.18 !important;
+    min-height: 30px !important;
+    padding: 2px 4px !important;
+  }
+
+  textarea.sheet-followup-area {
+    height: auto !important;
+    font-size: 7.6px !important;
+    line-height: 1.18 !important;
+    min-height: 22px !important;
+    padding: 1.5px 4px !important;
+  }
+
+  .split-cell-wrap,
+  .repeater-wrap {
+    min-height: 16px !important;
+  }
+
+  .sheet-docs-table tr.docs-subheader th {
+    font-size: 7.8px !important;
+    height: 17px !important;
+    padding: 2px 4px !important;
+  }
+
+  .sheet-docs-table td {
+    font-size: 8.2px !important;
+    height: 16px !important;
+    padding: 1px 4px !important;
+  }
+
+  .sheet-checkbox {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .sheet-obs-textarea {
+    min-height: 36px !important;
+    font-size: 8.5px !important;
+    padding: 3px 5px !important;
+    resize: none !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+  }
+
+  .sheet-signatures {
+    padding: 10px 10px 0 !important;
+    gap: 50px !important;
+  }
+
+  .signature-name {
+    font-size: 8.2px !important;
+  }
+
+  .signature-label {
+    font-size: 7.8px !important;
+  }
+
+  .sheet-audit-footer {
+    margin-top: 8px !important;
+    padding-top: 4px !important;
+    border-top: 1px solid #94a3b8 !important;
+    font-size: 7.6px !important;
+    color: #1e293b !important;
+    font-style: normal !important;
+    page-break-inside: avoid;
+  }
+
+  /* Ocultar flechas de selects al imprimir */
+  select.sheet-control {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    padding-right: 4px !important;
+  }
+
+  /* Mostrar fechas formateadas DD/MM/YYYY al imprimir */
+  input[type="date"].sheet-control {
+    display: none !important;
+  }
+
+  .print-only-val {
+    display: block !important;
+  }
+
+  [data-print="enrollment_number_display"] {
+    font-weight: 800 !important;
+    color: #10243d !important;
+  }
+
+  .sheet-table,
+  .sheet-signatures {
+    page-break-inside: avoid;
+  }
+}

@@ -1,0 +1,451 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243d">
+  <meta name="description" content="Catálogo de Cursos y Oferta Académica CLM 2027 — Becas, Turnos, Horarios y Cupos en Tiempo Real">
+  <title>Dashboard de Cursos | CLM 2027</title>
+  <link rel="stylesheet" href="css/reportes.css">
+  <script defer src="js/auth-permissions.js" data-classic-fallback></script>
+  <script defer src="js/catalog-ofertas.js" data-classic-fallback></script>
+  <script defer src="js/cursos-core.js" data-classic-fallback></script>
+  <script type="module" src="js/cursos.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- SIDEBAR COLAPSABLE -->
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <div class="brand-mark">CLM</div>
+        <div class="brand-info">
+          <strong>MATRÍCULA 2027</strong>
+          <span>Centro Cultural y Politécnico José Coronel Urtecho</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="prematriculas.html" class="nav-link" data-module="prematriculas"><span class="nav-icon">▧</span><span>Prematrícula Técnica</span></a>
+        <span class="nav-section-title">PRINCIPAL</span>
+        <a href="index.html" class="nav-link" data-module="inicio">
+          <span class="nav-icon">⌂</span>
+          <span>Panel principal</span>
+        </a>
+        <a href="estudiantes.html" class="nav-link" data-module="estudiantes">
+          <span class="nav-icon">♙</span>
+          <span>Estudiantes</span>
+        </a>
+        <a href="matriculas.html" class="nav-link" data-module="matriculas">
+          <span class="nav-icon">▤</span>
+          <span>Matrículas</span>
+        </a>
+        <a href="cursos.html" class="nav-link" data-module="cursos">
+          <span class="nav-icon">▣</span>
+          <span>Cursos y Oferta</span>
+        </a>
+        <a href="reportes.html" class="nav-link" data-module="reportes">
+          <span class="nav-icon">▥</span>
+          <span>Reportes</span>
+        </a>
+        <a href="guia-uso.html" class="nav-link" data-module="documentos"><span class="nav-icon">▧</span><span>Guía de uso</span></a>
+        <a href="cursos.html" class="nav-link nav-link-sub active" data-module="reportes" aria-current="page">
+          <span class="nav-icon">▤</span>
+          <span>Dashboard de Cursos</span>
+        </a>
+
+        <span class="nav-section-title">ADMINISTRACIÓN</span>
+        <a href="usuarios.html" class="nav-link" data-module="usuarios" hidden>
+          <span class="nav-icon">♙</span>
+          <span>Usuarios</span>
+        </a>
+        <a href="permisos.html" class="nav-link" data-module="permisos" hidden>
+          <span class="nav-icon">♧</span>
+          <span>Permisos</span>
+        </a>
+        <a href="auditoria.html" class="nav-link" data-module="auditoria" hidden>
+          <span class="nav-icon">◷</span>
+          <span>Auditoría</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>CLM 2027</span>
+        <small>Catálogo y Oferta 2027</small>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+      <header class="topbar no-print">
+        <div>
+          <span class="breadcrumb">Gestión académica / Oferta formativa 2027</span>
+          <h1>Dashboard de Cursos</h1>
+        </div>
+
+        <div class="topbar-right">
+          <span class="connection-status" id="cursosConnectionStatus">Conectando…</span>
+          <div class="topbar-user">
+            <div class="user-avatar" id="cursosUserAvatar">US</div>
+            <div class="topbar-user-info">
+              <strong id="cursosUserName">Cargando sesión…</strong>
+              <span id="cursosUserRole">—</span>
+            </div>
+          </div>
+          <button type="button" class="logout-button" id="logoutButton">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <section class="page-content students-page-content">
+
+        <!-- BARRA DE GESTIÓN, FILTROS E IMPORTACIÓN EXCEL -->
+        <div class="toolbar-card no-print">
+          <div class="toolbar-top">
+            <div class="toolbar-title">
+              <h2>DASHBOARD DE CURSOS COMPLEMENTARIOS CLM 2027</h2>
+              <p>Conectado en tiempo real con la Hoja de Matrícula, Reportes de Dirección y Alertas de Meta Cumplida.</p>
+            </div>
+            <div class="export-actions">
+              <button type="button" class="action-btn btn-primary-link" id="btnAddCourse">
+                ➕ Agregar manual
+              </button>
+              <button type="button" class="action-btn btn-import-excel" id="btnOpenImportExcel">
+                📥 Importar Excel
+              </button>
+              <button type="button" class="action-btn btn-refresh" id="btnDownloadTemplate" title="Descargar plantilla Excel con la estructura oficial de 11 columnas">
+                📄 Plantilla
+              </button>
+              <button type="button" class="action-btn btn-excel" id="btnExportCursosExcel">
+                📊 Exportar Excel
+              </button>
+              <button type="button" class="action-btn btn-pdf" id="btnPrintCursos">
+                🖨 PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="filters-grid cursos-filters-grid">
+            <label class="filter-field">
+              <span>Buscar curso / horario / días</span>
+              <input
+                type="search"
+                id="cursosSearch"
+                placeholder="Ej. Canto, Excel, Soldadura, Matutino…"
+              >
+            </label>
+
+            <label class="filter-field">
+              <span>Indicador</span>
+              <select id="cursosIndicadorFilter">
+                <option value="">Todos los indicadores</option>
+                <option value="ARTE Y CULTURA">Arte y Cultura</option>
+                <option value="COMERCIO">Comercio</option>
+                <option value="INDUSTRIA">Industria</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Sector</span>
+              <select id="cursosSectorFilter">
+                <option value="">Todos los sectores</option>
+                <option value="ARTE Y CULTURA">Arte y Cultura</option>
+                <option value="COMERCIO Y SERVICIO">Comercio y Servicio</option>
+                <option value="INDUSTRIA Y CONSTRUCCIÓN">Industria y Construcción</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Turno</span>
+              <select id="cursosTurnoFilter">
+                <option value="">Todos los turnos</option>
+                <option value="MATUTINO">Matutino</option>
+                <option value="VESPERTINO">Vespertino</option>
+                <option value="SABADO (MATUTINO)">Sábado (Matutino)</option>
+                <option value="SABADO (VESPERTINO)">Sábado (Vespertino)</option>
+                <option value="SABADO (TODO EL DIA)">Sábado (Todo el día)</option>
+                <option value="DOMINGO (MATUTINO)">Domingo (Matutino)</option>
+                <option value="DOMINGO (VESPERTINO)">Domingo (Vespertino)</option>
+                <option value="DOMINGO (TODO EL DIA)">Domingo (Todo el día)</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Estado de cupo</span>
+              <select id="cursosEstadoFilter">
+                <option value="">Todos los estados</option>
+                <option value="DISPONIBLE">Disponible</option>
+                <option value="ÚLTIMOS CUPOS">Últimos cupos</option>
+                <option value="META CUMPLIDA">Meta cumplida</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="toolbar-meta">
+            <span class="active-filter-pill" id="cursosCountPill">0 cursos</span>
+            <span class="cursos-summary-inline" id="cursosSummaryInline">Becas totales: 0 · Matrículas: 0 · Disponibles: 0</span>
+          </div>
+          <section class="enrollment-sector-dashboard" aria-label="Resumen de matrículas por sector">
+            <article class="enrollment-total-card"><span>Matrículas totales</span><strong id="enrollTotal">0</strong><small><span id="enrollMenTotal">0 varones</span> · <span id="enrollWomenTotal">0 mujeres</span></small></article>
+            <article class="enrollment-sector-card" data-sector-card="ARTE Y CULTURA"><header><h3>Arte y Cultura</h3><strong id="enrollArte">0</strong></header><p><span id="enrollMenArte">0 varones</span> · <span id="enrollWomenArte">0 mujeres</span></p><p class="sector-extra-summary">Adicionales disponibles: <strong id="extraAvailArte">0</strong></p><div class="sector-shift-counts"></div></article>
+            <article class="enrollment-sector-card" data-sector-card="INDUSTRIA Y CONSTRUCCIÓN"><header><h3>Industria</h3><strong id="enrollIndustria">0</strong></header><p><span id="enrollMenIndustria">0 varones</span> · <span id="enrollWomenIndustria">0 mujeres</span></p><p class="sector-extra-summary">Adicionales disponibles: <strong id="extraAvailIndustria">0</strong></p><div class="sector-shift-counts"></div></article>
+            <article class="enrollment-sector-card" data-sector-card="COMERCIO Y SERVICIO"><header><h3>Comercio</h3><strong id="enrollComercio">0</strong></header><p><span id="enrollMenComercio">0 varones</span> · <span id="enrollWomenComercio">0 mujeres</span></p><p class="sector-extra-summary">Adicionales disponibles: <strong id="extraAvailComercio">0</strong></p><div class="sector-shift-counts"></div></article>
+          </section>
+        </div>
+
+        <!-- TABLA OFICIAL DE 11 COLUMNAS -->
+        <article class="report-sheet students-db-sheet">
+          <div class="report-banner">
+            OFERTA Y CURSOS CLM 2027 — CONTROL DE BECAS, TURNOS Y CUPOS EN TIEMPO REAL
+          </div>
+
+          <div class="db-table-scroll cursos-table-scroll">
+            <table class="report-table cursos-table" id="cursosTable">
+              <thead>
+                <tr>
+                  <th class="no-print">ACCIONES</th>
+                  <th>INDICADOR</th>
+                  <th>SECTOR</th>
+                  <th>CURSO</th>
+                  <th class="num-col shift-meta-th" title="Meta Lunes a Viernes — Matutino">MATUTINO</th>
+                  <th class="num-col shift-meta-th" title="Meta Lunes a Viernes — Vespertino">VESPERTINO</th>
+                  <th class="num-col shift-meta-th shift-sat-th">SÁBADO<br><small>(MATUTINO)</small></th>
+                  <th class="num-col shift-meta-th shift-sat-th">SÁBADO<br><small>(VESPERTINO)</small></th>
+                  <th class="num-col shift-meta-th shift-sat-th">SÁBADO<br><small>(TODO EL DÍA)</small></th>
+                  <th class="num-col shift-meta-th shift-sun-th">DOMINGO<br><small>(MATUTINO)</small></th>
+                  <th class="num-col shift-meta-th shift-sun-th">DOMINGO<br><small>(VESPERTINO)</small></th>
+                  <th class="num-col shift-meta-th shift-sun-th">DOMINGO<br><small>(TODO EL DÍA)</small></th>
+                  <th class="num-col total-becas-th" title="Suma automática: Matutino + Vespertino + Sabatino + Dominical">TOTAL<br>BECAS</th>
+                  <th>TURNO</th>
+                  <th>DÍAS</th>
+                  <th>FECHA DE INICIO</th>
+                  <th>HORARIO</th>
+                  <th class="num-col">MATRÍCULAS</th>
+                  <th class="num-col">CUPOS ADICIONALES</th>
+                  <th class="num-col">ADICIONALES DISPONIBLES</th>
+                  <th class="num-col">DISPONIBLES</th>
+                  <th class="num-col">% AVANCE</th>
+                  <th>ESTADO_CUPO</th>
+                </tr>
+              </thead>
+              <tbody id="cursosTableBody">
+                <tr><td colspan="23" class="empty-cell">Cargando catálogo oficial de cursos…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <footer class="report-audit-footer" id="cursosAuditFooter">
+            <span>Sincronizado en tiempo real con Matrículas, Reportes y Alertas de Meta Cumplida.</span>
+          </footer>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: AGREGAR / MODIFICAR CURSO MANUAL -->
+  <div class="db-modal-backdrop no-print" id="courseEditorModal" hidden aria-hidden="true">
+    <div class="db-modal cursos-modal" role="dialog" aria-modal="true" aria-labelledby="courseEditorTitle">
+      <div class="db-modal-header">
+        <div>
+          <span class="db-modal-eyebrow">CATÁLOGO OFICIAL CLM 2027</span>
+          <h3 id="courseEditorTitle">Agregar curso / oferta</h3>
+        </div>
+        <button type="button" class="db-modal-close" id="closeCourseEditorModal" aria-label="Cerrar">×</button>
+      </div>
+
+      <form id="courseEditorForm" class="db-modal-body" autocomplete="off">
+        <input type="hidden" id="editCourseId">
+
+        <div class="cursos-form-grid">
+          <label class="filter-field">
+            <span>INDICADOR *</span>
+            <select id="fIndicador" required>
+              <option value="ARTE Y CULTURA">ARTE Y CULTURA</option>
+              <option value="COMERCIO">COMERCIO</option>
+              <option value="INDUSTRIA">INDUSTRIA</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>SECTOR *</span>
+            <select id="fSector" required>
+              <option value="ARTE Y CULTURA">ARTE Y CULTURA</option>
+              <option value="COMERCIO Y SERVICIO">COMERCIO Y SERVICIO</option>
+              <option value="INDUSTRIA Y CONSTRUCCIÓN">INDUSTRIA Y CONSTRUCCIÓN</option>
+            </select>
+          </label>
+
+          <label class="filter-field cursos-col-span-2">
+            <span>CURSO *</span>
+            <input type="text" id="fCurso" placeholder="Nombre oficial del curso" required maxlength="180">
+          </label>
+
+          <div class="cursos-col-span-2 shift-metas-editor-box">
+            <span class="shift-metas-title">METAS POR TURNO (CADA TURNO DE SÁBADO Y DOMINGO SE CONTROLA POR SEPARADO)</span>
+            <div class="shift-metas-grid-4 shift-metas-grid-8">
+              <label class="filter-field">
+                <span>Matutino (L-V)</span>
+                <input type="number" id="fMetaMatutino" min="0" max="9999" value="20">
+              </label>
+              <label class="filter-field">
+                <span>Vespertino (L-V)</span>
+                <input type="number" id="fMetaVespertino" min="0" max="9999" value="20">
+              </label>
+              <label class="filter-field">
+                <span>Sábado (Matutino)</span>
+                <input type="number" id="fMetaSabMatutino" min="0" max="9999" value="0">
+              </label>
+              <label class="filter-field">
+                <span>Sábado (Vespertino)</span>
+                <input type="number" id="fMetaSabVespertino" min="0" max="9999" value="0">
+              </label>
+              <label class="filter-field"><span>Sábado (Todo el día)</span><input type="number" id="fMetaSabTodo" min="0" max="9999" value="0"></label>
+              <label class="filter-field"><span>Domingo (Matutino)</span><input type="number" id="fMetaDomMatutino" min="0" max="9999" value="0"></label>
+              <label class="filter-field"><span>Domingo (Vespertino)</span><input type="number" id="fMetaDomVespertino" min="0" max="9999" value="0"></label>
+              <label class="filter-field"><span>Domingo (Todo el día)</span><input type="number" id="fMetaDomTodo" min="0" max="9999" value="0"></label>
+            </div>
+            <div class="shift-total-bar">
+              <span>TOTAL BECAS (SUMA AUTOMÁTICA):</span>
+              <input type="number" id="fBecas" value="40" readonly class="total-becas-readonly">
+            </div>
+          </div>
+
+          <label class="filter-field">
+            <span>TURNO PRINCIPAL (OPCIONAL)</span>
+            <select id="fTurno">
+              <option value="TODOS LOS TURNOS">TODOS LOS TURNOS (matutino, vespertino, sábado y domingo)</option>
+              <option value="MATUTINO">MATUTINO</option>
+              <option value="VESPERTINO">VESPERTINO</option>
+              <option value="SABADO (MATUTINO)">SABADO (MATUTINO)</option>
+              <option value="SABADO (VESPERTINO)">SABADO (VESPERTINO)</option>
+              <option value="SABADO (TODO EL DIA)">SABADO (TODO EL DIA)</option>
+              <option value="DOMINGO (MATUTINO)">DOMINGO (MATUTINO)</option>
+              <option value="DOMINGO (VESPERTINO)">DOMINGO (VESPERTINO)</option>
+              <option value="DOMINGO (TODO EL DIA)">DOMINGO (TODO EL DIA)</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>DÍAS</span>
+            <input type="text" id="fDias" list="diasSuggestions" placeholder="Ej. LUNES A VIERNES, L-M-V, M-J, SÁBADO">
+            <datalist id="diasSuggestions">
+              <option value="SEGÚN DÍA (SE DEFINE AL MATRICULAR)"></option>
+              <option value="LUNES A VIERNES"></option>
+              <option value="L-M-V"></option>
+              <option value="M-J"></option>
+              <option value="SÁBADO"></option>
+              <option value="DOMINGO"></option>
+              <option value="TODOS LOS DÍAS (LUNES A VIERNES, SÁBADO Y DOMINGO)"></option>
+            </datalist>
+          </label>
+
+          <label class="filter-field">
+            <span>FECHA DE INICIO</span>
+            <input type="text" id="fFechaInicio" list="fechaInicioSuggestions" placeholder="Según turno (el matriculador confirma la fecha)">
+            <datalist id="fechaInicioSuggestions">
+              <option value="SEGÚN TURNO"></option>
+              <option value="2027-01-25"></option>
+              <option value="2027-01-26"></option>
+              <option value="2027-01-30"></option>
+              <option value="2027-01-31"></option>
+            </datalist>
+          </label>
+
+          <label class="filter-field cursos-col-span-2">
+            <span>HORARIO</span>
+            <input type="text" id="fHorario" list="horarioSuggestions" placeholder="Ej. 8:00 am - 12:00 pm">
+            <datalist id="horarioSuggestions">
+              <option value="SEGÚN TURNO (MATUTINO, VESPERTINO Y FIN DE SEMANA)"></option>
+              <option value="8:00 am - 12:00 pm"></option>
+              <option value="1:00 pm - 5:00 pm"></option>
+              <option value="8:00 am - 5:00 pm"></option>
+            </datalist>
+          </label>
+        </div>
+
+        <div id="courseEditorFeedback" class="perms-feedback" hidden role="status"></div>
+
+        <div class="db-modal-footer" style="margin:8px -20px -16px;">
+          <button type="button" class="action-btn btn-refresh" id="cancelCourseEditor">Cancelar</button>
+          <button type="submit" class="action-btn btn-primary-link" id="saveCourseEditor">✓ Guardar curso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORTAR DESDE EXCEL / CSV (ESTRUCTURA OFICIAL 11 COLUMNAS) -->
+  <div class="db-modal-backdrop no-print" id="importExcelModal" hidden aria-hidden="true">
+    <div class="db-modal cursos-modal" role="dialog" aria-modal="true" aria-labelledby="importExcelTitle">
+      <div class="db-modal-header">
+        <div>
+          <span class="db-modal-eyebrow">IMPORTADOR CON VALIDACIÓN DE ESTRUCTURA</span>
+          <h3 id="importExcelTitle">Importar Cursos y Oferta desde Excel</h3>
+        </div>
+        <button type="button" class="db-modal-close" id="closeImportExcelModal" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="db-modal-body">
+        <div class="import-structure-box">
+          <strong>Estructura de columnas aceptada (estándar 11 columnas o con metas por turno):</strong>
+          <code>INDICADOR | SECTOR | CURSO | MATUTINO | VESPERTINO | SABATINO | DOMINICAL | BECAS | TURNO | DÍAS | FECHA DE INICIO | HORARIO</code>
+          <p>
+            También acepta archivos con columnas desglosadas de Sábado/Domingo (se suman automáticamente al total de Sábado y Domingo) o la estructura compacta (<code>INDICADOR | SECTOR | CURSO | BECAS | TURNO | DÍAS | FECHA DE INICIO | HORARIO</code>).
+          </p>
+        </div>
+
+        <div class="import-file-row">
+          <label class="filter-field" style="flex:1;">
+            <span>Opción 1: Subir archivo Excel / CSV</span>
+            <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt">
+          </label>
+          <button type="button" class="action-btn btn-refresh" id="btnTemplateInModal">
+            📄 Descargar plantilla
+          </button>
+        </div>
+
+        <label class="filter-field">
+          <span>Opción 2: O pega las filas copiadas directamente desde Excel (incluyendo el encabezado)</span>
+          <textarea
+            id="importPasteArea"
+            rows="5"
+            class="import-paste-textarea"
+            placeholder="INDICADOR	SECTOR	CURSO	BECAS	TURNO	DÍAS	FECHA DE INICIO	HORARIO&#10;ARTE Y CULTURA	COMERCIO Y SERVICIO	COMPOSICION MUSICAL	40	MATUTINO	L-M-V	25/01/2027	8:00 am - 12:00 pm"
+          ></textarea>
+        </label>
+
+        <div class="import-mode-row">
+          <label class="sp-check-pill">
+            <input type="radio" name="importMode" value="merge" checked>
+            <span>Combinar (actualizar existentes y agregar nuevos)</span>
+          </label>
+          <label class="sp-check-pill">
+            <input type="radio" name="importMode" value="replace">
+            <span>Reemplazar todo el catálogo</span>
+          </label>
+        </div>
+
+        <div id="importPreviewBox" class="perms-feedback" hidden role="status"></div>
+      </div>
+
+      <div class="db-modal-footer">
+        <button type="button" class="action-btn btn-refresh" id="cancelImportExcel">Cancelar</button>
+        <button type="button" class="action-btn btn-primary-link" id="confirmImportExcel" disabled>
+          📥 Confirmar importación
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="db-modal-backdrop no-print" id="extraQuotaModal" hidden aria-hidden="true">
+    <div class="db-modal cursos-modal" role="dialog" aria-modal="true" aria-labelledby="extraQuotaTitle">
+      <div class="db-modal-header"><div><span class="db-modal-eyebrow">REGISTRO DE CUPOS ADICIONALES</span><h3 id="extraQuotaTitle">Matrículas fuera de meta</h3></div><button type="button" class="db-modal-close" id="closeExtraQuotaModal" aria-label="Cerrar">×</button></div>
+      <div class="db-modal-body"><div class="report-table-wrap"><table class="report-table"><thead><tr><th>N.° MATRÍCULA</th><th>PROTAGONISTA</th><th>TURNO</th><th>FECHA</th><th>MATRICULADOR</th></tr></thead><tbody id="extraQuotaTableBody"></tbody></table></div></div>
+    </div>
+  </div>
+
+</body>
+</html>
+
+

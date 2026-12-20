@@ -1,0 +1,546 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243d">
+
+  <title>Administración de usuarios | CLM 2027</title>
+
+  <link rel="stylesheet" href="css/usuarios.css">
+  <script defer src="js/auth-permissions.js" data-classic-fallback></script>
+  <script defer src="js/usuarios-core.js" data-classic-fallback></script>
+  <script type="module" src="js/usuarios.js"></script>
+</head>
+
+<body>
+
+  <div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">CLM</div>
+        <div class="brand-info">
+          <strong>MATRÍCULA 2027</strong>
+          <span>Centro Cultural y Politécnico José Coronel Urtecho</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="prematriculas.html" class="nav-link" data-module="prematriculas"><span class="nav-icon">▧</span><span>Prematrícula Técnica</span></a>
+        <span class="nav-section-title">PRINCIPAL</span>
+
+        <a href="index.html" class="nav-link">
+          <span class="nav-icon">⌂</span>
+          <span>Panel principal</span>
+        </a>
+
+        <a href="estudiantes.html" class="nav-link">
+          <span class="nav-icon">♙</span>
+          <span>Estudiantes</span>
+        </a>
+
+        <a href="matriculas.html" class="nav-link">
+          <span class="nav-icon">▤</span>
+          <span>Matrículas</span>
+        </a>
+
+        <a href="reportes.html" class="nav-link">
+          <span class="nav-icon">▥</span>
+          <span>Reportes</span>
+        </a>
+
+        <a href="guia-uso.html" class="nav-link" data-module="documentos"><span class="nav-icon">▧</span><span>Guía de uso</span></a>
+
+        <a href="cursos.html" class="nav-link">
+          <span class="nav-icon">▦</span>
+          <span>Cursos</span>
+        </a>
+
+        <span class="nav-section-title">ADMINISTRACIÓN</span>
+
+        <a href="usuarios.html" class="nav-link active">
+          <span class="nav-icon">♙</span>
+          <span>Usuarios</span>
+        </a>
+
+        <a href="permisos.html" class="nav-link">
+          <span class="nav-icon">♧</span>
+          <span>Permisos</span>
+        </a>
+
+        <a href="auditoria.html" class="nav-link">
+          <span class="nav-icon">◷</span>
+          <span>Auditoría</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>CLM 2027</span>
+        <small>Sistema de matrícula</small>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div>
+          <span class="breadcrumb">Administración / Usuarios</span>
+          <h1>Administración de usuarios</h1>
+        </div>
+
+        <div class="topbar-user">
+          <div class="user-avatar">AD</div>
+          <div class="topbar-user-info">
+            <strong id="userManagerName">Cargando sesión…</strong>
+            <span>Panel de gestión</span>
+          </div>
+        </div>
+        <button type="button" class="logout-button" id="logoutButton">Cerrar sesión</button>
+      </header>
+
+      <!-- CONTENIDO -->
+      <section class="page-content">
+
+        <div class="page-heading">
+          <div>
+            <h2>Control de acceso al sistema</h2>
+            <p>
+              Administra las cuentas, los roles y los permisos
+              de los colaboradores autorizados.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="primary-button"
+            id="openCreateUserModal">
+            + Crear usuario
+          </button>
+        </div>
+
+        <!-- INDICADORES -->
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <span class="stat-label">Total de usuarios</span>
+            <strong class="stat-value" id="totalUsers">—</strong>
+            <span class="stat-description">Cuentas registradas</span>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Usuarios activos</span>
+            <strong class="stat-value" id="activeUsers">—</strong>
+            <span class="stat-description">Con acceso habilitado</span>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Usuarios inactivos</span>
+            <strong class="stat-value" id="inactiveUsers">—</strong>
+            <span class="stat-description">Acceso deshabilitado</span>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Administradores</span>
+            <strong class="stat-value" id="adminUsers">—</strong>
+            <span class="stat-description">Cuentas administrativas</span>
+          </article>
+
+        </div>
+
+        <!-- USUARIOS -->
+        <section class="content-card">
+
+          <div class="card-heading">
+            <div>
+              <h3>Usuarios registrados</h3>
+              <p>Consulta y administra las cuentas del sistema.</p>
+            </div>
+
+            <span class="connection-status" id="usersConnectionStatus">
+              Backend pendiente de conexión
+            </span>
+          </div>
+
+          <!-- FILTROS -->
+          <div class="filters-container">
+
+            <div class="filter-search">
+              <label for="userSearch">Buscar usuario</label>
+              <input
+                type="search"
+                id="userSearch"
+                placeholder="Nombre, usuario o correo electrónico">
+            </div>
+
+            <div class="filter-field">
+              <label for="roleFilter">Filtrar por rol</label>
+              <select id="roleFilter">
+                <option value="">Todos los roles</option>
+                <option value="SUPERADMINISTRADOR">Superadministrador</option>
+                <option value="ADMINISTRADOR">Administrador</option>
+                <option value="COLABORADOR">Colaborador</option>
+                <option value="AUDITOR">Auditor</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="statusFilter">Estado</label>
+              <select id="statusFilter">
+                <option value="">Todos los estados</option>
+                <option value="true">Activo</option>
+                <option value="false">Inactivo</option>
+              </select>
+            </div>
+
+          </div>
+
+          <!-- TABLA -->
+          <div class="table-container">
+            <table class="users-table">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Correo electrónico</th>
+                  <th>Rol</th>
+                  <th>Estado</th>
+                  <th>Último acceso</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody id="usersTableBody">
+                <tr><td colspan="6" class="empty-state">Cargando usuarios autorizados…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="usersCount">Sin datos disponibles</span>
+          </div>
+
+        </section>
+
+        <!-- SEGURIDAD -->
+        <section class="security-notice">
+          <div class="security-icon">⚿</div>
+
+          <div>
+            <h3>Seguridad y control de acceso</h3>
+            <p>
+              Las contraseñas no deben almacenarse en Google Sheets
+              ni mostrarse a los administradores. La autenticación,
+              las sesiones y los permisos deben verificarse desde
+              el backend.
+            </p>
+          </div>
+        </section>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: CREAR USUARIO -->
+  <div
+    class="modal-overlay"
+    id="createUserModal"
+    aria-hidden="true"
+    hidden>
+
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="createUserTitle">
+
+      <div class="modal-header">
+        <div>
+          <h2 id="createUserTitle">Crear nuevo usuario</h2>
+          <p>Registra una cuenta individual para un colaborador.</p>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          id="closeCreateUserModal"
+          aria-label="Cerrar">
+          ×
+        </button>
+      </div>
+
+      <form id="createUserForm" autocomplete="off">
+
+        <div class="form-group">
+          <label for="newUserFullName">Nombre completo</label>
+          <input
+            type="text"
+            id="newUserFullName"
+            name="fullName"
+            placeholder="Ej. Ana Murillo"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="newUserUsername">Nombre de usuario</label>
+          <input
+            type="text"
+            id="newUserUsername"
+            name="username"
+            placeholder="Ej. amurillo u oscarelieser"
+            minlength="3"
+            maxlength="32"
+            required>
+          <small>
+            Se sugiere automáticamente (inicial del nombre + apellido), pero puedes personalizarlo. Sirve para iniciar sesión.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="newUserEmail">Correo electrónico</label>
+          <input
+            type="email"
+            id="newUserEmail"
+            name="email"
+            placeholder="usuario@correo.com"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="newUserRole">Rol del usuario</label>
+          <select id="newUserRole" name="role" required>
+            <option value="">Seleccionar rol</option>
+            <option value="ADMINISTRADOR">Administrador</option>
+            <option value="COLABORADOR">Colaborador</option>
+            <option value="AUDITOR">Auditor</option>
+          </select>
+
+          <small>
+            El rol SUPERADMINISTRADOR está reservado exclusivamente
+            para las cuentas autorizadas.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="newUserPassword">Contraseña</label>
+          <div class="password-input-row">
+            <input
+              type="password"
+              id="newUserPassword"
+              name="password"
+              placeholder="Mínimo 8 caracteres"
+              minlength="8"
+              autocomplete="new-password"
+              required>
+            <button type="button" class="toggle-pass-btn" data-toggle-target="newUserPassword" aria-label="Mostrar u ocultar contraseña">👁</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newUserPasswordConfirm">Confirmar contraseña</label>
+          <div class="password-input-row">
+            <input
+              type="password"
+              id="newUserPasswordConfirm"
+              name="passwordConfirm"
+              placeholder="Repita la contraseña"
+              minlength="8"
+              autocomplete="new-password"
+              required>
+            <button type="button" class="toggle-pass-btn" data-toggle-target="newUserPasswordConfirm" aria-label="Mostrar u ocultar confirmación">👁</button>
+          </div>
+          <small>
+            Solo el Administrador o Superadministrador asigna y gestiona las contraseñas.
+          </small>
+        </div>
+
+        <div class="form-message" id="createUserMessage" role="status" hidden></div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            id="cancelCreateUser">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            id="saveNewUser">
+            Crear usuario
+          </button>
+        </div>
+
+      </form>
+    </section>
+  </div>
+
+  <!-- MODAL: RESTABLECER CONTRASEÑA -->
+  <div
+    class="modal-overlay"
+    id="passwordModal"
+    aria-hidden="true"
+    hidden>
+
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="passwordModalTitle">
+
+      <div class="modal-header">
+        <div>
+          <h2 id="passwordModalTitle">Cambiar contraseña</h2>
+          <p>Asigne directamente una nueva contraseña a esta cuenta.</p>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          id="closePasswordModal"
+          aria-label="Cerrar">
+          ×
+        </button>
+      </div>
+
+      <div class="password-user-info">
+        <span class="password-user-label">Usuario seleccionado</span>
+        <strong id="passwordUserName">—</strong>
+        <span id="passwordUsername">—</span>
+      </div>
+
+      <form id="passwordResetForm" autocomplete="off">
+        <div class="form-group" style="margin-top: 16px;">
+          <label for="resetNewPassword">Nueva contraseña</label>
+          <div class="password-input-row">
+            <input
+              type="password"
+              id="resetNewPassword"
+              placeholder="Mínimo 8 caracteres"
+              minlength="8"
+              autocomplete="new-password"
+              required>
+            <button type="button" class="toggle-pass-btn" data-toggle-target="resetNewPassword" aria-label="Mostrar u ocultar nueva contraseña">👁</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="resetNewPasswordConfirm">Confirmar nueva contraseña</label>
+          <div class="password-input-row">
+            <input
+              type="password"
+              id="resetNewPasswordConfirm"
+              placeholder="Repita la nueva contraseña"
+              minlength="8"
+              autocomplete="new-password"
+              required>
+            <button type="button" class="toggle-pass-btn" data-toggle-target="resetNewPasswordConfirm" aria-label="Mostrar u ocultar confirmación">👁</button>
+          </div>
+          <small>
+            Solo el Administrador o Superadministrador puede asignar o actualizar contraseñas.
+          </small>
+        </div>
+
+        <div
+          class="form-message"
+          id="passwordMessage"
+          role="status"
+          hidden>
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            id="cancelPasswordModal">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            id="confirmPasswordReset">
+            Actualizar contraseña
+          </button>
+        </div>
+      </form>
+
+    </section>
+  </div>
+
+  <!-- MODAL: ELIMINAR USUARIO -->
+  <div
+    class="modal-overlay"
+    id="deleteUserModal"
+    aria-hidden="true"
+    hidden>
+
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deleteUserModalTitle">
+
+      <div class="modal-header">
+        <div>
+          <h2 id="deleteUserModalTitle">Eliminar usuario</h2>
+          <p>Confirme la eliminación permanente de esta cuenta del panel.</p>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          id="closeDeleteUserModal"
+          aria-label="Cerrar">
+          ×
+        </button>
+      </div>
+
+      <div class="password-user-info">
+        <span class="password-user-label">Usuario a eliminar</span>
+        <strong id="deleteUserName">—</strong>
+        <span id="deleteUserEmail">—</span>
+      </div>
+
+      <div class="security-box security-box-danger">
+        <strong>Acción irreversible</strong>
+        <p>
+          Esta operación eliminará el acceso del usuario seleccionado.
+          Las cuentas SUPERADMINISTRADOR reservadas y su propia sesión activa
+          están protegidas y no pueden eliminarse.
+        </p>
+      </div>
+
+      <div
+        class="form-message"
+        id="deleteUserMessage"
+        role="status"
+        hidden>
+      </div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          id="cancelDeleteUserModal">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="danger-button"
+          id="confirmDeleteUser">
+          Eliminar usuario
+        </button>
+      </div>
+
+    </section>
+  </div>
+
+</body>
+</html>

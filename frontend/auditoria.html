@@ -1,0 +1,209 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243d">
+  <meta name="description" content="Auditoría, Sesiones Activas y Anulaciones CLM 2027">
+  <title>Auditoría y Sesiones | CLM 2027</title>
+  <link rel="stylesheet" href="css/reportes.css">
+  <script defer src="js/auth-permissions.js" data-classic-fallback></script>
+  <script defer src="js/auditoria-core.js" data-classic-fallback></script>
+  <script type="module" src="js/auditoria.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <div class="brand-mark">CLM</div>
+        <div class="brand-info">
+          <strong>MATRÍCULA 2027</strong>
+          <span>Centro Cultural y Politécnico José Coronel Urtecho</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="prematriculas.html" class="nav-link" data-module="prematriculas"><span class="nav-icon">▧</span><span>Prematrícula Técnica</span></a>
+        <span class="nav-section-title">PRINCIPAL</span>
+        <a href="index.html" class="nav-link" data-module="inicio">
+          <span class="nav-icon">⌂</span>
+          <span>Panel principal</span>
+        </a>
+        <a href="estudiantes.html" class="nav-link" data-module="estudiantes">
+          <span class="nav-icon">♙</span>
+          <span>Estudiantes</span>
+        </a>
+        <a href="matriculas.html" class="nav-link" data-module="matriculas">
+          <span class="nav-icon">▤</span>
+          <span>Matrículas</span>
+        </a>
+        <a href="cursos.html" class="nav-link" data-module="cursos" hidden>
+          <span class="nav-icon">▣</span>
+          <span>Cursos y Oferta</span>
+        </a>
+        <a href="reportes.html" class="nav-link" data-module="reportes">
+          <span class="nav-icon">▥</span>
+          <span>Reportes</span>
+        </a>
+        <a href="guia-uso.html" class="nav-link" data-module="documentos"><span class="nav-icon">▧</span><span>Guía de uso</span></a>
+
+        <span class="nav-section-title">CONTROL Y AUDITORÍA</span>
+        <a href="usuarios.html" class="nav-link" data-module="usuarios" hidden>
+          <span class="nav-icon">♙</span>
+          <span>Usuarios</span>
+        </a>
+        <a href="permisos.html" class="nav-link" data-module="permisos" hidden>
+          <span class="nav-icon">♧</span>
+          <span>Permisos</span>
+        </a>
+        <a href="auditoria.html" class="nav-link active" data-module="auditoria">
+          <span class="nav-icon">◷</span>
+          <span>Auditoría</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>CLM 2027</span>
+        <small>Control y trazabilidad</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar no-print">
+        <div>
+          <span class="breadcrumb">Control institucional / Auditoría, Sesiones y Anulaciones</span>
+          <h1>Auditoría y Sesiones</h1>
+        </div>
+
+        <div class="topbar-right">
+          <span class="connection-status" id="auditConnectionStatus">Conectando…</span>
+          <div class="topbar-user">
+            <div class="user-avatar" id="auditUserAvatar">US</div>
+            <div class="topbar-user-info">
+              <strong id="auditUserName">Cargando sesión…</strong>
+              <span id="auditUserRole">—</span>
+            </div>
+          </div>
+          <button type="button" class="logout-button" id="logoutButton">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <section class="page-content">
+
+        <section class="toolbar-card no-print">
+          <div class="toolbar-top">
+            <div class="audit-tabs" role="tablist" aria-label="Vistas de auditoría">
+              <button type="button" class="audit-tab active" data-tab="sesiones" role="tab" aria-selected="true">
+                🟢 Sesiones Activas 2027 (<span id="countSesiones">0</span>)
+              </button>
+              <button type="button" class="audit-tab" data-tab="anulaciones" role="tab" aria-selected="false">
+                🚫 Anulaciones 2027 (<span id="countAnulaciones">0</span>)
+              </button>
+              <button type="button" class="audit-tab" data-tab="bitacora" role="tab" aria-selected="false">
+                ◷ Bitácora Auditoría CLM 2027 (<span id="countBitacora">0</span>)
+              </button>
+            </div>
+
+            <div class="export-actions">
+              <button type="button" class="action-btn btn-refresh" id="btnRefreshAudit">↻ Actualizar</button>
+              <button type="button" class="action-btn btn-excel" id="btnExportAuditExcel">📊 Excel</button>
+              <button type="button" class="action-btn btn-pdf" id="btnPrintAudit">📄 PDF / Imprimir</button>
+            </div>
+          </div>
+
+          <div class="audit-search-bar">
+            <input type="search" id="auditSearch" placeholder="Buscar por usuario, correo, N.° matrícula, acción o motivo…">
+          </div>
+        </section>
+
+        <!-- PANEL 1: SESIONES ACTIVAS 2027 -->
+        <article class="report-sheet audit-panel" id="panelSesiones">
+          <div class="report-banner">SESIONES ACTIVAS 2027 — CONTROL MULTIUSUARIO (TTL 30 MIN)</div>
+          <div class="report-table-wrap">
+            <table class="report-table audit-table">
+              <thead>
+                <tr>
+                  <th>USUARIO</th>
+                  <th>ROL</th>
+                  <th>HOJA / MÓDULO</th>
+                  <th>MATRÍCULA</th>
+                  <th>MODO</th>
+                  <th>ESTADO</th>
+                  <th>ÚLTIMA ACTIVIDAD</th>
+                  <th>OBSERVACIÓN</th>
+                  <th class="no-print">ACCIÓN</th>
+                </tr>
+              </thead>
+              <tbody id="sesionesTableBody">
+                <tr><td colspan="9" class="empty-cell">Sin sesiones registradas.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- PANEL 2: ANULACIONES 2027 -->
+        <article class="report-sheet audit-panel" id="panelAnulaciones" hidden>
+          <div class="report-banner">ANULACIONES 2027 — REGISTRO AUDITABLE</div>
+          <div class="report-table-wrap">
+            <table class="report-table audit-table">
+              <thead>
+                <tr>
+                  <th>N.° MATRÍCULA</th>
+                  <th>PROTAGONISTA</th>
+                  <th>CURSO</th>
+                  <th>TURNO</th>
+                  <th>FECHA / HORA ANULACIÓN</th>
+                  <th>MOTIVO</th>
+                  <th>ANULADA POR</th>
+                  <th class="no-print">FICHA</th>
+                </tr>
+              </thead>
+              <tbody id="anulacionesTableBody">
+                <tr><td colspan="8" class="empty-cell">No hay matrículas anuladas.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- PANEL 3: BITÁCORA AUDITORÍA CLM 2027 -->
+        <article class="report-sheet audit-panel" id="panelBitacora" hidden>
+          <div class="report-banner">AUDITORÍA CLM 2027 — HISTORIAL DE OPERACIONES</div>
+          <div class="report-table-wrap">
+            <table class="report-table audit-table">
+              <thead>
+                <tr>
+                  <th>FECHA Y HORA</th>
+                  <th>USUARIO</th>
+                  <th>ROL</th>
+                  <th>ACCIÓN</th>
+                  <th>N.° MATRÍCULA</th>
+                  <th>DETALLE</th>
+                </tr>
+              </thead>
+              <tbody id="bitacoraTableBody">
+                <tr><td colspan="6" class="empty-cell">No hay eventos registrados todavía.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+      </section>
+    </main>
+    <div class="audit-detail-overlay no-print" id="cancellationDetailModal" hidden aria-hidden="true">
+    <section class="audit-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="cancellationDetailTitle">
+      <header class="audit-detail-header"><div><h2 id="cancellationDetailTitle">Ficha de matrícula anulada</h2><p>Registro conservado para auditoría institucional.</p></div><button type="button" id="closeCancellationDetail" aria-label="Cerrar">×</button></header>
+      <div id="cancellationDetailContent" class="audit-detail-content"></div>
+    </section>
+  </div>
+</div>
+
+</body>
+</html>
+
+
+
+
+

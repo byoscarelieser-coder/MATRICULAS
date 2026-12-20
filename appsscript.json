@@ -1,0 +1,8 @@
+﻿{
+    "timeZone":  "America/Managua",
+    "dependencies":  {
+
+                     },
+    "exceptionLogging":  "STACKDRIVER",
+    "runtimeVersion":  "V8"
+}

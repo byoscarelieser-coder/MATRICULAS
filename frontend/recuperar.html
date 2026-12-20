@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10243d" />
+  <title>Restablecer contraseña | CLM 2027</title>
+  <link rel="stylesheet" href="css/login.css" />
+  <script type="module" src="js/recuperar.js"></script>
+</head>
+<body>
+  <main class="login-layout recovery-layout">
+    <section class="form-panel">
+      <div class="form-container">
+        <div class="welcome"><span class="welcome-tag">SEGURIDAD DE LA CUENTA</span><h2>Nueva contraseña</h2><p>Elija una contraseña para su acceso institucional.</p></div>
+        <form id="recoveryForm" autocomplete="on">
+          <div class="field-group"><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" minlength="10" autocomplete="new-password" required /></div>
+          <div class="field-group"><label for="confirmPassword">Confirmar contraseña</label><input id="confirmPassword" type="password" minlength="10" autocomplete="new-password" required /></div>
+          <button class="login-button" type="submit" id="savePassword"><span>ACTUALIZAR CONTRASEÑA</span></button>
+          <div id="recoveryMessage" class="login-message" role="status" aria-live="polite" hidden></div>
+        </form>
+        <footer class="form-footer"><a href="login.html">Volver al inicio de sesión</a></footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+.guide-page { max-width: 1220px; margin: 0 auto; }
+.guide-hero { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:30px 32px; border-radius:16px; color:#fff; background:linear-gradient(125deg,#10243d,#245b91); box-shadow:0 12px 32px rgba(16,36,61,.12); }
+.guide-eyebrow { color:#a9d8ff; font-size:11px; font-weight:800; letter-spacing:.12em; }
+.guide-hero h2 { margin:8px 0; font:800 clamp(23px,3vw,34px)/1.15 Manrope,'Segoe UI',sans-serif; }
+.guide-hero p { max-width:680px; margin:0; color:#e2edf8; line-height:1.65; }
+.guide-primary-link { flex:none; padding:12px 17px; color:#10243d; background:#fff; border-radius:9px; font-weight:800; text-decoration:none; }
+.guide-toc { display:flex; flex-wrap:wrap; gap:9px; margin:18px 0; padding:14px; background:#fff; border:1px solid var(--border); border-radius:12px; }
+.guide-toc a { padding:8px 11px; border-radius:7px; color:#245b91; background:#f1f6fb; font-size:12px; font-weight:700; text-decoration:none; }
+.guide-toc a:hover,.guide-primary-link:hover { filter:brightness(.96); }
+.guide-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+.guide-card { display:grid; grid-template-columns:42px minmax(0,1fr); gap:14px; padding:20px; border:1px solid var(--border); border-radius:12px; background:#fff; box-shadow:0 5px 18px rgba(16,36,61,.035); scroll-margin-top:16px; }
+.guide-card-wide { grid-column:1/-1; }
+.guide-number { display:grid; place-items:center; width:40px; height:40px; border-radius:11px; color:#176089; background:#e8f5fa; font-weight:800; }
+.guide-card h3,.guide-help h3 { margin:1px 0 8px; color:#10243d; font-size:17px; }
+.guide-card p,.guide-card li,.guide-help p { color:#475569; font-size:13px; line-height:1.65; }
+.guide-card p { margin:0 0 9px; }
+.guide-card ol { margin:8px 0 0; padding-left:21px; }
+.guide-card li { padding:2px 0 2px 3px; }
+.guide-card a { color:#1766a2; font-weight:700; }
+.guide-note { margin-top:12px; padding:11px 13px; border-left:3px solid #e69a32; border-radius:5px; background:#fff8ed; color:#624319; font-size:12px; line-height:1.6; }
+.guide-help { margin:17px 0 28px; padding:20px 22px; border:1px solid #c9d9e8; border-radius:12px; background:#f5f9fd; }
+.guide-help h3 { margin-top:0; }
+.guide-help p { margin:0; }
+.print-guide { margin-top:13px; padding:9px 13px; border:0; border-radius:7px; color:#fff; background:#245b91; font-weight:700; }
+@media(max-width:760px) { .guide-hero { align-items:flex-start; flex-direction:column; padding:23px; } .guide-grid { grid-template-columns:1fr; } .guide-card-wide { grid-column:auto; } }
+@media print { .guide-page { max-width:none; } .guide-hero { padding:18px; box-shadow:none; print-color-adjust:exact; } .guide-toc { display:none; } .guide-grid { gap:9px; } .guide-card { break-inside:avoid; box-shadow:none; padding:13px; } .guide-help { break-inside:avoid; } }

@@ -1,0 +1,313 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243d">
+  <meta name="description" content="Resumen CLM 2027 — Dirección | Reportes y avance de matrícula por sector y curso">
+  <title>Reportes | RESUMEN CLM 2027 — DIRECCIÓN</title>
+  <link rel="stylesheet" href="css/reportes.css">
+  <script defer src="js/auth-permissions.js" data-classic-fallback></script>
+  <script defer src="js/catalog-ofertas.js" data-classic-fallback></script>
+  <script defer src="js/reportes-core.js" data-classic-fallback></script>
+  <script type="module" src="js/reportes.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- SIDEBAR (OCULTO AL IMPRIMIR / PDF) -->
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <div class="brand-mark">CLM</div>
+        <div class="brand-info">
+          <strong>MATRÍCULA 2027</strong>
+          <span>Centro Cultural y Politécnico José Coronel Urtecho</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="prematriculas.html" class="nav-link" data-module="prematriculas"><span class="nav-icon">▧</span><span>Prematrícula Técnica</span></a>
+        <span class="nav-section-title">PRINCIPAL</span>
+
+        <a href="index.html" class="nav-link" data-module="inicio">
+          <span class="nav-icon">⌂</span>
+          <span>Panel principal</span>
+        </a>
+
+        <a href="estudiantes.html" class="nav-link" data-module="estudiantes">
+          <span class="nav-icon">♙</span>
+          <span>Estudiantes</span>
+        </a>
+
+        <a href="matriculas.html" class="nav-link" data-module="matriculas">
+          <span class="nav-icon">▤</span>
+          <span>Matrículas</span>
+        </a>
+
+        <a href="cursos.html" class="nav-link" data-module="cursos" hidden>
+          <span class="nav-icon">▣</span>
+          <span>Cursos y Oferta</span>
+        </a>
+
+        <a href="reportes.html" class="nav-link active" data-module="reportes">
+          <span class="nav-icon">▥</span>
+          <span>Reportes</span>
+        </a>
+        <a href="cursos.html" class="nav-link nav-link-sub" data-module="reportes">
+          <span class="nav-icon">▤</span>
+          <span>Dashboard de Cursos</span>
+        </a>
+        <a href="guia-uso.html" class="nav-link" data-module="documentos"><span class="nav-icon">▧</span><span>Guía de uso</span></a>
+
+        <span class="nav-section-title" id="adminNavTitle">ADMINISTRACIÓN</span>
+
+        <a href="usuarios.html" class="nav-link" data-module="usuarios" hidden>
+          <span class="nav-icon">♙</span>
+          <span>Usuarios</span>
+        </a>
+
+        <a href="permisos.html" class="nav-link" data-module="permisos" hidden>
+          <span class="nav-icon">♧</span>
+          <span>Permisos</span>
+        </a>
+
+        <a href="auditoria.html" class="nav-link" data-module="auditoria" hidden>
+          <span class="nav-icon">◷</span>
+          <span>Auditoría</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>CLM 2027</span>
+        <small>Dirección · Reportes</small>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- TOPBAR (OCULTO AL IMPRIMIR / PDF) -->
+      <header class="topbar no-print">
+        <div>
+          <span class="breadcrumb">Gestión académica / Reportes</span>
+          <h1>Reportes de Dirección</h1>
+        </div>
+
+        <div class="topbar-right">
+          <span class="connection-status" id="reportsConnectionStatus">Conectando…</span>
+          <div class="topbar-user">
+            <div class="user-avatar" id="reportUserAvatar">US</div>
+            <div class="topbar-user-info">
+              <strong id="reportUserName">Cargando sesión…</strong>
+              <span id="reportUserRole">—</span>
+            </div>
+          </div>
+          <button type="button" class="logout-button" id="logoutButton">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <section class="page-content">
+
+        <!-- BARRA DE FILTROS Y EXPORTACIÓN (OCULTA AL IMPRIMIR / PDF) -->
+        <section class="toolbar-card no-print" aria-label="Filtros y exportación de reporte">
+          <div class="toolbar-top">
+            <div>
+              <h2>Filtros del Resumen CLM 2027</h2>
+              <p>Filtra por sector, turno, curso o fechas; los botones de Excel y PDF exportan exactamente la vista filtrada.</p>
+            </div>
+
+            <div class="export-actions">
+              <button type="button" class="action-btn btn-refresh" id="btnRefreshReport">
+                <span>↻</span>
+                <span>Actualizar</span>
+              </button>
+              <button type="button" class="action-btn btn-excel" id="btnExportExcel">
+                <span>📊</span>
+                <span>Descargar Excel</span>
+              </button>
+              <button type="button" class="action-btn btn-pdf" id="btnExportPdf">
+                <span>📄</span>
+                <span>Descargar PDF / Imprimir</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="filters-grid">
+            <div class="filter-field">
+              <label for="reportSectorFilter">Sector</label>
+              <select id="reportSectorFilter">
+                <option value="">Todos los sectores</option>
+                <option value="ARTE Y CULTURA">Arte y Cultura</option>
+                <option value="COMERCIO Y SERVICIO">Comercio y Servicio</option>
+                <option value="INDUSTRIA Y CONSTRUCCIÓN">Industria y Construcción</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="reportShiftFilter">Turno</label>
+              <select id="reportShiftFilter">
+                <option value="">Todos los turnos</option>
+                <option value="MATUTINO">Matutino</option>
+                <option value="VESPERTINO">Vespertino</option>
+                <option value="SABATINO">Sábado (Todos: Mat / Vesp / Todo)</option>
+                <option value="SÁBADO (MATUTINO)">Sábado (Matutino)</option>
+                <option value="SÁBADO (VESPERTINO)">Sábado (Vespertino)</option>
+                <option value="SÁBADO (TODO EL DÍA)">Sábado (Todo el día)</option>
+                <option value="DOMINICAL">Domingo (Todos: Mat / Vesp / Todo)</option>
+                <option value="DOMINGO (MATUTINO)">Domingo (Matutino)</option>
+                <option value="DOMINGO (VESPERTINO)">Domingo (Vespertino)</option>
+                <option value="DOMINGO (TODO EL DÍA)">Domingo (Todo el día)</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="reportCourseSearch">Buscar curso</label>
+              <input type="search" id="reportCourseSearch" placeholder="Ej. Canto, Podcast, Música…">
+            </div>
+
+            <div class="filter-field">
+              <label for="reportOccupancyFilter">Mostrar cursos</label>
+              <select id="reportOccupancyFilter">
+                <option value="all">Todos los cursos</option>
+                <option value="with">Solo con matrículas (&gt; 0)</option>
+                <option value="without">Sin matrículas (0)</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="reportDateFrom">Fecha desde</label>
+              <input type="date" id="reportDateFrom">
+            </div>
+
+            <div class="filter-field">
+              <label for="reportDateTo">Fecha hasta</label>
+              <input type="date" id="reportDateTo">
+            </div>
+          </div>
+
+          <div class="toolbar-status-row">
+            <span class="active-filter-pill" id="activeFilterSummary">Mostrando: Todos los sectores</span>
+            <label class="toggle-detail-label">
+              <input type="checkbox" id="toggleStudentDetail">
+              <span>Incluir listado detallado de estudiantes matriculados</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             HOJA OFICIAL DEL REPORTE (RESUMEN CLM 2027 — DIRECCIÓN)
+             EXACTA PARA PANTALLA, EXCEL Y PDF / IMPRESIÓN
+        =============================================================== -->
+        <article class="report-sheet" id="reportSheet">
+
+          <!-- ENCABEZADO INSTITUCIONAL (VISIBLE EN PDF / IMPRESIÓN Y SUTIL EN PANTALLA) -->
+          <header class="report-print-header">
+            <img src="./assets/img/Logo-Gobierno.png" alt="Gobierno de Reconciliación y Unidad Nacional" class="report-logo-img" onerror="this.hidden=true;">
+            <div class="report-institution-text">
+              <strong>Centro Cultural y Politécnico José Coronel Urtecho</strong>
+              <span>¡No Volverá el Pasado! · Tecnológico Nacional — INATEC</span>
+            </div>
+            <img src="./assets/img/logo-inatec.png" alt="INATEC Tecnológico Nacional" class="report-logo-img" onerror="this.hidden=true;">
+          </header>
+
+          <!-- BANNER AZUL OFICIAL: RESUMEN CLM 2027 — DIRECCIÓN -->
+          <div class="report-banner" id="reportBannerTitle">
+            RESUMEN CLM 2027 — DIRECCIÓN
+          </div>
+          <div class="report-subbanner" id="reportSubbanner" hidden></div>
+
+          <!-- CUADRO DE 4 KPIs EXACTOS A LA PLANTILLA DE DIRECCIÓN -->
+          <table class="kpi-summary-table" aria-label="Indicadores generales de matrícula">
+            <thead>
+              <tr>
+                <th>TOTAL MATRÍCULAS</th>
+                <th>META BASE</th>
+                <th>DISPONIBLES</th>
+                <th>% AVANCE GENERAL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="kpiTotalEnrollments">0</td>
+                <td id="kpiTotalMetaBase">0</td>
+                <td id="kpiTotalAvailable">0</td>
+                <td id="kpiOverallProgress">0,0%</td>
+              </tr>
+            </tbody>
+          </table>
+          <div id="reportProgressAlert" class="report-progress-alert is-empty" role="status" aria-live="polite">
+            Sin avances de matrícula: aún no hay registros activos.
+          </div>
+
+          <!-- TABLA PRINCIPAL DE 6 COLUMNAS: SECTOR | CURSO | META BASE | MATRÍCULAS | DISPONIBLES | % AVANCE -->
+          <div class="report-table-wrap">
+            <table class="report-table" id="summaryReportTable">
+              <colgroup>
+                <col class="col-sector">
+                <col class="col-course">
+                <col class="col-meta">
+                <col class="col-enrolled">
+                <col class="col-available">
+                <col class="col-progress">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>SECTOR</th>
+                  <th>CURSO</th>
+                  <th class="num-col">META BASE</th>
+                  <th class="num-col">MATRÍCULAS</th>
+                  <th class="num-col">DISPONIBLES</th>
+                  <th class="num-col">% AVANCE</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody">
+                <tr>
+                  <td colspan="6" class="empty-cell">Cargando resumen de matrículas…</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="totals-row">
+                  <th colspan="2" scope="row" id="totalsLabel">TOTAL GENERAL</th>
+                  <td class="num-col" id="footMetaBase">0</td>
+                  <td class="num-col" id="footEnrollments">0</td>
+                  <td class="num-col" id="footAvailable">0</td>
+                  <td class="num-col" id="footProgress">0,0%</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- SECCIÓN OPCIONAL: LISTADO DETALLADO DE MATRÍCULAS FILTRADAS -->
+          <section class="detail-section" id="detailSection" hidden>
+            <div class="detail-banner">DETALLE DE MATRÍCULAS ACTIVAS EN ESTE REPORTE</div>
+            <div class="report-table-wrap">
+              <table class="detail-table">
+                <thead>
+                  <tr>
+                    <th>N.° Matrícula</th>
+                    <th>Fecha</th>
+                    <th>Protagonista</th>
+                    <th>Identificación</th>
+                    <th>Sector</th>
+                    <th>Curso</th>
+                    <th>Turno</th>
+                    <th>Matriculador</th>
+                  </tr>
+                </thead>
+                <tbody id="detailTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- PIE OFICIAL DE AUDITORÍA DEL REPORTE -->
+          <footer class="report-audit-footer" id="reportAuditFooter"></footer>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+</body>
+</html>
+

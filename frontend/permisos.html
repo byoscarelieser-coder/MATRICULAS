@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243d">
+  <meta name="description" content="Gestión de Permisos, Acceso a Hojas y Autorizaciones por Matrícula — CLM 2027">
+  <title>Permisos y Accesos | CLM 2027</title>
+  <link rel="stylesheet" href="css/reportes.css">
+  <script defer src="js/auth-permissions.js" data-classic-fallback></script>
+  <script defer src="js/permisos-core.js" data-classic-fallback></script>
+  <script type="module" src="js/permisos.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- SIDEBAR COLAPSABLE -->
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <div class="brand-mark">CLM</div>
+        <div class="brand-info">
+          <strong>MATRÍCULA 2027</strong>
+          <span>Centro Cultural y Politécnico José Coronel Urtecho</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="prematriculas.html" class="nav-link" data-module="prematriculas"><span class="nav-icon">▧</span><span>Prematrícula Técnica</span></a>
+        <span class="nav-section-title">PRINCIPAL</span>
+        <a href="index.html" class="nav-link" data-module="inicio">
+          <span class="nav-icon">⌂</span>
+          <span>Panel principal</span>
+        </a>
+        <a href="estudiantes.html" class="nav-link" data-module="estudiantes">
+          <span class="nav-icon">♙</span>
+          <span>Estudiantes</span>
+        </a>
+        <a href="matriculas.html" class="nav-link" data-module="matriculas">
+          <span class="nav-icon">▤</span>
+          <span>Matrículas</span>
+        </a>
+        <a href="cursos.html" class="nav-link" data-module="cursos">
+          <span class="nav-icon">▣</span>
+          <span>Cursos y Oferta</span>
+        </a>
+        <a href="reportes.html" class="nav-link" data-module="reportes">
+          <span class="nav-icon">▥</span>
+          <span>Reportes</span>
+        </a>
+        <a href="guia-uso.html" class="nav-link" data-module="documentos"><span class="nav-icon">▧</span><span>Guía de uso</span></a>
+
+        <span class="nav-section-title">ADMINISTRACIÓN</span>
+        <a href="usuarios.html" class="nav-link" data-module="usuarios">
+          <span class="nav-icon">♙</span>
+          <span>Usuarios</span>
+        </a>
+        <a href="permisos.html" class="nav-link active" data-module="permisos">
+          <span class="nav-icon">♧</span>
+          <span>Permisos</span>
+        </a>
+        <a href="auditoria.html" class="nav-link" data-module="auditoria">
+          <span class="nav-icon">◷</span>
+          <span>Auditoría</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>CLM 2027</span>
+        <small>Control de Permisos y Hojas</small>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+      <header class="topbar no-print">
+        <div>
+          <span class="breadcrumb">Administración / Control de accesos y hojas</span>
+          <h1>Permisos y Acceso a Hojas</h1>
+        </div>
+
+        <div class="topbar-right">
+          <span class="connection-status" id="permsConnectionStatus">Conectando…</span>
+          <div class="topbar-user">
+            <div class="user-avatar" id="permsUserAvatar">US</div>
+            <div class="topbar-user-info">
+              <strong id="permsUserName">Cargando sesión…</strong>
+              <span id="permsUserRole">—</span>
+            </div>
+          </div>
+          <button type="button" class="logout-button" id="logoutButton">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <section class="page-content">
+
+        <!-- BARRA DE PESTAÑAS -->
+        <div class="toolbar-card no-print">
+          <div class="toolbar-top">
+            <div class="audit-tabs" role="tablist">
+              <button type="button" class="audit-tab active" data-tab="userPerms" role="tab" aria-selected="true">
+                🔐 Hojas y Permisos por Usuario (<span id="countUsersPerms">0</span>)
+              </button>
+              <button type="button" class="audit-tab" data-tab="enrollmentPerms" role="tab" aria-selected="false">
+                📄 Permisos Especiales por Matrícula (<span id="countSpecialPerms">0</span>)
+              </button>
+              <button type="button" class="audit-tab" data-tab="roleMatrix" role="tab" aria-selected="false">
+                📋 Matriz Oficial de Roles
+              </button>
+            </div>
+
+            <div class="export-actions">
+              <button type="button" class="action-btn btn-refresh" id="btnRefreshPerms">↻ Actualizar</button>
+            </div>
+          </div>
+
+          <div class="perms-filter-row" id="userPermsFilters">
+            <input
+              type="search"
+              id="permsSearch"
+              placeholder="Buscar por nombre, @usuario o correo electrónico…"
+            >
+            <select id="permsRoleFilter" aria-label="Filtrar por rol">
+              <option value="">Todos los roles</option>
+              <option value="SUPERADMINISTRADOR">Superadministrador</option>
+              <option value="ADMINISTRADOR">Administrador</option>
+              <option value="COLABORADOR">Colaborador</option>
+              <option value="AUDITOR">Auditor</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PANEL 1: PERMISOS Y HOJAS POR USUARIO -->
+        <section id="panelUserPerms" class="perms-cards-list">
+          <div class="report-sheet">
+            <p class="empty-cell">Cargando usuarios y permisos…</p>
+          </div>
+        </section>
+
+        <!-- PANEL 2: PERMISOS ESPECIALES POR MATRÍCULA (PERMISOS MATRÍCULA 2027) -->
+        <section id="panelEnrollmentPerms" hidden>
+          <div class="report-sheet">
+            <div class="report-banner">PERMISOS ESPECIALES POR MATRÍCULA — AUTORIZACIONES PUNTUALES</div>
+            <div class="report-subbanner">
+              Autorice a un colaborador específico a editar o anular una matrícula registrada por otro usuario sin otorgarle permiso global.
+            </div>
+
+            <form id="specialPermForm" class="special-perm-form no-print">
+              <label class="filter-field">
+                <span>N.° de Matrícula *</span>
+                <input type="text" id="spEnrollmentCode" placeholder="Ej. 01, 05, 12" required maxlength="20">
+              </label>
+
+              <label class="filter-field">
+                <span>Usuario autorizado *</span>
+                <select id="spAuthorizedUser" required>
+                  <option value="">Seleccionar usuario…</option>
+                </select>
+              </label>
+
+              <label class="filter-field">
+                <span>Motivo / Observación</span>
+                <input type="text" id="spReason" placeholder="Ej. Corrección autorizada por Dirección" maxlength="160">
+              </label>
+
+              <div class="sp-checks">
+                <label class="sp-check-pill">
+                  <input type="checkbox" id="spCanEdit" checked>
+                  <span>Puede editar</span>
+                </label>
+                <label class="sp-check-pill">
+                  <input type="checkbox" id="spCanCancel">
+                  <span>Puede anular</span>
+                </label>
+              </div>
+
+              <button type="submit" class="action-btn btn-primary-link" id="btnGrantSpecialPerm">
+                ➕ Otorgar permiso
+              </button>
+            </form>
+
+            <div id="specialPermMessage" class="perms-feedback" hidden role="status"></div>
+
+            <div class="report-table-wrap" style="margin-top:14px;">
+              <table class="report-table audit-table">
+                <thead>
+                  <tr>
+                    <th>N.° MATRÍCULA</th>
+                    <th>USUARIO AUTORIZADO</th>
+                    <th>PUEDE EDITAR</th>
+                    <th>PUEDE ANULAR</th>
+                    <th>AUTORIZADO POR</th>
+                    <th>FECHA</th>
+                    <th>MOTIVO</th>
+                    <th>ESTADO</th>
+                    <th class="no-print">ACCIÓN</th>
+                  </tr>
+                </thead>
+                <tbody id="specialPermsTableBody">
+                  <tr><td colspan="9" class="empty-cell">No hay permisos especiales registrados.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 3: MATRIZ OFICIAL DE ROLES -->
+        <section id="panelRoleMatrix" hidden>
+          <div class="report-sheet">
+            <div class="report-banner">MATRIZ OFICIAL DE AUTORIZACIÓN — MATRÍCULAS CLM 2027</div>
+            <div class="report-subbanner">
+              Base de seguridad institucional aplicada en interfaz y políticas RLS de Supabase.
+            </div>
+            <div class="report-table-wrap" style="margin-top:12px;">
+              <table class="report-table audit-table matrix-ref-table">
+                <thead>
+                  <tr>
+                    <th>FUNCIONALIDAD / HOJA</th>
+                    <th>SUPERADMINISTRADOR</th>
+                    <th>ADMINISTRADOR</th>
+                    <th>COLABORADOR</th>
+                    <th>AUDITOR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Prematrícula Técnica (base y auditoría independiente)</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-yes">✓ Propias</td><td class="m-yes">✓ Solo consulta / auditoría</td></tr>
+                  <tr><td>Consultar matrículas y Estudiantes</td><td class="m-yes">✓ Completo</td><td class="m-yes">✓ Completo</td><td class="m-yes">✓ Completo</td><td class="m-yes">✓ Solo consulta</td></tr>
+                  <tr><td>Registrar matrículas (Ficha Oficial)</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-no">—</td></tr>
+                  <tr><td>Editar matrículas propias</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-no">—</td></tr>
+                  <tr><td>Editar / Anular matrículas ajenas</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-opt">Según permiso</td><td class="m-no">—</td></tr>
+                  <tr><td>Anular matrículas propias</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-no">—</td></tr>
+                  <tr><td>Administrar usuarios y contraseñas</td><td class="m-yes">✓</td><td class="m-yes">✓ (Sin Superadmin)</td><td class="m-no">—</td><td class="m-no">—</td></tr>
+                  <tr><td>Asignar roles</td><td class="m-yes">✓ Todos</td><td class="m-opt">Admin / Colab / Auditor</td><td class="m-no">—</td><td class="m-no">—</td></tr>
+                  <tr><td>Gestionar permisos y hojas</td><td class="m-yes">✓</td><td class="m-yes">✓ (Sin Superadmin)</td><td class="m-no">—</td><td class="m-no">—</td></tr>
+                  <tr><td>Gestionar cupos, metas y turnos</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-no">—</td><td class="m-no">—</td></tr>
+                  <tr><td>Generar reportes (Excel / PDF)</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-opt">Según autorización</td><td class="m-yes">✓</td></tr>
+                  <tr><td>Consultar auditoría y sesiones</td><td class="m-yes">✓</td><td class="m-yes">✓</td><td class="m-no">—</td><td class="m-yes">✓</td></tr>
+                  <tr><td>Eliminar datos y registros</td><td class="m-exc">Control exclusivo</td><td class="m-no">—</td><td class="m-no">—</td><td class="m-no">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </section>
+    </main>
+  </div>
+
+</body>
+</html>

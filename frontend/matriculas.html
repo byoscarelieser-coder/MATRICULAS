@@ -1,0 +1,823 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243d">
+  <meta name="description" content="Ficha Oficial de Matrículas 2027 — Centro Cultural y Politécnico José Coronel Urtecho ¡No Volverá el Pasado!">
+  <title>MATRÍCULAS CLM 2027 | Ficha Oficial</title>
+  <link rel="stylesheet" href="css/matriculas.css">
+  <script defer src="js/auth-permissions.js" data-classic-fallback></script>
+  <script defer src="js/catalog-ofertas.js" data-classic-fallback></script>
+  <script defer src="js/matriculas-core.js" data-classic-fallback></script>
+  <script type="module" src="js/matriculas.js"></script>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR COMPACTA DE NAVEGACIÓN (SE OCULTA AL IMPRIMIR) -->
+  <nav class="app-topbar no-print" aria-label="Navegación principal">
+    <div class="topbar-left">
+      <a href="index.html" class="topbar-brand">
+        <span class="brand-badge">CLM</span>
+        <span>MATRÍCULA 2027</span>
+      </a>
+      <span class="topbar-sep" aria-hidden="true"></span>
+      <a href="index.html" class="topbar-link topbar-back-pill">
+        <span class="tl-ico">⌂</span>
+        <span>Panel principal</span>
+      </a>
+      <a href="prematriculas.html" class="topbar-link" data-module="prematriculas">Prematrícula Técnica</a>
+      <a href="guia-uso.html" class="topbar-link" data-module="documentos">Guía de uso</a>
+    </div>
+
+    <div class="topbar-right">
+      <select id="offeringSelect" hidden aria-hidden="true">
+        <option value=""></option>
+      </select>
+      <span class="conn-pill" id="connectionPill">Conectando…</span>
+    </div>
+  </nav>
+
+  <!-- ESPACIO DE TRABAJO PRINCIPAL: HOJA EDITABLE (IZQUIERDA) + PANEL DE CONTROL (DERECHA) -->
+  <div class="workspace-shell">
+
+    <!-- ==============================================================
+         ÁREA DE HOJA OFICIAL EDITABLE (FICHA MATRICULAS 2027)
+    =============================================================== -->
+    <main class="sheet-viewport">
+      <form id="enrollmentForm" class="official-sheet" autocomplete="off" novalidate>
+        <input type="hidden" id="studentId" name="student_id">
+        <input type="hidden" id="enrollmentId" name="enrollment_id">
+        <input type="hidden" id="registered_by_email" name="registered_by_email">
+
+        <!-- ENCABEZADO INSTITUCIONAL -->
+        <header class="sheet-header">
+          <div class="sheet-logo sheet-logo-left">
+            <img
+              src="./assets/img/Logo-Gobierno.png"
+              alt="Gobierno de Reconciliación y Unidad Nacional"
+              class="custom-logo-img"
+              onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+            >
+            <div class="fallback-logo-gob" hidden>
+              <svg class="gob-triangle" viewBox="0 0 60 54" aria-hidden="true">
+                <polygon points="30,4 56,50 4,50" fill="none" stroke="#1e88e5" stroke-width="2.6"/>
+                <polygon points="30,13 48,45 12,45" fill="#e8f4fd" stroke="#f59e0b" stroke-width="1.6"/>
+                <path d="M16 42 Q30 22 44 42" fill="#2e7d32" opacity="0.85"/>
+                <circle cx="30" cy="24" r="4" fill="#f59e0b"/>
+              </svg>
+              <div class="gob-text">
+                <strong>Gobierno de Reconciliación<br>y Unidad Nacional</strong>
+                <span class="gob-slogan">El Pueblo, Presidente!</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-title-block">
+            <p class="sheet-course-banner" id="sheetCourseBanner"></p>
+            <h1 class="sheet-main-title">FICHA MATRICULAS 2027</h1>
+            <p class="sheet-center-name">Centro Cultural y Politécnico José Coronel Urtecho</p>
+            <p class="sheet-center-motto">¡No Volverá el Pasado!</p>
+          </div>
+
+          <div class="sheet-logo sheet-logo-right">
+            <img
+              src="./assets/img/logo-inatec.png"
+              alt="INATEC Tecnológico Nacional"
+              class="custom-logo-img"
+              onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+            >
+            <div class="fallback-logo-inatec" hidden>
+              <div class="inatec-wordmark">INATEC</div>
+              <div class="inatec-sub">Tecnológico Nacional</div>
+              <div class="inatec-dots" aria-hidden="true">
+                <span class="dot-blue">A</span>
+                <span class="dot-pink">■</span>
+                <span class="dot-green">♣</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- BARRA SUPERIOR: FECHA DE MATRÍCULA Y N.° MATRÍCULA -->
+        <table class="sheet-table sheet-meta-table">
+          <colgroup>
+            <col class="col-meta-l1">
+            <col class="col-meta-v1">
+            <col class="col-meta-l2">
+            <col class="col-meta-v2">
+          </colgroup>
+          <tbody>
+            <tr>
+              <th scope="row">FECHA DE MATRÍCULA</th>
+              <td class="cell-input">
+                <input type="date" id="enrollment_date" name="enrollment_date" class="sheet-control text-center" required aria-label="Fecha de matrícula">
+                <span class="print-only-val text-center" data-print="enrollment_date"></span>
+              </td>
+              <th scope="row">N.° MATRÍCULA</th>
+              <td class="cell-input">
+                <input type="text" id="enrollment_number_display" name="enrollment_number_display" class="sheet-control text-center" readonly aria-label="Número de matrícula">
+                <span class="print-only-val text-center" data-print="enrollment_number_display"></span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- SECCIÓN I: DATOS PERSONALES DEL ESTUDIANTE / PROTAGONISTA -->
+        <table class="sheet-table">
+          <colgroup>
+            <col class="col-l1">
+            <col class="col-v1">
+            <col class="col-gap">
+            <col class="col-l2">
+            <col class="col-v2">
+          </colgroup>
+          <thead>
+            <tr class="section-bar">
+              <th colspan="5">I. DATOS PERSONALES DEL ESTUDIANTE / PROTAGONISTA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">PRIMER NOMBRE</th>
+              <td class="cell-input">
+                <input type="text" id="first_name" name="first_name" class="sheet-control" required aria-label="Primer nombre">
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">SEGUNDO NOMBRE</th>
+              <td class="cell-input">
+                <input type="text" id="second_name" name="second_name" class="sheet-control" aria-label="Segundo nombre">
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">PRIMER APELLIDO</th>
+              <td class="cell-input">
+                <input type="text" id="last_name" name="last_name" class="sheet-control" required aria-label="Primer apellido">
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">SEGUNDO APELLIDO</th>
+              <td class="cell-input">
+                <input type="text" id="second_last_name" name="second_last_name" class="sheet-control" aria-label="Segundo apellido">
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">TIPO DE IDENTIFICACIÓN</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="identification_type" name="identification_type" class="sheet-control sheet-combo text-center" data-combo="identification_type" value="Cédula" aria-label="Tipo de identificación">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de tipo de identificación">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">N.° IDENTIFICACIÓN</th>
+              <td class="cell-input">
+                <input type="text" id="identity_number" name="identity_number" class="sheet-control text-center" aria-label="Número de identificación">
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">FECHA DE NACIMIENTO</th>
+              <td class="cell-input">
+                <input type="date" id="birth_date" name="birth_date" class="sheet-control text-center" aria-label="Fecha de nacimiento">
+                <span class="print-only-val text-center" data-print="birth_date"></span>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">LUGAR DE NACIMIENTO</th>
+              <td class="cell-input">
+                <input type="text" id="birth_place" name="birth_place" class="sheet-control" aria-label="Lugar de nacimiento">
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">NACIONALIDAD</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="nationality" name="nationality" class="sheet-control sheet-combo text-center" data-combo="nationality" value="Nicaragüense" aria-label="Nacionalidad">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de nacionalidad">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">SEXO</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="sex" name="sex" class="sheet-control sheet-combo text-center" data-combo="sex" aria-label="Sexo">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de sexo">▾</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">ESTADO CIVIL</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="marital_status" name="marital_status" class="sheet-control sheet-combo text-center" data-combo="marital_status" aria-label="Estado civil">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de estado civil">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">ETNIA</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="ethnicity" name="ethnicity" class="sheet-control sheet-combo text-center" data-combo="ethnicity" value="NINGUNA" aria-label="Etnia">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de etnia">▾</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">IDIOMA</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="language" name="language" class="sheet-control sheet-combo text-center" data-combo="language" value="Español" aria-label="Idioma">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de idioma">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">DISCAPACIDAD / CONDICIÓN A INFORMAR</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="disability_condition" name="disability_condition" class="sheet-control sheet-combo text-center" data-combo="disability_condition" value="Ninguna" aria-label="Discapacidad o condición a informar">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de discapacidad">▾</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">DEPARTAMENTO DOMICILIAR</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="home_department" name="home_department" class="sheet-control sheet-combo text-center" data-combo="home_department" aria-label="Departamento domiciliar">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de departamento domiciliar">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">MUNICIPIO DOMICILIAR</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="home_municipality" name="home_municipality" class="sheet-control sheet-combo text-center" data-combo="home_municipality" aria-label="Municipio domiciliar">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de municipio domiciliar">▾</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">DISTRITO</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="district" name="district" class="sheet-control sheet-combo text-center" data-combo="district" aria-label="Distrito">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de distrito">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">COMUNIDAD / BARRIO</th>
+              <td class="cell-input">
+                <input type="text" id="community_neighborhood" name="community_neighborhood" class="sheet-control text-center" aria-label="Comunidad o barrio">
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">ÁREA</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="residence_area" name="residence_area" class="sheet-control sheet-combo text-center" data-combo="residence_area" aria-label="Área">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de área">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">DIRECCIÓN DOMICILIAR</th>
+              <td class="cell-input">
+                <input type="text" id="address" name="address" class="sheet-control text-center" aria-label="Dirección domiciliar">
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">TELÉFONO DOMICILIO</th>
+              <td class="cell-input">
+                <input type="tel" id="home_phone" name="home_phone" class="sheet-control text-center" aria-label="Teléfono domicilio">
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">TELÉFONO CELULAR</th>
+              <td class="cell-input">
+                <input type="tel" id="phone" name="phone" class="sheet-control text-center" aria-label="Teléfono celular">
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">CORREO ELECTRÓNICO</th>
+              <td class="cell-input">
+                <input type="email" id="email" name="email" class="sheet-control" aria-label="Correo electrónico">
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">NIVEL ACADÉMICO</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="academic_level" name="academic_level" class="sheet-control sheet-combo text-center" data-combo="academic_level" aria-label="Nivel académico">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de nivel académico">▾</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">PROFESIÓN U OFICIO</th>
+              <td class="cell-input">
+                <input type="text" id="profession_occupation" name="profession_occupation" class="sheet-control text-center" value="ESTUDIANTE" aria-label="Profesión u oficio">
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">¿TRABAJA?</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="is_working" name="is_working" class="sheet-control sheet-combo text-center" data-combo="is_working" value="NO" aria-label="¿Trabaja?">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de si trabaja">▾</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">NÚM. PERSONAS EN EL HOGAR</th>
+              <td class="cell-input">
+                <input type="number" id="household_members_count" name="household_members_count" min="1" max="30" class="sheet-control text-center" aria-label="Número de personas en el hogar">
+              </td>
+              <td class="cell-gap"></td>
+              <td class="cell-empty-label"></td>
+              <td class="cell-empty-split">
+                <div class="split-cell-wrap">
+                  <span class="split-cell-left"></span>
+                  <span class="split-cell-right"></span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- SECCIÓN II: EN CASO DE EMERGENCIA NOTIFICAR A -->
+        <table class="sheet-table">
+          <colgroup>
+            <col class="col-l1">
+            <col class="col-v1">
+            <col class="col-gap">
+            <col class="col-l2">
+            <col class="col-v2">
+          </colgroup>
+          <thead>
+            <tr class="section-bar">
+              <th colspan="5">II. EN CASO DE EMERGENCIA NOTIFICAR A:</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">NOMBRE COMPLETO</th>
+              <td class="cell-input">
+                <input type="text" id="emergency_contact_name" name="emergency_contact_name" class="sheet-control" aria-label="Nombre de contacto de emergencia">
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">PARENTESCO</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="emergency_contact_relationship" name="emergency_contact_relationship" class="sheet-control sheet-combo text-center" data-combo="emergency_contact_relationship" aria-label="Parentesco">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de parentesco">▾</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">TELÉFONO</th>
+              <td class="cell-input">
+                <input type="tel" id="emergency_contact_phone" name="emergency_contact_phone" class="sheet-control text-center" aria-label="Teléfono de emergencia">
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">DIRECCIÓN / REFERENCIA</th>
+              <td class="cell-input">
+                <input type="text" id="emergency_contact_address" name="emergency_contact_address" class="sheet-control" aria-label="Dirección o referencia de emergencia">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- SECCIÓN III: DATOS DEL EVENTO A MATRICULAR (OFERTA CLM 2027) -->
+        <table class="sheet-table">
+          <colgroup>
+            <col class="col-l1">
+            <col class="col-v1">
+            <col class="col-gap">
+            <col class="col-l2">
+            <col class="col-v2">
+          </colgroup>
+          <thead>
+            <tr class="section-bar">
+              <th colspan="5">III. DATOS DEL EVENTO A MATRICULAR (OFERTA CLM 2027)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">TIPO DE FORMACIÓN</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="training_type" name="training_type" class="sheet-control sheet-combo text-center" data-combo="training_type" aria-label="Tipo de formación">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de tipo de formación">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">ESPECIALIDAD / CURSO</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="specialty_course" name="specialty_course" class="sheet-control sheet-combo text-center" data-combo="specialty_course" required aria-label="Especialidad o curso">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de especialidad o curso">▾</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">MODALIDAD</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="modality" name="modality" class="sheet-control sheet-combo text-center" data-combo="modality" value="PRESENCIAL" aria-label="Modalidad">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de modalidad">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">TURNO</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="shift_name" name="shift_name" class="sheet-control sheet-combo text-center" data-combo="shift_name" aria-label="Turno">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de turno">▾</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">GRUPO DE CLASE (SI APLICA)</th>
+              <td class="cell-input">
+                <input type="text" id="class_group" name="class_group" class="sheet-control text-center" aria-label="Grupo de clase">
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">FECHA QUE INICIA EL CURSO</th>
+              <td class="cell-input">
+                <input type="date" id="course_start_date" name="course_start_date" list="courseStartDateOptions" class="sheet-control text-center" aria-label="Fecha que inicia el curso">
+                <datalist id="courseStartDateOptions">
+                  <option value="2027-01-25" label="25/01/2027 (Lunes)"></option>
+                  <option value="2027-01-26" label="26/01/2027 (Martes)"></option>
+                  <option value="2027-01-30" label="30/01/2027 (Sábado)"></option>
+                  <option value="2027-01-31" label="31/01/2027 (Domingo)"></option>
+                </datalist>
+                <span class="print-only-val text-center" data-print="course_start_date"></span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">HORA</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="schedule_time" name="schedule_time" class="sheet-control sheet-combo text-center" data-combo="schedule_time" aria-label="Hora">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de horario">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">SEDE / AULA (SI APLICA)</th>
+              <td class="cell-input">
+                <textarea id="campus_classroom" name="campus_classroom" rows="3" class="sheet-control sheet-campus-area text-center" aria-label="Sede o aula">CENTRO CULTURAL Y POLITÉCNICO JOSÉ CORONEL URTECHO ¡NO VOLVERÁ EL PASADO!</textarea>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">TIPO DE BECA</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="scholarship_type" name="scholarship_type" class="sheet-control sheet-combo text-center" data-combo="scholarship_type" value="BECA NACIONAL" aria-label="Tipo de beca">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de tipo de beca">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">ES REPITENTE</th>
+              <td class="cell-repeater">
+                <div class="repeater-wrap">
+                  <label class="repeater-check-half">
+                    <input type="checkbox" id="is_repeater" name="is_repeater" class="sheet-checkbox" aria-label="Es repitente">
+                  </label>
+                  <span class="repeater-extra-half"></span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">SECTOR</th>
+              <td class="cell-input">
+                <select id="sector_name" name="sector_name" class="sheet-control text-center" aria-label="Sector">
+                  <option value=""></option>
+                  <option value="ARTE Y CULTURA">ARTE Y CULTURA</option>
+                  <option value="COMERCIO Y SERVICIO">COMERCIO Y SERVICIO</option>
+                  <option value="INDUSTRIA Y CONSTRUCCIÓN">INDUSTRIA Y CONSTRUCCIÓN</option>
+                </select>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">DÍAS DE CLASES</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="class_days" name="class_days" class="sheet-control sheet-combo text-center" data-combo="class_days" aria-label="Días de clases">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de días de clases">▾</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- ALERTA EN VIVO DE META POR CURSO Y TURNO (SE OCULTA AL IMPRIMIR) -->
+        <div class="sheet-quota-alert no-print" id="sheetQuotaAlert" hidden role="alert" aria-live="polite"></div>
+
+        <!-- SECCIÓN IV: DOCUMENTOS PRESENTADOS -->
+        <table class="sheet-table sheet-docs-table">
+          <colgroup>
+            <col style="width: 17%;">
+            <col style="width: 13%;">
+            <col style="width: 8%;">
+            <col style="width: 16%;">
+            <col style="width: 18%;">
+            <col style="width: 28%;">
+          </colgroup>
+          <thead>
+            <tr class="section-bar">
+              <th colspan="6">IV. DOCUMENTOS PRESENTADOS</th>
+            </tr>
+            <tr class="docs-subheader">
+              <th colspan="2">COPIA DE CERTIFICADO DE:</th>
+              <th colspan="2">COPIA DE DIPLOMA DE:</th>
+              <th colspan="2">FOTOCOPIA DE:</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_cert_6to_grado" class="sheet-checkbox" aria-label="Certificado 6to. Grado"></td>
+              <td>6to. Grado</td>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_diploma_primaria" class="sheet-checkbox" aria-label="Diploma Primaria"></td>
+              <td>Primaria</td>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_fotocopia_cedula" class="sheet-checkbox" aria-label="Fotocopia Cédula"></td>
+              <td>Cédula</td>
+            </tr>
+            <tr>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_cert_1er_anio" class="sheet-checkbox" aria-label="Certificado 1er. Año"></td>
+              <td>1er. Año</td>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_diploma_bachiller" class="sheet-checkbox" aria-label="Diploma Bachiller"></td>
+              <td>Bachiller</td>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_fotocopia_part_nac" class="sheet-checkbox" aria-label="Fotocopia Part. Nac."></td>
+              <td>Part. Nac.</td>
+            </tr>
+            <tr>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_cert_2do_anio" class="sheet-checkbox" aria-label="Certificado 2do. Año"></td>
+              <td>2do. Año</td>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_diploma_tecnico_profesional" class="sheet-checkbox" aria-label="Diploma Técnico Profesional"></td>
+              <td>Técnico Profesional</td>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_fotocopia_pasaporte" class="sheet-checkbox" aria-label="Fotocopia Pasaporte"></td>
+              <td>Pasaporte</td>
+            </tr>
+            <tr>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_cert_3er_anio" class="sheet-checkbox" aria-label="Certificado 3er. Año"></td>
+              <td>3er. Año</td>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_diploma_titulo_universitario" class="sheet-checkbox" aria-label="Diploma Título Universitario"></td>
+              <td>Título Universitario</td>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_fotocopia_fotografia_digital" class="sheet-checkbox" aria-label="Fotografía / archivo digital"></td>
+              <td>Fotografía / archivo digital</td>
+            </tr>
+            <tr>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_cert_4to_anio" class="sheet-checkbox" aria-label="Certificado 4to. Año"></td>
+              <td>4to. Año</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td class="doc-check-cell"><input type="checkbox" name="doc_cert_5to_anio" class="sheet-checkbox" aria-label="Certificado 5to. Año"></td>
+              <td>5to. Año</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- SECCIÓN V: DATOS DE GESTIÓN Y SEGUIMIENTO DE LA MATRÍCULA -->
+        <table class="sheet-table">
+          <colgroup>
+            <col class="col-l1">
+            <col class="col-v1">
+            <col class="col-gap">
+            <col class="col-l2">
+            <col class="col-v2">
+          </colgroup>
+          <thead>
+            <tr class="section-bar">
+              <th colspan="5">V. DATOS DE GESTIÓN Y SEGUIMIENTO DE LA MATRÍCULA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">CANAL DE MATRÍCULA</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="enrollment_channel" name="enrollment_channel" class="sheet-control sheet-combo" data-combo="enrollment_channel" value="PRESENCIAL" aria-label="Canal de matrícula">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de canal de matrícula">▾</button>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">ESTADO</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="management_status" name="management_status" class="sheet-control sheet-combo" data-combo="management_status" value="MATRICULADO" aria-label="Estado">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de estado">▾</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">RESPONSABLE QUE ATIENDE</th>
+              <td class="cell-input">
+                <input type="text" id="attending_staff_name" name="attending_staff_name" class="sheet-control" readonly aria-label="Responsable que atiende">
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">TELÉFONO / CONTACTO DE SEGUIMIENTO</th>
+              <td class="cell-input">
+                <textarea id="followup_contact_phone" name="followup_contact_phone" rows="2" class="sheet-control sheet-followup-area" readonly aria-label="Teléfono o contacto de seguimiento"></textarea>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- SECCIÓN VI: OBSERVACIONES / INFORMACIÓN ADICIONAL -->
+        <table class="sheet-table sheet-obs-table">
+          <thead>
+            <tr class="section-bar">
+              <th>VI. OBSERVACIONES / INFORMACIÓN ADICIONAL (Opcional):</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="obs-cell">
+                <textarea id="observations" name="observations" rows="3" class="sheet-obs-textarea" aria-label="Observaciones o información adicional"></textarea>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- FIRMAS -->
+        <footer class="sheet-signatures">
+          <div class="signature-col">
+            <div class="signature-name">&nbsp;</div>
+            <div class="signature-line"></div>
+            <span class="signature-label">FIRMA DEL ASPIRANTE / PROTAGONISTA</span>
+          </div>
+          <div class="signature-col">
+            <div class="signature-name" id="attendingStaffSignature">&nbsp;</div>
+            <div class="signature-line"></div>
+            <span class="signature-label">FIRMA Y SELLO DEL RESPONSABLE DE MATRÍCULA</span>
+          </div>
+        </footer>
+
+        <!-- PIE DE REGISTRO / AUDITORÍA (VISIBLE EN PANTALLA Y AL IMPRIMIR) -->
+        <div class="sheet-audit-footer" id="sheetAuditFooter" aria-live="polite"></div>
+      </form>
+    </main>
+
+    <!-- ==============================================================
+         PANEL DERECHO DE CONTROL: MATRÍCULAS CLM 2027
+         (Exacto al flujo institucional: Nueva Ficha, Guardar/Actualizar,
+         Recuperar, Anular, Registro CLM 2027, Imprimir Carta, Finalizar)
+    =============================================================== -->
+    <aside class="control-panel no-print" aria-label="Panel de control de Matrículas CLM 2027">
+      <h2 class="panel-title">MATRÍCULAS CLM 2027</h2>
+
+      <!-- TARJETA DE SESIÓN Y MODO -->
+      <section class="panel-status-card">
+        <div class="status-row">
+          <strong>Usuario:</strong>
+          <span id="panelUserName">Cargando sesión…</span>
+        </div>
+        <div class="status-row status-email-row" id="panelUserEmailRow">
+          <strong>Correo:</strong>
+          <span id="panelUserEmail">—</span>
+        </div>
+        <div class="status-row">
+          <strong>Hoja:</strong>
+          <span id="panelSheetCode">—</span>
+        </div>
+        <div class="status-row">
+          <strong>Modo:</strong>
+          <span id="panelModeLabel">NUEVO</span>
+        </div>
+        <div class="panel-enrollment-badge" id="panelEnrollmentBadge">
+          SE ASIGNA AL GUARDAR
+        </div>
+      </section>
+
+      <!-- BOTONES DE ACCIÓN EN ORDEN Y COLORES OFICIALES -->
+      <div class="panel-actions">
+        <button type="button" class="panel-btn btn-new" id="btnNewSheet">
+          <span class="btn-ico" aria-hidden="true">🆕</span>
+          <span>NUEVA FICHA</span>
+        </button>
+
+        <button type="button" class="panel-btn btn-save" id="btnSaveSheet">
+          <span class="btn-ico" aria-hidden="true">💾</span>
+          <span>GUARDAR / ACTUALIZAR</span>
+        </button>
+
+        <input
+          type="text"
+          id="recoverQuery"
+          class="panel-input"
+          placeholder="N.° matrícula (ej. 01) o cédula"
+          aria-label="Número de matrícula o cédula para recuperar"
+          autocomplete="off"
+        >
+
+        <button type="button" class="panel-btn btn-recover" id="btnRecoverSheet">
+          <span class="btn-ico" aria-hidden="true">🔎</span>
+          <span>RECUPERAR</span>
+        </button>
+
+        <button type="button" class="panel-btn btn-cancel" id="btnCancelEnrollment" disabled>
+          <span class="btn-ico" aria-hidden="true">🚫</span>
+          <span>ANULAR MATRÍCULA</span>
+        </button>
+
+        <button type="button" class="panel-btn btn-registry" id="btnOpenRegistry">
+          <span class="btn-ico" aria-hidden="true">📄</span>
+          <span>REGISTRO CLM 2027</span>
+        </button>
+
+        <button type="button" class="panel-btn btn-print" id="btnPrintSheet">
+          <span class="btn-ico" aria-hidden="true">🖨</span>
+          <span>IMPRIMIR CARTA</span>
+        </button>
+
+        <button type="button" class="panel-btn btn-logout" id="btnEndSession">
+          <span class="btn-ico" aria-hidden="true">🚪</span>
+          <span>FINALIZAR MI SESIÓN</span>
+        </button>
+      </div>
+
+      <!-- CAJA DE ESTADO / MENSAJES DEL SISTEMA -->
+      <div class="panel-log-box" id="panelLogBox" role="status" aria-live="polite">
+        Sesión activa.
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==============================================================
+       MODAL: REGISTRO CLM 2027 (LISTADO COMPLETO DE MATRÍCULAS)
+  =============================================================== -->
+  <div class="modal-overlay no-print" id="registryModal" aria-hidden="true" hidden>
+    <section class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="registryModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="registryModalTitle">REGISTRO CLM 2027 — Matrículas Registradas</h2>
+          <p>Busque, filtre, cargue una ficha para editar/imprimir o anule con motivo auditable.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeRegistryModal" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="registry-stats">
+        <div class="r-stat"><span>Total</span><strong id="statTotal">0</strong></div>
+        <div class="r-stat"><span>Activas</span><strong id="statActive">0</strong></div>
+        <div class="r-stat"><span>Anuladas</span><strong id="statCancelled">0</strong></div>
+        <div class="r-stat"><span>Repitentes</span><strong id="statRepeaters">0</strong></div>
+      </div>
+
+      <div class="registry-filters">
+        <input type="search" id="listSearch" placeholder="Buscar por N.° matrícula, nombre, cédula o especialidad…">
+        <select id="listStatusFilter" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option value="ACTIVA">Activas</option>
+          <option value="ANULADA">Anuladas</option>
+        </select>
+        <select id="listShiftFilter" aria-label="Filtrar por turno">
+          <option value="">Todos los turnos</option>
+          <option value="MATUTINO">Matutino</option>
+          <option value="VESPERTINO">Vespertino</option>
+          <option value="SÁBADO (MATUTINO)">Sábado (Matutino)</option>
+          <option value="SÁBADO (VESPERTINO)">Sábado (Vespertino)</option>
+          <option value="SÁBADO (TODO EL DÍA)">Sábado (Todo el día)</option>
+          <option value="DOMINGO (MATUTINO)">Domingo (Matutino)</option>
+          <option value="DOMINGO (VESPERTINO)">Domingo (Vespertino)</option>
+          <option value="DOMINGO (TODO EL DÍA)">Domingo (Todo el día)</option>
+        </select>
+        <button type="button" class="modal-btn secondary" id="btnRefreshList">↻ Actualizar</button>
+      </div>
+
+      <div class="registry-table-wrap">
+        <table class="registry-table">
+          <thead>
+            <tr>
+              <th>N.° Matrícula</th>
+              <th>Fecha</th>
+              <th>Estudiante / Protagonista</th>
+              <th>Identificación</th>
+              <th>Especialidad / Curso</th>
+              <th>Turno</th>
+              <th>Matriculador</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="enrollmentsTableBody">
+            <tr>
+              <td colspan="9" class="empty-state">Cargando registro oficial CLM 2027…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="registry-footer">
+        <span id="enrollmentsCount">0 registros</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==============================================================
+       MODAL: MOTIVO DE ACTUALIZACIÓN (AUDITORÍA AL EDITAR)
+  =============================================================== -->
+  <div class="modal-overlay no-print" id="editReasonModal" aria-hidden="true" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="editReasonTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="editReasonTitle">Actualizar matrícula</h2>
+          <p>Indique el motivo de la modificación para el registro de auditoría.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeEditReasonModal" aria-label="Cerrar">×</button>
+      </div>
+      <form id="editReasonForm">
+        <div class="modal-summary" id="editReasonSummary"></div>
+        <label class="modal-label" for="editReasonInput">Motivo de modificación (mínimo 5 caracteres) *</label>
+        <textarea id="editReasonInput" rows="3" required minlength="5" placeholder="Ej. Corrección de teléfono celular y turno solicitado…"></textarea>
+        <div class="modal-feedback" id="editReasonFeedback" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn secondary" id="dismissEditReason">Cancelar</button>
+          <button type="submit" class="modal-btn primary" id="confirmEditReason">Guardar cambios</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- ==============================================================
+       MODAL: ANULAR MATRÍCULA (AUDITORÍA)
+  =============================================================== -->
+  <div class="modal-overlay no-print" id="cancelModal" aria-hidden="true" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="cancelModalTitle">Anular matrícula</h2>
+          <p>La anulación conserva el registro en historial y requiere motivo obligatorio.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeCancelModal" aria-label="Cerrar">×</button>
+      </div>
+      <form id="cancelForm">
+        <div class="modal-summary" id="cancelSummary"></div>
+        <label class="modal-label" for="cancelReason">Motivo de anulación (mínimo 5 caracteres) *</label>
+        <textarea id="cancelReason" rows="3" required minlength="5" placeholder="Explique el motivo oficial de la anulación…"></textarea>
+        <div class="modal-feedback" id="cancelFeedback" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn secondary" id="btnDismissCancel">Cancelar</button>
+          <button type="submit" class="modal-btn danger" id="btnConfirmCancel">Confirmar anulación</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+</body>
+</html>
+
