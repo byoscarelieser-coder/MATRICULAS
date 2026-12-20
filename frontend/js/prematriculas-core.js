@@ -262,6 +262,13 @@
     }
   }
 
+  function autoSizeObservations() {
+    const el = byId('observations');
+    if (!el || !document.body.classList.contains('pre-sheet-mode')) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.max(118, el.scrollHeight + 4)}px`;
+  }
+
   function syncFollowupContactPhone() {
     const followup = byId('followup_contact_phone');
     if (!followup) return;
@@ -376,9 +383,12 @@
     if (byId('attending_staff_name')) byId('attending_staff_name').value = resolveOfficialName(state.profile);
     if (byId('observations') && document.body.classList.contains('pre-sheet-mode')) {
       byId('observations').value = DEFAULT_PROVISIONAL_NOTE;
+      autoSizeObservations();
     }
     if (byId('preSearch')) byId('preSearch').value = '';
     document.querySelectorAll('input[name="pre_doc"]').forEach(input => { input.checked = false; });
+    byId('observations')?.addEventListener('input', autoSizeObservations);
+    autoSizeObservations();
     renderSpecialties();
     setCurrent(null);
     feedback(
@@ -429,6 +439,7 @@
     if (byId('observations') && document.body.classList.contains('pre-sheet-mode') && !clean(byId('observations').value)) {
       byId('observations').value = DEFAULT_PROVISIONAL_NOTE;
     }
+    autoSizeObservations();
     if (!row.followup_contact_phone) syncFollowupContactPhone();
     setCurrent(row);
     const writable = row.status !== 'ANULADA' && canChange(row);
@@ -1280,9 +1291,27 @@
     if (bridge?.supabase && bridge.isSupabaseConfigured) {
       const { data: { session } } = await bridge.supabase.auth.getSession();
       if (session) {
+        let profile = null;
         const { data: profileData, error: profileError } = await bridge.supabase.rpc('technical_pre_enrollment_session_profile');
-        const profile = Array.isArray(profileData) ? profileData[0] : profileData;
-        if (profileError || !profile || profile.user_id !== session.user.id) {
+        if (!profileError && profileData) {
+          profile = Array.isArray(profileData) ? profileData[0] : profileData;
+        }
+        if (!profile) {
+          const { data: fallbackProf } = await bridge.supabase
+            .from('profiles')
+            .select('id,email,full_name,role,active')
+            .eq('id', session.user.id)
+            .maybeSingle();
+          if (fallbackProf?.active) {
+            profile = {
+              user_id: fallbackProf.id,
+              email: fallbackProf.email,
+              full_name: fallbackProf.full_name,
+              role: fallbackProf.role,
+            };
+          }
+        }
+        if (!profile || profile.user_id !== session.user.id) {
           feedback('La cuenta no tiene un perfil activo para Prematrícula Técnica. Consulte al administrador.', 'error');
           return;
         }
@@ -1325,6 +1354,7 @@
     if (byId('observations') && document.body.classList.contains('pre-sheet-mode') && !clean(byId('observations').value)) {
       byId('observations').value = DEFAULT_PROVISIONAL_NOTE;
     }
+    autoSizeObservations();
     setCurrent(null);
 
     await loadRows().catch(error => feedback(`No se pudo cargar el registro: ${error.message || error}`, 'error'));
@@ -1547,6 +1577,8 @@
       }
     });
 
+    byId('observations')?.addEventListener('input', autoSizeObservations);
+    autoSizeObservations();
     renderSpecialties();
     updateSchedule();
     syncPrintMirrors();
