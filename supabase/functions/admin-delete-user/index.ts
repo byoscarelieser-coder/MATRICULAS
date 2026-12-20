@@ -77,15 +77,17 @@ Deno.serve(async request => {
     return Response.json({ error: 'Reserved superadministrator accounts cannot be deleted' }, { status: 403, headers: cors });
   }
 
-  // Limpiar sesiones y permisos dependientes
-  await admin.from('active_sessions').delete().eq('user_id', userId);
-  await admin.from('user_permissions').delete().eq('user_id', userId);
-  await admin.from('enrollment_permissions').delete().eq('authorized_user_id', userId);
-
-  const { error: delProfileError } = await admin.from('profiles').delete().eq('id', userId);
-  if (delProfileError) {
+  // Limpiar atómicamente tablas vinculadas (active_sessions, permisos, user_profiles, private.user_roles y profiles)
+  const { error: cleanupError } = await admin.rpc('admin_cleanup_user_before_delete', { p_user_id: userId });
+  if (cleanupError) {
+    if (String(cleanupError.message || '').includes('HAS_HISTORICAL_RECORDS')) {
+      return Response.json(
+        { error: 'No se puede eliminar porque esta cuenta ya tiene matrículas o registros históricos asociados. Desactívela en su lugar.' },
+        { status: 409, headers: cors }
+      );
+    }
     return Response.json(
-      { error: 'No se puede eliminar porque esta cuenta ya tiene matrículas o registros históricos asociados. Desactívela en su lugar.' },
+      { error: `No se pudo preparar la eliminación del usuario: ${cleanupError.message}` },
       { status: 409, headers: cors }
     );
   }

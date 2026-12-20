@@ -1704,7 +1704,14 @@ textarea.sheet-followup-area {
     display: block !important;
   }
 
-  [data-print="enrollment_number_display"] {
+  /* Evitar número duplicado: se imprime solo el span formateado */
+  #enrollment_number_display,
+  #prePrintCode {
+    display: none !important;
+  }
+
+  [data-print="enrollment_number_display"],
+  [data-print="prePrintCode"] {
     font-weight: 800 !important;
     color: #10243d !important;
   }
