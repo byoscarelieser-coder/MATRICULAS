@@ -2399,11 +2399,17 @@
 
     function applyAuthenticatedProfile(profile, modeLabel, isConnected) {
       const perms = window.CLMAuth
-        ? window.CLMAuth.getPermissions(profile.role)
+        ? window.CLMAuth.getPermissions(profile)
         : {
+            nav: ['inicio', 'matriculas'],
             registerEnrollments: ['SUPERADMINISTRADOR', 'ADMINISTRADOR', 'COLABORADOR'].includes(profile.role),
             manageUsers: ['SUPERADMINISTRADOR', 'ADMINISTRADOR'].includes(profile.role),
           };
+
+      if (Array.isArray(perms.nav) && !perms.nav.includes('matriculas')) {
+        window.location.replace('index.html');
+        return;
+      }
 
       state.connected = isConnected;
       state.canWrite = Boolean(perms.registerEnrollments);
@@ -2411,6 +2417,11 @@
       connPill.textContent = modeLabel;
       if (isConnected) connPill.classList.add('connected');
       applyActiveUserUI(profile);
+
+      const allowed = new Set(perms.nav || []);
+      document.querySelectorAll('[data-module]').forEach(el => {
+        el.hidden = !allowed.has(el.getAttribute('data-module'));
+      });
 
       const usersLink = byId('usersNavLink');
       if (usersLink) usersLink.hidden = !perms.manageUsers;
@@ -2460,6 +2471,7 @@
           return;
         }
 
+        await window.CLMAuth?.syncUserPermissionsFromSupabase?.(state.supabase, profile);
         applyAuthenticatedProfile(profile, '● Conectado a Supabase', true);
 
         state.supabase.auth.onAuthStateChange(event => {

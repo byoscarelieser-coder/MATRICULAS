@@ -498,10 +498,11 @@
         }
         state.profile = { id:profile.user_id,email:profile.email,full_name:profile.full_name,role:profile.role,active:true };
         state.mode = 'supabase';
+        await window.CLMAuth?.syncUserPermissionsFromSupabase?.(bridge.supabase, state.profile);
       }
     }
     if (!state.profile) { state.profile = localProfile; state.mode = 'local'; }
-    if (!state.profile) { window.location.replace('login.html?next=prematriculas.html'); return; }
+    if (!state.profile) { window.location.replace('login.html'); return; }
     state.permissions = window.CLMAuth?.getPermissionsForUser(state.profile) || {};
     if (!state.permissions.nav?.includes('prematriculas') || !state.permissions.consultPreEnrollments) { window.location.replace('index.html'); return; }
     initializeTechnicalOfferControls();

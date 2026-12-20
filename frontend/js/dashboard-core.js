@@ -60,7 +60,7 @@
 
         const { data: profile, error: profileError } = await state.supabase
           .from('profiles')
-          .select('full_name,email,role,active')
+          .select('id,full_name,email,role,active')
           .eq('id', session.user.id)
           .maybeSingle();
 
@@ -70,15 +70,16 @@
           return;
         }
 
+        await window.CLMAuth?.syncUserPermissionsFromSupabase?.(state.supabase, profile);
         currentUserEl.textContent = profile.full_name;
         currentRoleEl.textContent = profile.role;
         if (avatarEl && window.CLMAuth) avatarEl.textContent = window.CLMAuth.getInitials(profile.full_name);
-        applyRoleNavigation(profile.role);
+        applyRoleNavigation(profile);
 
         const counts = await Promise.all([
           state.supabase.from('students').select('*', { count: 'exact', head: true }),
           state.supabase.from('enrollments').select('*', { count: 'exact', head: true }),
-          state.supabase.from('courses').select('*', { count: 'exact', head: true }).eq('active', true),
+          state.supabase.from('clm_catalog_offerings').select('*', { count: 'exact', head: true }).eq('active', true),
           state.supabase.from('academic_offerings').select('*', { count: 'exact', head: true }).eq('active', true),
         ]);
 
@@ -112,7 +113,7 @@
       currentUserEl.textContent = profile.full_name;
       currentRoleEl.textContent = profile.role;
       if (avatarEl && window.CLMAuth) avatarEl.textContent = window.CLMAuth.getInitials(profile.full_name);
-      applyRoleNavigation(profile.role);
+      applyRoleNavigation(profile);
 
       // Mostrar conteo en tiempo real de matrículas activas locales
       const refreshLocalCounts = () => {

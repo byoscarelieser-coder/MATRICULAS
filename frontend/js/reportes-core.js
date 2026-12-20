@@ -854,7 +854,7 @@
 
     function applyUserPermissions(profile) {
       state.profile = profile;
-      const perms = window.CLMAuth.getPermissions(profile.role);
+      const perms = window.CLMAuth.getPermissions(profile);
       state.canEditMeta = false;
 
       userNameEl.textContent = profile.full_name;
@@ -890,8 +890,11 @@
           .eq('id', session.user.id)
           .maybeSingle();
 
-        const perms = window.CLMAuth?.getPermissions(profile?.role);
-        if (profileError || !profile?.active || !perms?.generateReports) {
+        if (profile?.active) {
+          await window.CLMAuth?.syncUserPermissionsFromSupabase?.(state.supabase, profile);
+        }
+        const perms = window.CLMAuth?.getPermissions(profile);
+        if (profileError || !profile?.active || !perms?.generateReports || !perms?.nav?.includes('reportes')) {
           window.location.replace('index.html');
           return;
         }
@@ -912,8 +915,8 @@
         return;
       }
 
-      const perms = window.CLMAuth.getPermissions(activeLocal.role);
-      if (!perms.generateReports) {
+      const perms = window.CLMAuth.getPermissions(activeLocal);
+      if (!perms.generateReports || !perms.nav?.includes('reportes')) {
         window.location.replace('index.html');
         return;
       }

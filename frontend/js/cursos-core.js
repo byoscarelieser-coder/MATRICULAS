@@ -1272,6 +1272,9 @@
           .eq('id', session.user.id)
           .maybeSingle();
 
+        if (profile?.active) {
+          await window.CLMAuth?.syncUserPermissionsFromSupabase?.(state.supabase, profile);
+        }
         const perms = window.CLMAuth?.getPermissionsForUser(profile);
         if (error || !profile?.active || !(perms?.manageCatalog || perms?.generateReports)) {
           window.location.replace('index.html');

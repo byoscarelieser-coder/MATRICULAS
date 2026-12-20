@@ -23,8 +23,7 @@
     const message = document.getElementById('loginMessage');
     const forgotPassword = document.getElementById('forgotPassword');
     const loginButton = document.getElementById('loginButton');
-    const requestedTarget = new URLSearchParams(window.location.search).get('next');
-    const postLoginTarget = requestedTarget === 'prematriculas.html' ? requestedTarget : 'index.html';
+    const postLoginTarget = 'index.html';
 
     const state = {
       mode: 'local', // 'supabase' | 'local'
@@ -89,12 +88,13 @@
                 .eq('id', user.id)
                 .maybeSingle();
               if (prof) {
+                await window.CLMAuth?.syncUserPermissionsFromSupabase?.(state.supabase, prof);
                 await state.supabase.from('active_sessions').upsert({
                   user_id: prof.id,
                   email: prof.email,
                   full_name: prof.full_name,
                   role: prof.role,
-                  sheet_code: 'SESIÓN WEB ACTIVA',
+                  sheet_code: window.CLMAuth?.getUserSheetCode?.(prof) || 'SESIÓN WEB ACTIVA',
                   enrollment_code: null,
                   mode: 'ACTIVA',
                   status: 'ACTIVA',

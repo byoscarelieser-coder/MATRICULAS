@@ -393,7 +393,7 @@
 
     function applyProfile(profile) {
       state.profile = profile;
-      const perms = window.CLMAuth.getPermissions(profile.role);
+      const perms = window.CLMAuth.getPermissions(profile);
       state.canRelease = Boolean(perms.manageUsers);
       nameEl.textContent = profile.full_name;
       roleEl.textContent = profile.role;
@@ -423,8 +423,11 @@
           .eq('id', session.user.id)
           .maybeSingle();
 
-        const perms = window.CLMAuth?.getPermissions(profile?.role);
-        if (error || !profile?.active || !perms?.viewAudit) {
+        if (profile?.active) {
+          await window.CLMAuth?.syncUserPermissionsFromSupabase?.(state.supabase, profile);
+        }
+        const perms = window.CLMAuth?.getPermissions(profile);
+        if (error || !profile?.active || !perms?.viewAudit || !perms?.nav?.includes('auditoria')) {
           window.location.replace('index.html');
           return;
         }

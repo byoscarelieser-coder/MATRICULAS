@@ -878,7 +878,7 @@
 
     function applyProfile(profile) {
       state.profile = profile;
-      const perms = window.CLMAuth.getPermissions(profile.role);
+      const perms = window.CLMAuth.getPermissions(profile);
       state.perms = perms;
 
       nameEl.textContent = profile.full_name;
@@ -915,8 +915,11 @@
           .eq('id', session.user.id)
           .maybeSingle();
 
-        const perms = window.CLMAuth?.getPermissions(profile?.role);
-        if (error || !profile?.active || !perms?.consultEnrollments) {
+        if (profile?.active) {
+          await window.CLMAuth?.syncUserPermissionsFromSupabase?.(state.supabase, profile);
+        }
+        const perms = window.CLMAuth?.getPermissions(profile);
+        if (error || !profile?.active || !perms?.consultEnrollments || !perms?.nav?.includes('estudiantes')) {
           window.location.replace('index.html');
           return;
         }
@@ -937,8 +940,8 @@
         return;
       }
 
-      const perms = window.CLMAuth.getPermissions(activeLocal.role);
-      if (!perms.consultEnrollments) {
+      const perms = window.CLMAuth.getPermissions(activeLocal);
+      if (!perms?.consultEnrollments || !perms?.nav?.includes('estudiantes')) {
         window.location.replace('index.html');
         return;
       }

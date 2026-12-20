@@ -239,7 +239,7 @@
     let emailKey = isObj ? String(profileOrRole.email || '').trim().toLowerCase() : '';
     if (!emailKey) {
       try {
-        const activeSes = JSON.parse(localStorage.getItem(LOCAL_SESSION_KEY) || 'null');
+        const activeSes = JSON.parse(sessionStorage.getItem(LOCAL_SESSION_KEY) || 'null');
         if (activeSes && String(activeSes.role || '').toUpperCase() === roleKey) {
           emailKey = String(activeSes.email || '').trim().toLowerCase();
         }
@@ -299,6 +299,32 @@
 
   function getPermissions(roleOrProfile) {
     return getPermissionsForUser(roleOrProfile);
+  }
+
+  async function syncUserPermissionsFromSupabase(supabaseClient, profile) {
+    if (!supabaseClient || !profile?.id || !profile?.email) return null;
+    try {
+      const { data, error } = await supabaseClient
+        .from('user_permissions')
+        .select('email, allowed_modules, permissions_json')
+        .eq('user_id', profile.id)
+        .maybeSingle();
+      if (error) return null;
+      const emailKey = String(profile.email).trim().toLowerCase();
+      const map = readUserPermissionsMap();
+      if (data) {
+        map[emailKey] = {
+          ...(data.permissions_json && typeof data.permissions_json === 'object' ? data.permissions_json : {}),
+          nav: Array.isArray(data.allowed_modules) ? data.allowed_modules : (data.permissions_json?.nav || ['inicio']),
+        };
+      } else {
+        delete map[emailKey];
+      }
+      writeUserPermissionsMap(map);
+      return map[emailKey] || null;
+    } catch {
+      return null;
+    }
   }
 
   function saveUserPermissionsOverride(targetUser, override, actor) {
@@ -1442,6 +1468,7 @@
     readUserPermissionsMap,
     writeUserPermissionsMap,
     saveUserPermissionsOverride,
+    syncUserPermissionsFromSupabase,
     readEnrollmentPermissions,
     writeEnrollmentPermissions,
     canUserOperateOnEnrollment,

@@ -275,6 +275,23 @@
           const op = opInputs.get('viewAudit');
           if (op && !op.disabled) op.checked = e.target.checked;
         });
+        modInputs.get('prematriculas')?.addEventListener('change', e => {
+          const on = e.target.checked;
+          ['consultPreEnrollments', 'registerPreEnrollments', 'editPreEnrollments', 'cancelPreEnrollments'].forEach(k => {
+            const op = opInputs.get(k);
+            if (op && !op.disabled) op.checked = on;
+          });
+          if (!on) {
+            ['canEditOthersPre', 'canCancelOthersPre', 'viewPreEnrollmentAudit'].forEach(k => {
+              const op = opInputs.get(k);
+              if (op && !op.disabled) op.checked = false;
+            });
+          }
+        });
+        opInputs.get('consultPreEnrollments')?.addEventListener('change', e => {
+          const mod = modInputs.get('prematriculas');
+          if (mod && !mod.disabled) mod.checked = e.target.checked;
+        });
 
         // Indicador exclusivo de eliminación (solo Superadministrador)
         const delLock = document.createElement('div');
