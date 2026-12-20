@@ -1271,81 +1271,187 @@
     const style = document.createElement('style');
     style.id = 'clm-global-quota-alert-style';
     style.textContent = `
-      .clm-global-quota-alert {
+      .clm-alert-stack {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 99990;
         display: flex;
         flex-direction: column;
-        gap: 6px;
-        padding: 8px 18px;
-        background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 55%, #7f1d1d 100%);
-        color: #ffffff;
-        border-bottom: 2px solid #fca5a5;
+        align-items: flex-end;
+        gap: 10px;
+        width: min(390px, calc(100vw - 24px));
+        pointer-events: none;
         font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif;
-        font-size: 12px;
-        box-shadow: 0 4px 14px rgba(153, 27, 27, 0.22);
-        z-index: 25;
       }
-      .clm-global-quota-alert.is-extra-only {
-        background: linear-gradient(90deg, #92400e 0%, #b45309 55%, #92400e 100%);
-        border-bottom-color: #fde68a;
-        box-shadow: 0 4px 14px rgba(180, 83, 9, 0.22);
-      }
-      .clm-gqa-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 7px 10px;
-      }
-      .clm-gqa-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 3px 9px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.18);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        font-size: 10.5px;
-        font-weight: 800;
-        letter-spacing: 0.45px;
-        text-transform: uppercase;
-        white-space: nowrap;
-      }
-      .clm-gqa-text {
-        font-weight: 600;
-        color: #fffbeb;
-      }
-      .clm-gqa-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .clm-gqa-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 3px 9px;
-        border-radius: 6px;
+      .clm-alert-window {
+        width: 100%;
+        border-radius: 12px;
         background: #ffffff;
-        color: #991b1b;
+        border: 1px solid #fecaca;
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24), 0 2px 8px rgba(15, 23, 42, 0.1);
+        overflow: hidden;
+        pointer-events: auto;
+        animation: clmAlertSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .clm-alert-window.is-extra {
+        border-color: #fde68a;
+      }
+      @keyframes clmAlertSlideIn {
+        from { opacity: 0; transform: translateY(14px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .clm-aw-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 12px;
+        background: linear-gradient(90deg, #991b1b 0%, #b91c1c 100%);
+        color: #ffffff;
+      }
+      .clm-alert-window.is-extra .clm-aw-header {
+        background: linear-gradient(90deg, #b45309 0%, #d97706 100%);
+      }
+      .clm-aw-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+      }
+      .clm-aw-title {
         font-size: 11px;
         font-weight: 800;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
-      .clm-gqa-chip.is-extra {
-        color: #92400e;
-        background: #fffbeb;
+      .clm-aw-close {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.12s ease;
       }
-      .clm-gqa-chip small {
+      .clm-aw-close:hover {
+        background: rgba(255, 255, 255, 0.28);
+        transform: scale(1.05);
+      }
+      .clm-aw-body {
+        padding: 11px 13px 12px;
+        color: #1e293b;
+        font-size: 12px;
+        line-height: 1.42;
+      }
+      .clm-aw-course {
+        display: block;
+        margin-bottom: 4px;
+        color: #0f172a;
+        font-size: 12.5px;
+        font-weight: 800;
+      }
+      .clm-aw-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #fef2f2;
+        color: #991b1b;
+        font-size: 11px;
         font-weight: 700;
-        opacity: 0.9;
+      }
+      .clm-alert-window.is-extra .clm-aw-meta {
+        background: #fffbeb;
+        color: #92400e;
+      }
+      .clm-aw-desc {
+        margin: 0;
+        color: #475569;
+        font-size: 11.5px;
+      }
+      .clm-alert-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        pointer-events: auto;
+      }
+      .clm-alert-reopen,
+      .clm-alert-clear-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        background: #10243d;
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      }
+      .clm-alert-reopen.has-danger {
+        background: #991b1b;
+        border-color: #fca5a5;
+      }
+      .clm-alert-reopen.has-extra {
+        background: #b45309;
+        border-color: #fde68a;
+      }
+      .clm-alert-clear-all {
+        background: #334155;
+        font-size: 11px;
+        padding: 5px 10px;
+      }
+      @media (max-width: 560px) {
+        .clm-alert-stack {
+          right: 10px;
+          bottom: 10px;
+          width: calc(100vw - 20px);
+        }
       }
       @media print {
-        .clm-global-quota-alert { display: none !important; }
+        .clm-alert-stack { display: none !important; }
       }
     `;
     document.head.append(style);
   }
 
+  const DISMISSED_ALERTS_KEY = 'clm2027_dismissed_quota_alerts_v1';
   let lastExternalQuotaData = null;
+
+  function readDismissedAlerts() {
+    try {
+      const parsed = JSON.parse(sessionStorage.getItem(DISMISSED_ALERTS_KEY) || '{}');
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeDismissedAlerts(map) {
+    try {
+      sessionStorage.setItem(DISMISSED_ALERTS_KEY, JSON.stringify(map || {}));
+    } catch {}
+  }
+
+  function makeAlertSignature(item, kind) {
+    return `${kind}|${item.key}|${item.enrolled}/${item.meta}|${item.extraUsed || 0}/${item.extraLimit || 0}`;
+  }
 
   function renderGlobalQuotaAlert(externalData) {
     if (externalData) lastExternalQuotaData = externalData;
@@ -1355,80 +1461,202 @@
     ensureGlobalQuotaAlertStyle();
     const { reachedList, extraAvailableList } = evaluateCourseShiftQuotas(lastExternalQuotaData || {});
 
-    let banner = document.getElementById('clmGlobalQuotaAlert');
-    if (!reachedList.length && !extraAvailableList.length) {
-      if (banner) banner.hidden = true;
+    const oldBanner = document.getElementById('clmGlobalQuotaAlert');
+    if (oldBanner) oldBanner.remove();
+
+    let stack = document.getElementById('clmGlobalAlertStack');
+    const allItems = [
+      ...reachedList.map(item => ({ kind: 'full', item, sig: makeAlertSignature(item, 'full') })),
+      ...extraAvailableList.map(item => ({ kind: 'extra', item, sig: makeAlertSignature(item, 'extra') })),
+    ];
+
+    if (!allItems.length) {
+      if (stack) stack.remove();
       return;
     }
 
-    if (!banner) {
-      banner = document.createElement('div');
-      banner.id = 'clmGlobalQuotaAlert';
-      banner.className = 'clm-global-quota-alert no-print';
-      banner.setAttribute('role', 'alert');
-      banner.setAttribute('aria-live', 'polite');
-      anchor.insertAdjacentElement('afterend', banner);
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'clmGlobalAlertStack';
+      stack.className = 'clm-alert-stack no-print';
+      stack.setAttribute('aria-live', 'polite');
+      document.body.append(stack);
     }
 
-    banner.hidden = false;
-    banner.className = `clm-global-quota-alert no-print${!reachedList.length && extraAvailableList.length ? ' is-extra-only' : ''}`;
-    banner.replaceChildren();
+    const dismissed = readDismissedAlerts();
+    const visibleItems = allItems.filter(entry => !dismissed[entry.sig]);
+    const hiddenCount = allItems.length - visibleItems.length;
 
-    if (extraAvailableList.length) {
-      const rowExtra = document.createElement('div');
-      rowExtra.className = 'clm-gqa-row';
+    stack.replaceChildren();
 
-      const badge = document.createElement('span');
-      badge.className = 'clm-gqa-badge';
-      badge.textContent = `⚠️ CUPOS ADICIONALES DISPONIBLES (${extraAvailableList.length})`;
+    // Mostrar hasta 4 ventanitas visibles a la vez para no saturar la pantalla
+    const maxVisible = 4;
+    const toDisplay = visibleItems.slice(0, maxVisible);
 
-      const txt = document.createElement('span');
-      txt.className = 'clm-gqa-text';
-      txt.textContent = 'Meta cumplida — aún tienen cupos adicionales fuera de sistema (no suman a la meta real):';
+    for (const entry of toDisplay) {
+      const { kind, item, sig } = entry;
+      const win = document.createElement('section');
+      win.className = `clm-alert-window${kind === 'extra' ? ' is-extra' : ''}`;
+      win.setAttribute('role', 'alert');
 
-      const chips = document.createElement('div');
-      chips.className = 'clm-gqa-chips';
-      for (const item of extraAvailableList) {
-        const chip = document.createElement('span');
-        chip.className = 'clm-gqa-chip is-extra';
-        chip.textContent = `${item.course} · ${item.shift} `;
-        const ratio = document.createElement('small');
-        ratio.textContent = `(Meta ${item.enrolled}/${item.meta} · Quedan ${item.extraRemaining}/${item.extraLimit} adicionales)`;
-        chip.append(ratio);
-        chips.append(chip);
+      const header = document.createElement('div');
+      header.className = 'clm-aw-header';
+
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'clm-aw-title-wrap';
+      const title = document.createElement('span');
+      title.className = 'clm-aw-title';
+      title.textContent = kind === 'extra'
+        ? '⚠️ Meta cumplida · Cupos adicionales'
+        : '⛔ Meta y cupos agotados';
+      titleWrap.append(title);
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'clm-aw-close';
+      closeBtn.setAttribute('aria-label', 'Cerrar notificación');
+      closeBtn.title = 'Cerrar notificación';
+      closeBtn.textContent = '×';
+      closeBtn.addEventListener('click', () => {
+        const currentDismissed = readDismissedAlerts();
+        currentDismissed[sig] = true;
+        writeDismissedAlerts(currentDismissed);
+        renderGlobalQuotaAlert();
+      });
+
+      header.append(titleWrap, closeBtn);
+
+      const body = document.createElement('div');
+      body.className = 'clm-aw-body';
+
+      const courseEl = document.createElement('strong');
+      courseEl.className = 'clm-aw-course';
+      courseEl.textContent = `${item.course} · ${item.shift}`;
+
+      const metaEl = document.createElement('span');
+      metaEl.className = 'clm-aw-meta';
+      metaEl.textContent = kind === 'extra'
+        ? `Meta: ${item.enrolled}/${item.meta} · Quedan ${item.extraRemaining}/${item.extraLimit} adicionales`
+        : `Meta: ${item.enrolled}/${item.meta} + Adicionales: ${item.extraUsed}/${item.extraLimit}`;
+
+      const descEl = document.createElement('p');
+      descEl.className = 'clm-aw-desc';
+      descEl.textContent = kind === 'extra'
+        ? 'Aún hay cupos adicionales fuera de sistema (no se suman a la meta real). Al matricular se agregará el aviso automático en Observaciones.'
+        : 'Se ha cumplido la meta y los cupos adicionales en este turno. No se podrá matricular en este curso y turno.';
+
+      body.append(courseEl, metaEl, descEl);
+      win.append(header, body);
+      stack.append(win);
+    }
+
+    const controls = document.createElement('div');
+    controls.className = 'clm-alert-controls';
+
+    if (visibleItems.length > 1) {
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'clm-alert-clear-all';
+      clearBtn.textContent = `✕ Cerrar todas (${visibleItems.length})`;
+      clearBtn.addEventListener('click', () => {
+        const currentDismissed = readDismissedAlerts();
+        for (const entry of visibleItems) currentDismissed[entry.sig] = true;
+        writeDismissedAlerts(currentDismissed);
+        renderGlobalQuotaAlert();
+      });
+      controls.append(clearBtn);
+    }
+
+    const overflowCount = Math.max(0, visibleItems.length - maxVisible);
+    if (hiddenCount > 0 || overflowCount > 0) {
+      const reopenBtn = document.createElement('button');
+      reopenBtn.type = 'button';
+      reopenBtn.className = `clm-alert-reopen ${reachedList.length ? 'has-danger' : 'has-extra'}`;
+      reopenBtn.textContent = hiddenCount > 0
+        ? `🔔 Ver alertas activas (${allItems.length})`
+        : `🔔 +${overflowCount} alertas más (${allItems.length} total)`;
+      reopenBtn.addEventListener('click', () => {
+        writeDismissedAlerts({});
+        renderGlobalQuotaAlert();
+      });
+      controls.append(reopenBtn);
+    }
+
+    if (controls.childElementCount > 0) {
+      stack.append(controls);
+    }
+  }
+
+  let supabaseQuotaSyncBound = false;
+
+  async function refreshGlobalQuotaFromSupabase() {
+    const sb = window.__CLM_SUPABASE_CLIENT__;
+    if (!sb) return;
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const [enrRes, catRes] = await Promise.all([
+        sb.from('enrollment_sheets_view')
+          .select('enrollment_id, status, specialty_course, shift_name, sector_name, is_extra_quota')
+          .eq('status', 'ACTIVA'),
+        sb.from('clm_catalog_offerings')
+          .select('*')
+          .eq('active', true),
+      ]);
+      if (!catRes.error && Array.isArray(catRes.data) && catRes.data.length && window.CLMCatalog?.sanitizeItem && window.CLMCatalog?.writeCatalog) {
+        const synced = catRes.data.map((row, idx) => window.CLMCatalog.sanitizeItem({
+          id: row.external_id || row.id,
+          indicador: row.indicador,
+          sector: row.sector,
+          curso: row.curso,
+          meta_matutino: row.meta_matutino,
+          meta_vespertino: row.meta_vespertino,
+          meta_sabatino: row.meta_sabatino,
+          meta_dominical: row.meta_dominical,
+          meta_sab_matutino: row.meta_sab_matutino,
+          meta_sab_vespertino: row.meta_sab_vespertino,
+          meta_sab_todo: row.meta_sab_todo,
+          meta_dom_matutino: row.meta_dom_matutino,
+          meta_dom_vespertino: row.meta_dom_vespertino,
+          meta_dom_todo: row.meta_dom_todo,
+          extra_quota_limit: row.extra_quota_limit,
+          becas: row.becas,
+          turno: row.turno,
+          dias: row.dias,
+          fecha_inicio: row.fecha_inicio,
+          horario: row.horario,
+          active: row.active !== false,
+          updated_at: row.updated_at,
+        }, idx));
+        window.CLMCatalog.writeCatalog(synced);
       }
-
-      rowExtra.append(badge, txt, chips);
-      banner.append(rowExtra);
-    }
-
-    if (reachedList.length) {
-      const rowFull = document.createElement('div');
-      rowFull.className = 'clm-gqa-row';
-
-      const badge = document.createElement('span');
-      badge.className = 'clm-gqa-badge';
-      badge.textContent = `⛔ CUPO AGOTADO (${reachedList.length})`;
-
-      const txt = document.createElement('span');
-      txt.className = 'clm-gqa-text';
-      txt.textContent = 'Meta y cupos adicionales completados — no se puede matricular en:';
-
-      const chips = document.createElement('div');
-      chips.className = 'clm-gqa-chips';
-      for (const item of reachedList) {
-        const chip = document.createElement('span');
-        chip.className = 'clm-gqa-chip';
-        chip.textContent = `${item.course} · ${item.shift} `;
-        const ratio = document.createElement('small');
-        ratio.textContent = `(Meta ${item.enrolled}/${item.meta} + Adic. ${item.extraUsed}/${item.extraLimit})`;
-        chip.append(ratio);
-        chips.append(chip);
+      if (!enrRes.error && Array.isArray(enrRes.data)) {
+        renderGlobalQuotaAlert({ enrollments: enrRes.data });
       }
+    } catch {}
+  }
 
-      rowFull.append(badge, txt, chips);
-      banner.append(rowFull);
-    }
+  function bindSupabaseGlobalQuotaRealtime() {
+    if (supabaseQuotaSyncBound) return;
+    const sb = window.__CLM_SUPABASE_CLIENT__;
+    if (!sb) return;
+    supabaseQuotaSyncBound = true;
+
+    refreshGlobalQuotaFromSupabase();
+    try {
+      sb.channel('clm-global-quota-notifications')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, () => {
+          refreshGlobalQuotaFromSupabase();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'clm_catalog_offerings' }, () => {
+          refreshGlobalQuotaFromSupabase();
+        })
+        .subscribe();
+    } catch {}
+
+    window.setInterval(() => {
+      if (!document.hidden) refreshGlobalQuotaFromSupabase();
+    }, 30000);
   }
 
   function initGlobalQuotaAlertWatcher() {
@@ -1438,17 +1666,25 @@
     window.__CLM_QUOTA_ALERT_WATCHER__ = true;
 
     renderGlobalQuotaAlert();
+    window.setTimeout(bindSupabaseGlobalQuotaRealtime, 400);
+    window.setTimeout(bindSupabaseGlobalQuotaRealtime, 1500);
 
     if (typeof BroadcastChannel !== 'undefined') {
       const ch = new BroadcastChannel('clm2027_live_sync');
-      ch.addEventListener('message', () => { renderGlobalQuotaAlert(); });
+      ch.addEventListener('message', () => {
+        if (window.__CLM_SUPABASE_CLIENT__) refreshGlobalQuotaFromSupabase();
+        else renderGlobalQuotaAlert();
+      });
     }
     window.addEventListener('storage', e => {
       if (!e.key || [LOCAL_ENROLLMENTS_STORAGE_KEY, LOCAL_COURSE_METAS_KEY, LOCAL_SHIFT_METAS_KEY].includes(e.key)) {
         renderGlobalQuotaAlert();
       }
     });
-    window.addEventListener('focus', () => { renderGlobalQuotaAlert(); });
+    window.addEventListener('focus', () => {
+      if (window.__CLM_SUPABASE_CLIENT__) refreshGlobalQuotaFromSupabase();
+      else renderGlobalQuotaAlert();
+    });
   }
 
   if (document.readyState === 'loading') {

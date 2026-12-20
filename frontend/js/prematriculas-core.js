@@ -4,67 +4,176 @@
   const LOCAL_ROWS_KEY = 'technical_pre_enrollments_local_v1';
   const LOCAL_AUDIT_KEY = 'technical_pre_enrollment_audit_local_v1';
   const CHANNEL_NAME = 'technical_pre_enrollments_live_v1';
+  const DEFAULT_CAMPUS = 'CENTRO CULTURAL Y POLITÉCNICO JOSÉ CORONEL URTECHO ¡NO VOLVERÁ EL PASADO!';
+
   const TECHNICAL_OFFER = {
     'COMERCIO Y SERVICIO': {
-      'T\u00c9CNICO GENERAL': [
-        'T\u00c9CNICO GENERAL EN COMPUTACI\u00d3N',
-        'T\u00c9CNICO GENERAL EN ADMINISTRACI\u00d3N',
-        'T\u00c9CNICO GENERAL EN CONTABILIDAD',
-        'T\u00c9CNICO GENERAL EN RECURSOS HUMANOS',
-        'T\u00c9CNICO GENERAL EN DISE\u00d1O, CORTE Y CONFECCI\u00d3N',
-        'T\u00c9CNICO GENERAL EN GESTI\u00d3N ADUANERAS',
+      'TÉCNICO GENERAL': [
+        'TÉCNICO GENERAL EN COMPUTACIÓN',
+        'TÉCNICO GENERAL EN ADMINISTRACIÓN',
+        'TÉCNICO GENERAL EN CONTABILIDAD',
+        'TÉCNICO GENERAL EN RECURSOS HUMANOS',
+        'TÉCNICO GENERAL EN DISEÑO, CORTE Y CONFECCIÓN',
+        'TÉCNICO GENERAL EN GESTIÓN ADUANERAS',
       ],
-      'T\u00c9CNICO ESPECIALISTA': [
-        'T\u00c9CNICO ESPECIALISTA EN MARKETING Y PUBLICIDAD',
-        'T\u00c9CNICO ESPECIALISTA EN DISE\u00d1O GR\u00c1FICO',
-        'T\u00c9CNICO ESPECIALISTA EN PROGRAMACI\u00d3N',
-        'T\u00c9CNICO ESPECIALISTA EN BANCA Y FINANZAS',
+      'TÉCNICO ESPECIALISTA': [
+        'TÉCNICO ESPECIALISTA EN MARKETING Y PUBLICIDAD',
+        'TÉCNICO ESPECIALISTA EN DISEÑO GRÁFICO',
+        'TÉCNICO ESPECIALISTA EN PROGRAMACIÓN',
+        'TÉCNICO ESPECIALISTA EN BANCA Y FINANZAS',
       ],
     },
-    'INDUSTRIA Y CONSTRUCCI\u00d3N': {
-      'T\u00c9CNICO GENERAL': [
-        'T\u00c9CNICO GENERAL EN CORTE Y SOLDADURA',
-        'T\u00c9CNICO GENERAL EN ELECTRICIDAD INDUSTRIAL',
-        'T\u00c9CNICO GENERAL EN MOTOCICLETA',
-        'T\u00c9CNICO GENERAL EN MAESTRO DE OBRA VERTICALES',
-        'T\u00c9CNICO GENERAL EN TOPOGRAF\u00cdA',
+    'INDUSTRIA Y CONSTRUCCIÓN': {
+      'TÉCNICO GENERAL': [
+        'TÉCNICO GENERAL EN CORTE Y SOLDADURA',
+        'TÉCNICO GENERAL EN ELECTRICIDAD INDUSTRIAL',
+        'TÉCNICO GENERAL EN MOTOCICLETA',
+        'TÉCNICO GENERAL EN MAESTRO DE OBRA VERTICALES',
+        'TÉCNICO GENERAL EN TOPOGRAFÍA',
       ],
-      'T\u00c9CNICO ESPECIALISTA': ['T\u00c9CNICO ESPECIALISTA EN DIBUJO ARQUITECT\u00d3NICO'],
+      'TÉCNICO ESPECIALISTA': ['TÉCNICO ESPECIALISTA EN DIBUJO ARQUITECTÓNICO'],
     },
   };
+
   const SHIFT_SCHEDULES = {
     MATUTINO: '7:00 AM - 12:30 PM',
     VESPERTINO: '12:00 PM - 6:00 PM',
-    'S\u00c1BADO Y DOMINGO': '7:30 AM - 4:15 PM',
+    'SÁBADO Y DOMINGO': '7:30 AM - 4:15 PM',
   };
+
+  const SHIFT_CLASS_DAYS = {
+    MATUTINO: 'LUNES A VIERNES',
+    VESPERTINO: 'LUNES A VIERNES',
+    'SÁBADO Y DOMINGO': 'SÁBADO Y DOMINGO',
+  };
+
+  const NICARAGUA_DEPARTMENTS_MUNICIPALITIES = {
+    BOACO: ['Boaco', 'Camoapa', 'San José de los Remates', 'San Lorenzo', 'Santa Lucía', 'Teustepe'],
+    CARAZO: ['Diriamba', 'Dolores', 'El Rosario', 'Jinotepe', 'La Conquista', 'La Paz de Carazo', 'San Marcos', 'Santa Teresa'],
+    CHINANDEGA: ['Chichigalpa', 'Chinandega', 'Cinco Pinos', 'Corinto', 'El Realejo', 'El Viejo', 'Posoltega', 'Puerto Morazán', 'San Francisco del Norte', 'San Pedro del Norte', 'Santo Tomás del Norte', 'Somotillo', 'Villanueva'],
+    CHONTALES: ['Acoyapa', 'Comalapa', 'El Coral', 'Juigalpa', 'La Libertad', 'San Francisco de Cuapa', 'San Pedro de Lóvago', 'Santo Domingo', 'Santo Tomás', 'Villa Sandino'],
+    ESTELÍ: ['Condega', 'Estelí', 'La Trinidad', 'Pueblo Nuevo', 'San Juan de Limay', 'San Nicolás'],
+    GRANADA: ['Diriá', 'Diriomo', 'Granada', 'Nandaime'],
+    JINOTEGA: ['El Cuá', 'Jinotega', 'La Concordia', 'San José de Bocay', 'San Rafael del Norte', 'San Sebastián de Yalí', 'Santa María de Pantasma', 'Wiwilí de Jinotega'],
+    LEÓN: ['Achuapa', 'El Jicaral', 'El Sauce', 'La Paz Centro', 'Larreynaga / Malpaisillo', 'León', 'Nagarote', 'Quezalguaque', 'Santa Rosa del Peñón', 'Telica'],
+    MADRIZ: ['Las Sabanas', 'Palacagüina', 'San José de Cusmapa', 'San Juan de Río Coco', 'San Lucas', 'Somoto', 'Telpaneca', 'Totogalpa', 'Yalagüina'],
+    MANAGUA: ['Ciudad Sandino', 'El Crucero', 'Managua', 'Mateare', 'San Francisco Libre', 'San Rafael del Sur', 'Ticuantepe', 'Tipitapa', 'Villa El Carmen'],
+    MASAYA: ['Catarina', 'La Concepción', 'Masatepe', 'Masaya', 'Nandasmo', 'Nindirí', 'Niquinohomo', 'San Juan de Oriente', 'Tisma'],
+    MATAGALPA: ['Ciudad Darío', 'El Tuma - La Dalia', 'Esquipulas', 'Matagalpa', 'Matiguás', 'Muy Muy', 'Rancho Grande', 'Río Blanco', 'San Dionisio', 'San Isidro', 'San Ramón', 'Sébaco', 'Terrabona'],
+    'NUEVA SEGOVIA': ['Ciudad Antigua', 'Dipilto', 'El Jícaro', 'Jalapa', 'Macuelizo', 'Mozonte', 'Murra', 'Ocotal', 'Quilalí', 'San Fernando', 'Santa María', 'Wiwilí de Nueva Segovia'],
+    'RÍO SAN JUAN': ['El Almendro', 'El Castillo', 'Morrito', 'San Carlos', 'San Juan de Nicaragua', 'San Miguelito'],
+    RIVAS: ['Altagracia', 'Belén', 'Buenos Aires', 'Cárdenas', 'Moyogalpa', 'Potosí', 'Rivas', 'San Jorge', 'San Juan del Sur', 'Tola'],
+    RACCN: ['Bilwi / Puerto Cabezas', 'Bonanza', 'Mulukukú', 'Prinzapolka', 'Rosita', 'Siuna', 'Waslala', 'Waspam'],
+    RACCS: ['Bluefields', 'Corn Island', 'Desembocadura de Río Grande', 'El Ayote', 'El Rama', 'El Tortuguero', 'Kukra Hill', 'La Cruz de Río Grande', 'Laguna de Perlas', 'Muelle de los Bueyes', 'Nueva Guinea', 'Paiwas'],
+  };
+
+  const NICARAGUA_DEPARTMENTS = Object.keys(NICARAGUA_DEPARTMENTS_MUNICIPALITIES);
+  const ALL_NICARAGUA_MUNICIPALITIES = Object.values(NICARAGUA_DEPARTMENTS_MUNICIPALITIES)
+    .flat()
+    .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
   const FIELD_IDS = [
-    'application_date','first_name','second_name','last_name','second_last_name','identity_number','birth_date','nationality','sex','marital_status','academic_level',
-    'home_department','home_municipality','community_neighborhood','residence_area','address','phone','email','disability_condition','emergency_contact_name',
-    'emergency_contact_relationship','emergency_contact_phone','emergency_contact_address','training_type','specialty_course','technical_sector','modality','shift_name','class_group',
-    'tentative_start_date','preferred_schedule','campus_classroom','enrollment_channel','followup_contact_phone','observations',
+    'application_date', 'first_name', 'second_name', 'last_name', 'second_last_name',
+    'identification_type', 'identity_number', 'birth_date', 'birth_place',
+    'nationality', 'sex', 'marital_status', 'ethnicity', 'language', 'disability_condition',
+    'home_department', 'home_municipality', 'district', 'community_neighborhood',
+    'residence_area', 'address', 'home_phone', 'phone', 'email', 'academic_level',
+    'profession_occupation', 'is_working', 'household_members_count',
+    'emergency_contact_name', 'emergency_contact_relationship', 'emergency_contact_phone', 'emergency_contact_address',
+    'training_type', 'specialty_course', 'technical_sector', 'modality', 'shift_name',
+    'class_group', 'tentative_start_date', 'preferred_schedule', 'campus_classroom',
+    'scholarship_type', 'class_days',
+    'enrollment_channel', 'followup_contact_phone', 'observations',
   ];
-  let state = { bridge: null, mode: 'local', profile: null, permissions: null, rows: [], auditRows: [], current: null, pendingEdit: null, initialized: false, channel: null };
+
+  let state = {
+    bridge: null,
+    mode: 'local',
+    profile: null,
+    permissions: null,
+    rows: [],
+    auditRows: [],
+    current: null,
+    pendingEdit: null,
+    initialized: false,
+    channel: null,
+  };
+
   const byId = id => document.getElementById(id);
   const localDate = () => {
     const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
   const clean = value => String(value ?? '').trim();
-  const normalize = value => clean(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const normalize = value => clean(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const normalizeUpper = value => clean(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
   const normalizeIdentity = value => normalize(value).replace(/[^a-z0-9]/g, '');
   const yearNow = () => window.CLMYear?.academicYear?.() || new Date().getFullYear();
+
+  const DEPT_BY_NORMALIZED = new Map(NICARAGUA_DEPARTMENTS.map(d => [normalizeUpper(d), d]));
+  const DEPT_BY_MUNICIPALITY = new Map();
+  for (const [dept, municipalities] of Object.entries(NICARAGUA_DEPARTMENTS_MUNICIPALITIES)) {
+    for (const mun of municipalities) {
+      const norm = normalizeUpper(mun);
+      if (!DEPT_BY_MUNICIPALITY.has(norm)) DEPT_BY_MUNICIPALITY.set(norm, dept);
+    }
+  }
+
+  function resolveDepartmentKey(rawDepartment) {
+    const norm = normalizeUpper(rawDepartment);
+    if (!norm) return null;
+    if (DEPT_BY_NORMALIZED.has(norm)) return DEPT_BY_NORMALIZED.get(norm);
+    if (norm.includes('CARIBE NORTE') || norm === 'RAAN') return 'RACCN';
+    if (norm.includes('CARIBE SUR') || norm === 'RAAS') return 'RACCS';
+    return null;
+  }
+
+  function getMunicipalitiesForDepartment(rawDepartment) {
+    const key = resolveDepartmentKey(rawDepartment);
+    if (!key) return ALL_NICARAGUA_MUNICIPALITIES;
+    return NICARAGUA_DEPARTMENTS_MUNICIPALITIES[key] || ALL_NICARAGUA_MUNICIPALITIES;
+  }
+
+  function findDepartmentByMunicipality(rawMunicipality) {
+    const norm = normalizeUpper(rawMunicipality);
+    if (!norm) return null;
+    return DEPT_BY_MUNICIPALITY.get(norm) || null;
+  }
+
+  function formatDateEs(isoDate) {
+    if (!isoDate) return '';
+    const match = String(isoDate).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return String(isoDate);
+    return `${match[3]}/${match[2]}/${match[1]}`;
+  }
+
+  function formatDateTimeEs(isoDateTime) {
+    if (!isoDateTime) return '';
+    const d = new Date(isoDateTime);
+    if (Number.isNaN(d.getTime())) return String(isoDateTime);
+    return new Intl.DateTimeFormat('es-NI', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    }).format(d);
+  }
+
   function resolveOfficialName(profile) {
     const full = window.CLMAuth?.resolveFullNameByIdentity
       ? window.CLMAuth.resolveFullNameByIdentity(profile?.full_name, profile?.email)
       : clean(profile?.full_name);
     return full || clean(profile?.full_name) || clean(profile?.email) || 'Usuario';
   }
+
   function makePreSheetCode(profile) {
     if (window.CLMAuth?.getUserSheetCode) {
       return window.CLMAuth.getUserSheetCode(profile);
     }
-    const raw = normalize(resolveOfficialName(profile))
-      .toUpperCase()
+    const raw = normalizeUpper(resolveOfficialName(profile))
       .replace(/[^A-Z0-9 ]/g, ' ')
       .trim()
       .replace(/\s+/g, ' ')
@@ -80,6 +189,7 @@
     const hex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
     return `CAPTURA - ${raw} - ${hex}`;
   }
+
   function syncPreActiveSession(observation = '') {
     if (!state.profile || !window.CLMAuth) return;
     const cur = state.current;
@@ -116,20 +226,84 @@
         .then(() => {}, () => {});
     }
   }
-  const formatCode = row => row?.sequence_number ? `PM-${row.academic_year}-${String(row.sequence_number).padStart(4,'0')}` : 'SE ASIGNA AL GUARDAR';
-  const fullName = row => [row.first_name,row.second_name,row.last_name,row.second_last_name].filter(Boolean).join(' ');
-  const statusLabel = status => ({ PRE_MATRICULADO:'PENDIENTE', CONFIRMADA:'CONFIRMADA', NO_CONTINUA:'NO CONTINÚA', ANULADA:'ANULADA' })[status] || status || 'PENDIENTE';
-  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+  const formatCode = row => row?.sequence_number
+    ? `PM-${row.academic_year}-${String(row.sequence_number).padStart(4, '0')}`
+    : 'SE ASIGNA AL GUARDAR';
+  const fullName = row => [row.first_name, row.second_name, row.last_name, row.second_last_name].filter(Boolean).join(' ');
+  const statusLabel = status => ({
+    PRE_MATRICULADO: 'PENDIENTE',
+    CONFIRMADA: 'CONFIRMADA',
+    NO_CONTINUA: 'NO CONTINÚA',
+    ANULADA: 'ANULADA',
+  })[status] || status || 'PENDIENTE';
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
 
   function feedback(message, kind = '') {
     const el = byId('preFeedback');
+    if (!el) return;
     el.textContent = message;
-    el.className = `pre-feedback${kind ? ` is-${kind}` : ''}`;
+    if (document.body.classList.contains('pre-sheet-mode')) {
+      el.className = `panel-log-box${kind ? ` is-${kind}` : ''}`;
+    } else {
+      el.className = `pre-feedback${kind ? ` is-${kind}` : ''}`;
+    }
   }
+
   function setMode(mode) {
-    byId('prePanelState').textContent = mode;
-    byId('preModePill').textContent = `${mode === 'NUEVO' ? 'NUEVA FICHA · NÚMERO AL GUARDAR' : mode}`;
+    if (byId('prePanelState')) byId('prePanelState').textContent = mode;
+    if (byId('preModePill')) {
+      byId('preModePill').textContent = mode === 'NUEVO' ? 'NUEVA FICHA · NÚMERO AL GUARDAR' : mode;
+    }
   }
+
+  function syncFollowupContactPhone() {
+    const followup = byId('followup_contact_phone');
+    if (!followup) return;
+    const cel = clean(byId('phone')?.value);
+    const dom = clean(byId('home_phone')?.value);
+    const emg = clean(byId('emergency_contact_phone')?.value);
+    const parts = [];
+    if (cel) parts.push(`Cel: ${cel}`);
+    if (dom) parts.push(`Dom: ${dom}`);
+    if (emg) parts.push(`Emerg: ${emg}`);
+    followup.value = parts.join(' | ');
+  }
+
+  function syncPrintMirrors() {
+    const map = {
+      application_date: formatDateEs(byId('application_date')?.value || ''),
+      prePrintCode: byId('prePrintCode')?.value || 'SE ASIGNA AL GUARDAR',
+      birth_date: formatDateEs(byId('birth_date')?.value || ''),
+      tentative_start_date: formatDateEs(byId('tentative_start_date')?.value || ''),
+    };
+    document.querySelectorAll('[data-print]').forEach(el => {
+      const key = el.getAttribute('data-print');
+      if (key in map) el.textContent = map[key];
+    });
+    const banner = byId('preCourseBanner');
+    if (banner) {
+      banner.textContent = clean(byId('specialty_course')?.value);
+    }
+    const sig = byId('preAttendingSignature');
+    if (sig) {
+      sig.textContent = clean(byId('attending_staff_name')?.value) || resolveOfficialName(state.profile) || '\u00a0';
+    }
+    const footer = byId('prePrintFooter');
+    if (footer) {
+      const cur = state.current;
+      const savedBy = cur?.attending_staff_name || resolveOfficialName(state.profile);
+      const savedAt = cur?.updated_at || cur?.created_at;
+      if (cur?.sequence_number) {
+        footer.textContent = `GUARDADO POR: ${savedBy}  |  FECHA Y HORA: ${formatDateTimeEs(savedAt)}  |  CÓDIGO: ${formatCode(cur)}`;
+      } else {
+        footer.textContent = `RESPONSABLE EN SESIÓN: ${resolveOfficialName(state.profile)}  |  HOJA: ${makePreSheetCode(state.profile)}`;
+      }
+    }
+  }
+
   function canRegister() { return Boolean(state.permissions?.registerPreEnrollments); }
   function canChange(row) {
     const mine = String(row?.registered_by || '') === String(state.profile?.id || '');
@@ -139,101 +313,519 @@
     const mine = String(row?.registered_by || '') === String(state.profile?.id || '');
     return Boolean(state.permissions?.cancelPreEnrollments && (mine || state.permissions?.canCancelOthersPre));
   }
+
   function setCurrent(row) {
     state.current = row || null;
+    const officialName = resolveOfficialName(state.profile);
     if (!row) {
-      byId('preId').value = '';
-      byId('preNumberBadge').textContent = 'SE ASIGNA AL GUARDAR';
-      byId('preCancel').disabled = true;
-      byId('prePrintCode').value = 'SE ASIGNA AL GUARDAR';
-      byId('preDisplayStatus').value = 'PRE_MATRICULADO';
+      if (byId('preId')) byId('preId').value = '';
+      if (byId('preNumberBadge')) byId('preNumberBadge').textContent = 'SE ASIGNA AL GUARDAR';
+      if (byId('preCancel')) byId('preCancel').disabled = true;
+      if (byId('prePrintCode')) byId('prePrintCode').value = 'SE ASIGNA AL GUARDAR';
+      if (byId('preDisplayStatus')) byId('preDisplayStatus').value = 'PRE_MATRICULADO';
       setMode('NUEVO');
-      byId('attending_staff_name').value = resolveOfficialName(state.profile);
-      document.querySelectorAll('#preForm input,#preForm select,#preForm textarea').forEach(el => { el.disabled = !canRegister(); });
-      byId('preSave').disabled = !canRegister();
+      if (byId('attending_staff_name')) byId('attending_staff_name').value = officialName;
+      document.querySelectorAll('#preForm input,#preForm select,#preForm textarea,#preForm .combo-toggle').forEach(el => {
+        el.disabled = !canRegister();
+      });
+      if (byId('preSave')) byId('preSave').disabled = !canRegister();
+      syncFollowupContactPhone();
+      syncPrintMirrors();
       syncPreActiveSession('Prematrícula Técnica · Nueva ficha');
       return;
     }
-    byId('preId').value = row.id || '';
-    byId('prePrintCode').value = formatCode(row);
-      byId('preDisplayStatus').value = row.status;
-    byId('preNumberBadge').textContent = `${row.status === 'ANULADA' ? 'ANULADA · ' : 'CÓDIGO DE PRE-MATRÍCULA · '}${formatCode(row)}`;
-    byId('preCancel').disabled = row.status === 'ANULADA' || !canCancel(row);
-    byId('preSave').disabled = row.status === 'ANULADA' || !canChange(row);
+    if (byId('preId')) byId('preId').value = row.id || '';
+    if (byId('prePrintCode')) byId('prePrintCode').value = formatCode(row);
+    if (byId('preDisplayStatus')) byId('preDisplayStatus').value = row.status;
+    if (byId('preNumberBadge')) {
+      byId('preNumberBadge').textContent = `${row.status === 'ANULADA' ? 'ANULADA · ' : ''}${formatCode(row)}`;
+    }
+    if (byId('preCancel')) byId('preCancel').disabled = row.status === 'ANULADA' || !canCancel(row);
+    if (byId('preSave')) byId('preSave').disabled = row.status === 'ANULADA' || !canChange(row);
     const writable = row.status !== 'ANULADA' && canChange(row);
-    document.querySelectorAll('#preForm input,#preForm select,#preForm textarea').forEach(el => { el.disabled = !writable; });
-    setMode(row.status === 'ANULADA' ? 'ANULADA · CONSULTA' : canChange(row) ? 'EDITAR' : 'SOLO LECTURA');
+    document.querySelectorAll('#preForm input,#preForm select,#preForm textarea,#preForm .combo-toggle').forEach(el => {
+      el.disabled = !writable;
+    });
+    setMode(row.status === 'ANULADA' ? 'ANULADA' : canChange(row) ? 'EDITAR' : 'CONSULTA');
+    syncPrintMirrors();
     syncPreActiveSession(`Prematrícula Técnica · ${formatCode(row)}`);
   }
+
   function resetForm() {
-    byId('preForm').reset();
-    byId('preId').value = '';
-    byId('application_date').value = localDate();
-    byId('application_date_print').value = localDate();
-    byId('training_type').value = '';
-    byId('enrollment_channel').value = 'PRESENCIAL';
-    byId('attending_staff_name').value = resolveOfficialName(state.profile);
-    byId('preSearch').value = '';
+    byId('preForm')?.reset();
+    if (byId('preId')) byId('preId').value = '';
+    if (byId('application_date')) byId('application_date').value = localDate();
+    if (byId('application_date_print')) byId('application_date_print').value = localDate();
+    if (byId('identification_type')) byId('identification_type').value = 'Cédula';
+    if (byId('nationality')) byId('nationality').value = 'Nicaragüense';
+    if (byId('ethnicity')) byId('ethnicity').value = 'NINGUNA';
+    if (byId('language')) byId('language').value = 'Español';
+    if (byId('disability_condition')) byId('disability_condition').value = 'Ninguna';
+    if (byId('profession_occupation')) byId('profession_occupation').value = 'ESTUDIANTE';
+    if (byId('is_working')) byId('is_working').value = 'NO';
+    if (byId('modality')) byId('modality').value = 'PRESENCIAL';
+    if (byId('scholarship_type')) byId('scholarship_type').value = 'BECA NACIONAL';
+    if (byId('campus_classroom')) byId('campus_classroom').value = DEFAULT_CAMPUS;
+    if (byId('is_repeater')) byId('is_repeater').checked = false;
+    if (byId('training_type')) byId('training_type').value = '';
+    if (byId('technical_sector')) byId('technical_sector').value = '';
+    if (byId('enrollment_channel')) byId('enrollment_channel').value = 'PRESENCIAL';
+    if (byId('attending_staff_name')) byId('attending_staff_name').value = resolveOfficialName(state.profile);
+    if (byId('preSearch')) byId('preSearch').value = '';
     document.querySelectorAll('input[name="pre_doc"]').forEach(input => { input.checked = false; });
+    renderSpecialties();
     setCurrent(null);
-    document.querySelectorAll('#preForm input,#preForm select,#preForm textarea').forEach(el => { el.disabled = !canRegister(); });
-    byId('preSave').disabled = !canRegister();
-    feedback(canRegister() ? 'Complete la ficha y guarde para asignar el código de pre-matrícula.' : 'Su rol permite consulta, pero no registrar pre-matrículas.', canRegister() ? '' : 'warning');
+    feedback(
+      canRegister()
+        ? 'Nueva ficha lista. Complete los datos y pulse GUARDAR / ACTUALIZAR.'
+        : 'Su rol permite consulta, pero no registrar pre-matrículas.',
+      canRegister() ? '' : 'warning'
+    );
   }
+
   function populate(row) {
-    byId('preForm').reset();
+    byId('preForm')?.reset();
     for (const id of FIELD_IDS) {
       const el = byId(id);
       if (el) el.value = row[id] == null ? '' : String(row[id]);
     }
-    byId('training_type').value = row.training_type || (TECHNICAL_OFFER['COMERCIO Y SERVICIO']['TÉCNICO GENERAL'].includes(row.specialty_course) || TECHNICAL_OFFER['INDUSTRIA Y CONSTRUCCIÓN']['TÉCNICO GENERAL'].includes(row.specialty_course) ? 'TÉCNICO GENERAL' : 'TÉCNICO ESPECIALISTA');
-    byId('technical_sector').value = row.technical_sector || inferSector(row.specialty_course);
+    if (byId('is_repeater')) byId('is_repeater').checked = Boolean(row.is_repeater);
+    if (byId('training_type')) {
+      byId('training_type').value = row.training_type || (
+        TECHNICAL_OFFER['COMERCIO Y SERVICIO']['TÉCNICO GENERAL'].includes(row.specialty_course)
+        || TECHNICAL_OFFER['INDUSTRIA Y CONSTRUCCIÓN']['TÉCNICO GENERAL'].includes(row.specialty_course)
+          ? 'TÉCNICO GENERAL'
+          : 'TÉCNICO ESPECIALISTA'
+      );
+    }
+    if (byId('technical_sector')) {
+      byId('technical_sector').value = row.technical_sector || inferSector(row.specialty_course);
+    }
     renderSpecialties(row.specialty_course);
-    byId('modality').value = row.modality || '';
-    byId('preferred_schedule').value = row.preferred_schedule || SHIFT_SCHEDULES[row.shift_name] || '';
+    if (byId('modality') && !byId('modality').value) byId('modality').value = row.modality || 'PRESENCIAL';
+    if (byId('campus_classroom') && !byId('campus_classroom').value) byId('campus_classroom').value = DEFAULT_CAMPUS;
+    if (byId('preferred_schedule')) {
+      byId('preferred_schedule').value = row.preferred_schedule || SHIFT_SCHEDULES[row.shift_name] || '';
+    }
+    if (byId('class_days') && !byId('class_days').value) {
+      byId('class_days').value = row.class_days || SHIFT_CLASS_DAYS[row.shift_name] || '';
+    }
     const docs = Array.isArray(row.documents_presented) ? row.documents_presented : [];
-    document.querySelectorAll('input[name="pre_doc"]').forEach(input => { input.checked = docs.includes(input.value); });
-    byId('preId').value = row.id || '';
-    byId('prePrintCode').value = formatCode(row);
-    byId('preDisplayStatus').value = row.status;
+    const normDocs = docs.map(normalize);
+    document.querySelectorAll('input[name="pre_doc"]').forEach(input => {
+      const valNorm = normalize(input.value);
+      const aliasNorm = normalize(input.dataset.legacyAlias || '');
+      input.checked = normDocs.includes(valNorm) || (aliasNorm && normDocs.includes(aliasNorm));
+    });
+    if (byId('preId')) byId('preId').value = row.id || '';
+    if (byId('prePrintCode')) byId('prePrintCode').value = formatCode(row);
+    if (byId('preDisplayStatus')) byId('preDisplayStatus').value = row.status;
+    if (!row.followup_contact_phone) syncFollowupContactPhone();
     setCurrent(row);
     const writable = row.status !== 'ANULADA' && canChange(row);
-    document.querySelectorAll('#preForm input,#preForm select,#preForm textarea').forEach(el => { el.disabled = !writable; });
-    byId('preSave').disabled = !writable;
-    feedback(writable ? `Ficha ${formatCode(row)} recuperada. Los cambios requieren un motivo para auditoría.` : `Ficha ${formatCode(row)} cargada en modo de consulta.`, writable ? 'success' : 'warning');
+    feedback(
+      writable
+        ? `Ficha ${formatCode(row)} recuperada. Los cambios requieren un motivo para auditoría.`
+        : `Ficha ${formatCode(row)} cargada en modo de consulta.`,
+      writable ? 'success' : 'warning'
+    );
   }
+
   function collectForm() {
+    syncFollowupContactPhone();
     const payload = {};
     for (const id of FIELD_IDS) {
       const el = byId(id);
-      payload[id] = el?.value.trim() || null;
+      if (!el) continue;
+      if (id === 'household_members_count') {
+        const parsed = parseInt(el.value, 10);
+        payload[id] = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+      } else {
+        payload[id] = el.value.trim() || null;
+      }
     }
+    if (byId('is_repeater')) payload.is_repeater = Boolean(byId('is_repeater').checked);
     payload.documents_presented = [...document.querySelectorAll('input[name="pre_doc"]:checked')].map(el => el.value);
     payload.training_type = payload.training_type || null;
-    payload.status = byId('preDisplayStatus').value || 'PRE_MATRICULADO';
-    payload.technical_sector = byId('technical_sector').value || null;
-    payload.preferred_schedule = SHIFT_SCHEDULES[payload.shift_name] || '';
+    payload.status = byId('preDisplayStatus')?.value || 'PRE_MATRICULADO';
+    payload.technical_sector = byId('technical_sector')?.value || null;
+    payload.preferred_schedule = payload.preferred_schedule || SHIFT_SCHEDULES[payload.shift_name] || null;
+    payload.class_days = payload.class_days || SHIFT_CLASS_DAYS[payload.shift_name] || null;
     payload.enrollment_channel = payload.enrollment_channel || 'PRESENCIAL';
     payload.attending_staff_name = resolveOfficialName(state.profile) || payload.attending_staff_name || null;
     return payload;
   }
+
   function inferSector(specialty) {
     for (const [sector, types] of Object.entries(TECHNICAL_OFFER)) {
       if (Object.values(types).some(courses => courses.includes(specialty))) return sector;
     }
     return '';
   }
+
   function renderSpecialties(selected = '') {
-    const sector = byId('technical_sector').value;
-    const type = byId('training_type').value;
-    const courses = TECHNICAL_OFFER[sector]?.[type] || [];
+    const sector = byId('technical_sector')?.value || '';
+    const type = byId('training_type')?.value || '';
     const select = byId('specialty_course');
+    if (!select) return;
+    let courses = [];
+    if (sector && type) {
+      courses = TECHNICAL_OFFER[sector]?.[type] || [];
+    } else if (sector) {
+      courses = Object.values(TECHNICAL_OFFER[sector] || {}).flat();
+    } else if (type) {
+      courses = Object.values(TECHNICAL_OFFER).flatMap(t => t[type] || []);
+    }
     select.innerHTML = '<option value="">Seleccionar especialidad…</option>' + courses.map(course => `<option value="${escapeHtml(course)}">${escapeHtml(course)}</option>`).join('');
     if (selected && courses.includes(selected)) select.value = selected;
+    syncPrintMirrors();
   }
+
   function updateSchedule() {
-    byId('preferred_schedule').value = SHIFT_SCHEDULES[byId('shift_name').value] || '';
+    const shift = byId('shift_name')?.value || '';
+    const scheduleEl = byId('preferred_schedule');
+    const daysEl = byId('class_days');
+    if (scheduleEl && SHIFT_SCHEDULES[shift]) scheduleEl.value = SHIFT_SCHEDULES[shift];
+    else if (scheduleEl && !shift) scheduleEl.value = '';
+    if (daysEl && SHIFT_CLASS_DAYS[shift]) daysEl.value = SHIFT_CLASS_DAYS[shift];
   }
+
+  // ==========================================================================
+  // COMBOS INTERACTIVOS (IDÉNTICOS A LA HOJA CLM 2027: DESPLEGABLE + MANUAL)
+  // ==========================================================================
+  function setupSheetCombos() {
+    const inputs = [...document.querySelectorAll('input[data-combo]')];
+    if (!inputs.length) return;
+
+    const COMBO_CATALOGS = {
+      identification_type: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'Cédula',
+        'N° Único de persona',
+        'Partida de Nacimiento',
+        'Pasaporte',
+        'Cédula de Residencia',
+        'Carnet Estudiantil',
+      ],
+      nationality: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'Nicaragüense',
+        'Extranjera',
+      ],
+      sex: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'FEMENINO',
+        'MASCULINO',
+      ],
+      marital_status: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'Soltero/a',
+        'Casado/a',
+        'Unión de Hecho Estable',
+        'Divorciado/a',
+        'Viudo/a',
+      ],
+      ethnicity: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'NINGUNA',
+        'Mestizo',
+        'Miskito',
+        'Mayangna / Sumo',
+        'Creole',
+        'Garífuna',
+        'Rama',
+        'Ulwa',
+        'Chorotega',
+        'Nahoa',
+        'Sutiaba',
+        'Matagalpa',
+      ],
+      language: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'Español',
+        'Inglés / Creole',
+        'Miskito',
+        'Mayangna',
+        'Otro',
+      ],
+      disability_condition: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'Ninguna',
+        'Visual',
+        'Auditiva',
+        'Motora / Física',
+        'Intelectual',
+        'Psicosocial',
+        'Múltiple / Otra',
+      ],
+      home_department: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        ...NICARAGUA_DEPARTMENTS,
+      ],
+      home_municipality: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        ...getMunicipalitiesForDepartment(byId('home_department')?.value || ''),
+      ],
+      district: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'DISTRITO I',
+        'DISTRITO II',
+        'DISTRITO III',
+        'DISTRITO IV',
+        'DISTRITO V',
+        'DISTRITO VI',
+        'DISTRITO VII',
+        'NO APLICA',
+      ],
+      residence_area: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'URBANA',
+        'RURAL',
+      ],
+      academic_level: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'Primaria Incompleta',
+        'Primaria Completa',
+        'Secundaria Incompleta',
+        'Bachiller',
+        'Técnico General',
+        'Técnico Especialista',
+        'Universitario Incompleto',
+        'Universitario Graduado',
+      ],
+      is_working: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'NO',
+        'SÍ',
+      ],
+      emergency_contact_relationship: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'Madre',
+        'Padre',
+        'Hermano/a',
+        'Cónyuge',
+        'Tío/a',
+        'Abuelo/a',
+        'Tutor/a',
+      ],
+      modality: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'PRESENCIAL',
+        'VIRTUAL',
+        'SEMIPRESENCIAL',
+        'POR ENCUENTRO',
+      ],
+      preferred_schedule: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        '7:00 AM - 12:30 PM',
+        '12:00 PM - 6:00 PM',
+        '7:30 AM - 4:15 PM',
+      ],
+      scholarship_type: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'BECA NACIONAL',
+        'BECA INTERNA',
+        'BECA EXTERNA',
+        'SIN BECA',
+      ],
+      class_days: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'LUNES A VIERNES',
+        'SÁBADO Y DOMINGO',
+        'SÁBADO',
+        'DOMINGO',
+      ],
+      enrollment_channel: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        'PRESENCIAL',
+        'TELEFÓNICO',
+        'EN LÍNEA',
+        'OTRO',
+      ],
+    };
+
+    const comboMenu = document.createElement('div');
+    comboMenu.className = 'combo-menu no-print';
+    comboMenu.setAttribute('role', 'listbox');
+    comboMenu.hidden = true;
+    document.body.append(comboMenu);
+
+    let activeComboInput = null;
+    let activeComboItems = [];
+    let activeComboIndex = -1;
+    let suppressNextFocus = null;
+
+    const normalizeComboItem = raw => (typeof raw === 'string'
+      ? { value: raw, label: raw, meta: '', isBlank: false }
+      : { value: raw.value ?? '', label: raw.label ?? raw.value ?? '', meta: raw.meta ?? '', isBlank: Boolean(raw.isBlank) });
+
+    function closeComboMenu() {
+      comboMenu.hidden = true;
+      activeComboInput = null;
+      activeComboItems = [];
+      activeComboIndex = -1;
+    }
+
+    function positionComboMenu(input) {
+      const rect = input.closest('td')?.getBoundingClientRect() || input.getBoundingClientRect();
+      const minWidth = Math.max(rect.width, 210);
+      const spaceBelow = window.innerHeight - rect.bottom - 10;
+      const spaceAbove = rect.top - 10;
+      const menuHeight = Math.min(240, comboMenu.scrollHeight || 220);
+
+      comboMenu.style.minWidth = `${minWidth}px`;
+      comboMenu.style.maxWidth = `${Math.min(Math.max(minWidth + 80, 320), window.innerWidth - 16)}px`;
+
+      let left = rect.left;
+      const estimatedWidth = Math.max(minWidth, comboMenu.offsetWidth || minWidth);
+      if (left + estimatedWidth > window.innerWidth - 8) {
+        left = Math.max(8, window.innerWidth - estimatedWidth - 8);
+      }
+      comboMenu.style.left = `${left}px`;
+
+      if (spaceBelow < 140 && spaceAbove > spaceBelow) {
+        comboMenu.style.top = `${Math.max(8, rect.top - Math.min(menuHeight, spaceAbove) - 2)}px`;
+        comboMenu.style.maxHeight = `${Math.max(110, Math.min(240, spaceAbove - 6))}px`;
+      } else {
+        comboMenu.style.top = `${rect.bottom + 1}px`;
+        comboMenu.style.maxHeight = `${Math.max(110, Math.min(240, spaceBelow))}px`;
+      }
+    }
+
+    function selectComboOption(input, value) {
+      input.value = value;
+      closeComboMenu();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      suppressNextFocus = input;
+      input.focus();
+    }
+
+    function renderComboOptions(input, filterText = '') {
+      const provider = COMBO_CATALOGS[input.dataset.combo];
+      if (!provider || input.disabled) {
+        closeComboMenu();
+        return;
+      }
+      const rawList = provider().map(normalizeComboItem);
+      const normFilter = normalizeUpper(filterText);
+      const filtered = normFilter
+        ? rawList.filter(item => !item.isBlank && normalizeUpper(`${item.label} ${item.value} ${item.meta}`).includes(normFilter))
+        : rawList;
+
+      activeComboItems = filtered;
+      activeComboIndex = -1;
+      comboMenu.replaceChildren();
+
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'combo-empty';
+        empty.textContent = 'Sin coincidencias en lista (se guardará el texto manual)';
+        comboMenu.append(empty);
+      } else {
+        const currentNorm = normalizeUpper(input.value);
+        filtered.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `combo-option${item.isBlank ? ' is-blank' : ''}`;
+          btn.setAttribute('role', 'option');
+          if (!item.isBlank && currentNorm && normalizeUpper(item.value) === currentNorm) {
+            btn.classList.add('active');
+            activeComboIndex = idx;
+          }
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = item.label;
+          btn.append(labelSpan);
+          if (item.meta) {
+            const metaSpan = document.createElement('span');
+            metaSpan.className = 'combo-option-meta';
+            metaSpan.textContent = item.meta;
+            btn.append(metaSpan);
+          }
+          btn.addEventListener('mousedown', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            selectComboOption(input, item.value);
+          });
+          comboMenu.append(btn);
+        });
+      }
+
+      comboMenu.hidden = false;
+      activeComboInput = input;
+      positionComboMenu(input);
+    }
+
+    function highlightComboIndex(nextIndex) {
+      const buttons = [...comboMenu.querySelectorAll('.combo-option')];
+      if (!buttons.length) return;
+      activeComboIndex = (nextIndex + buttons.length) % buttons.length;
+      buttons.forEach((btn, idx) => btn.classList.toggle('active', idx === activeComboIndex));
+      buttons[activeComboIndex].scrollIntoView({ block: 'nearest' });
+    }
+
+    inputs.forEach(input => {
+      const toggleBtn = input.parentElement?.querySelector('.combo-toggle');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('mousedown', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (input.disabled) return;
+          if (activeComboInput === input && !comboMenu.hidden) {
+            closeComboMenu();
+          } else {
+            suppressNextFocus = input;
+            input.focus();
+            renderComboOptions(input, '');
+          }
+        });
+      }
+      input.addEventListener('focus', () => {
+        if (suppressNextFocus === input) { suppressNextFocus = null; return; }
+        renderComboOptions(input, '');
+      });
+      input.addEventListener('click', () => {
+        if (activeComboInput !== input || comboMenu.hidden) renderComboOptions(input, '');
+      });
+      input.addEventListener('input', e => {
+        if (!e.isTrusted) return;
+        renderComboOptions(input, input.value);
+      });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (comboMenu.hidden) renderComboOptions(input, '');
+          highlightComboIndex(activeComboIndex + 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (comboMenu.hidden) renderComboOptions(input, '');
+          highlightComboIndex(activeComboIndex - 1);
+        } else if (e.key === 'Enter' && !comboMenu.hidden && activeComboIndex >= 0 && activeComboItems[activeComboIndex]) {
+          e.preventDefault();
+          selectComboOption(input, activeComboItems[activeComboIndex].value);
+        } else if (e.key === 'Escape' || e.key === 'Tab') {
+          closeComboMenu();
+        }
+      });
+    });
+
+    document.addEventListener('mousedown', e => {
+      if (comboMenu.hidden) return;
+      if (comboMenu.contains(e.target) || e.target === activeComboInput || e.target?.classList?.contains('combo-toggle')) return;
+      closeComboMenu();
+    });
+    window.addEventListener('resize', closeComboMenu);
+    window.addEventListener('scroll', () => {
+      if (activeComboInput && !comboMenu.hidden) positionComboMenu(activeComboInput);
+    }, true);
+
+    byId('home_municipality')?.addEventListener('change', () => {
+      const dept = findDepartmentByMunicipality(byId('home_municipality')?.value || '');
+      const deptInput = byId('home_department');
+      if (dept && deptInput && !clean(deptInput.value)) deptInput.value = dept;
+    });
+  }
+
   function localRows() {
     try { const rows = JSON.parse(localStorage.getItem(LOCAL_ROWS_KEY) || '[]'); return Array.isArray(rows) ? rows : []; } catch { return []; }
   }
@@ -241,94 +833,140 @@
   function addLocalAudit(operation, oldRow, newRow, reason) {
     let events = [];
     try { events = JSON.parse(localStorage.getItem(LOCAL_AUDIT_KEY) || '[]'); } catch {}
-    events.push({ id: crypto.randomUUID?.() || String(Date.now()), pre_enrollment_id: newRow.id, code: formatCode(newRow), operation, actor: state.profile?.full_name || state.profile?.email || 'Usuario local', reason: reason || null, old_values: oldRow || null, new_values: newRow, occurred_at: new Date().toISOString() });
+    events.push({
+      id: crypto.randomUUID?.() || String(Date.now()),
+      pre_enrollment_id: newRow.id,
+      code: formatCode(newRow),
+      operation,
+      actor: resolveOfficialName(state.profile),
+      reason: reason || null,
+      old_values: oldRow || null,
+      new_values: newRow,
+      occurred_at: new Date().toISOString(),
+    });
     localStorage.setItem(LOCAL_AUDIT_KEY, JSON.stringify(events));
   }
+
   async function loadRows() {
     if (state.mode === 'supabase') {
-      const { data, error } = await state.bridge.supabase.from('technical_pre_enrollments').select('*').order('created_at', { ascending: false });
+      const { data, error } = await state.bridge.supabase
+        .from('technical_pre_enrollments')
+        .select('*')
+        .order('created_at', { ascending: false });
       if (error) throw error;
       state.rows = data || [];
-    } else state.rows = localRows().sort((a,b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+    } else {
+      state.rows = localRows().sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+    }
     renderRows();
     renderCancellations();
   }
+
   function initializeTechnicalOfferControls() {
     const sectorSelect = byId('technical_sector');
     const typeSelect = byId('training_type');
     const shiftSelect = byId('shift_name');
-    sectorSelect.innerHTML = '<option value="">Seleccionar sector&hellip;</option>' + Object.keys(TECHNICAL_OFFER).map(sector => `<option value="${escapeHtml(sector)}">${escapeHtml(sector)}</option>`).join('');
-    const types = [...new Set(Object.values(TECHNICAL_OFFER).flatMap(sector => Object.keys(sector)))];
-    typeSelect.innerHTML = '<option value="">Seleccionar tipo&hellip;</option>' + types.map(type => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`).join('');
-    shiftSelect.innerHTML = '<option value="">Seleccionar turno&hellip;</option>' + Object.entries(SHIFT_SCHEDULES).map(([shift,schedule]) => `<option value="${escapeHtml(shift)}">${escapeHtml(shift)} (${escapeHtml(schedule)})</option>`).join('');
+    if (sectorSelect) {
+      sectorSelect.innerHTML = '<option value="">Seleccionar sector&hellip;</option>' + Object.keys(TECHNICAL_OFFER).map(sector => `<option value="${escapeHtml(sector)}">${escapeHtml(sector)}</option>`).join('');
+    }
+    if (typeSelect) {
+      const types = [...new Set(Object.values(TECHNICAL_OFFER).flatMap(sector => Object.keys(sector)))];
+      typeSelect.innerHTML = '<option value="">Seleccionar tipo&hellip;</option>' + types.map(type => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`).join('');
+    }
+    if (shiftSelect) {
+      shiftSelect.innerHTML = '<option value="">Seleccionar turno&hellip;</option>' + Object.entries(SHIFT_SCHEDULES).map(([shift, schedule]) => `<option value="${escapeHtml(shift)}">${escapeHtml(shift)} (${escapeHtml(schedule)})</option>`).join('');
+    }
   }
+
   function renderDashboard() {
+    const kpiContainer = byId('preDashboardKpis');
+    if (!kpiContainer) return;
     const count = predicate => state.rows.filter(predicate).length;
-    const generalType = 'T\u00c9CNICO GENERAL';
-    const specialistType = 'T\u00c9CNICO ESPECIALISTA';
+    const generalType = 'TÉCNICO GENERAL';
+    const specialistType = 'TÉCNICO ESPECIALISTA';
     const kpis = [
-      ['TOTAL PRE-MATR\u00cdCULAS',state.rows.length],['T\u00c9CNICOS GENERALES',count(row => row.training_type === generalType)],
-      ['VARONES',count(row => normalize(row.sex) === 'masculino')],['MUJERES',count(row => normalize(row.sex) === 'femenino')],['ANULADAS',count(row => row.status === 'ANULADA')],
+      ['TOTAL PRE-MATRÍCULAS', state.rows.length],
+      ['TÉCNICOS GENERALES', count(row => row.training_type === generalType)],
+      ['VARONES', count(row => normalize(row.sex) === 'masculino')],
+      ['MUJERES', count(row => normalize(row.sex) === 'femenino')],
+      ['ANULADAS', count(row => row.status === 'ANULADA')],
     ];
-    byId('preDashboardKpis').innerHTML = kpis.map(([label,value]) => `<article><span>${escapeHtml(label)}</span><strong>${value}</strong></article>`).join('');
-    const dashboardShifts = ['MATUTINO','VESPERTINO','S\u00c1BADO','DOMINGO'];
+    kpiContainer.innerHTML = kpis.map(([label, value]) => `<article><span>${escapeHtml(label)}</span><strong>${value}</strong></article>`).join('');
+    const dashboardShifts = ['MATUTINO', 'VESPERTINO', 'SÁBADO', 'DOMINGO'];
     const activeCourseRows = course => state.rows.filter(row => normalize(row.specialty_course) === normalize(course) && row.status !== 'ANULADA' && row.status !== 'NO_CONTINUA');
     const shiftValue = (course, shift) => activeCourseRows(course).filter(row => {
-      if (shift === 'S\u00c1BADO' || shift === 'DOMINGO') return row.shift_name === shift || row.shift_name === 'S\u00c1BADO Y DOMINGO';
+      if (shift === 'SÁBADO' || shift === 'DOMINGO') return row.shift_name === shift || row.shift_name === 'SÁBADO Y DOMINGO';
       return row.shift_name === shift;
     }).length;
     const renderShiftTable = (targetId, courses) => {
-      const totals = [0,0,0,0,0];
+      const target = byId(targetId);
+      if (!target) return;
+      const totals = [0, 0, 0, 0, 0];
       const body = courses.map(course => {
-        const values = dashboardShifts.map(shift => shiftValue(course,shift));
-        const uniqueTotal = activeCourseRows(course).filter(row => ['MATUTINO','VESPERTINO','S\u00c1BADO','DOMINGO','S\u00c1BADO Y DOMINGO'].includes(row.shift_name)).length;
-        values.forEach((value,index) => { totals[index] += value; });
+        const values = dashboardShifts.map(shift => shiftValue(course, shift));
+        const uniqueTotal = activeCourseRows(course).filter(row => ['MATUTINO', 'VESPERTINO', 'SÁBADO', 'DOMINGO', 'SÁBADO Y DOMINGO'].includes(row.shift_name)).length;
+        values.forEach((value, index) => { totals[index] += value; });
         totals[4] += uniqueTotal;
         return `<tr><td>${escapeHtml(course)}</td>${values.map(value => `<td>${value}</td>`).join('')}<td>${uniqueTotal}</td></tr>`;
       }).join('');
-      byId(targetId).innerHTML = `${body}<tr class="pre-dashboard-total"><th>TOTAL DEL SECTOR</th>${totals.map(value => `<th>${value}</th>`).join('')}</tr>`;
+      target.innerHTML = `${body}<tr class="pre-dashboard-total"><th>TOTAL DEL SECTOR</th>${totals.map(value => `<th>${value}</th>`).join('')}</tr>`;
     };
-    const commerce = [...TECHNICAL_OFFER['COMERCIO Y SERVICIO'][generalType],...TECHNICAL_OFFER['COMERCIO Y SERVICIO'][specialistType]];
-    const industry = [...TECHNICAL_OFFER['INDUSTRIA Y CONSTRUCCI\u00d3N'][generalType],...TECHNICAL_OFFER['INDUSTRIA Y CONSTRUCCI\u00d3N'][specialistType]];
-    renderShiftTable('preDashboardCommerce',commerce);
-    renderShiftTable('preDashboardIndustry',industry);
+    const commerce = [...TECHNICAL_OFFER['COMERCIO Y SERVICIO'][generalType], ...TECHNICAL_OFFER['COMERCIO Y SERVICIO'][specialistType]];
+    const industry = [...TECHNICAL_OFFER['INDUSTRIA Y CONSTRUCCIÓN'][generalType], ...TECHNICAL_OFFER['INDUSTRIA Y CONSTRUCCIÓN'][specialistType]];
+    renderShiftTable('preDashboardCommerce', commerce);
+    renderShiftTable('preDashboardIndustry', industry);
   }
+
+  function hasDocGroup(docs, group) {
+    const norm = (Array.isArray(docs) ? docs : []).map(normalize);
+    if (group === 'cedula') return norm.some(d => d.includes('cedula') || d.includes('partida'));
+    if (group === 'diploma') return norm.some(d => d.includes('diploma') || d.includes('certificado'));
+    if (group === 'photo') return norm.some(d => d.includes('fotografia'));
+    if (group === 'other') return norm.some(d => d.includes('otro') || d.includes('pasaporte'));
+    return false;
+  }
+
   function renderRows() {
-    const term = normalize(byId('preListSearch').value);
-    const status = byId('preListStatus').value;
+    const body = byId('preTableBody');
+    const term = normalize(byId('preListSearch')?.value || '');
+    const status = byId('preListStatus')?.value || '';
     const active = state.rows.filter(row => row.status !== 'ANULADA');
-    byId('preCountTotal').textContent = String(state.rows.length);
-    byId('preCountConfirmed').textContent = String(active.filter(row => row.status === 'CONFIRMADA').length);
-    byId('preCountPending').textContent = String(active.filter(row => row.status === 'PRE_MATRICULADO').length);
-    byId('preCountNoContinue').textContent = String(state.rows.filter(row => row.status === 'NO_CONTINUA').length);
-    byId('preCountCancelled').textContent = String(state.rows.filter(row => row.status === 'ANULADA').length);
-    byId('preCountGeneral').textContent = String(state.rows.filter(row => row.training_type === 'TÉCNICO GENERAL').length);
-    byId('preCountSpecialist').textContent = String(state.rows.filter(row => row.training_type === 'TÉCNICO ESPECIALISTA').length);
-    byId('preCountMen').textContent = String(state.rows.filter(row => normalize(row.sex) === 'masculino').length);
-    byId('preCountWomen').textContent = String(state.rows.filter(row => normalize(row.sex) === 'femenino').length);
-    byId('preRegisterYear').textContent = yearNow();
+    if (byId('preCountTotal')) byId('preCountTotal').textContent = String(state.rows.length);
+    if (byId('preCountConfirmed')) byId('preCountConfirmed').textContent = String(active.filter(row => row.status === 'CONFIRMADA').length);
+    if (byId('preCountPending')) byId('preCountPending').textContent = String(active.filter(row => row.status === 'PRE_MATRICULADO').length);
+    if (byId('preCountNoContinue')) byId('preCountNoContinue').textContent = String(state.rows.filter(row => row.status === 'NO_CONTINUA').length);
+    if (byId('preCountCancelled')) byId('preCountCancelled').textContent = String(state.rows.filter(row => row.status === 'ANULADA').length);
+    if (byId('preCountGeneral')) byId('preCountGeneral').textContent = String(state.rows.filter(row => row.training_type === 'TÉCNICO GENERAL').length);
+    if (byId('preCountSpecialist')) byId('preCountSpecialist').textContent = String(state.rows.filter(row => row.training_type === 'TÉCNICO ESPECIALISTA').length);
+    if (byId('preCountMen')) byId('preCountMen').textContent = String(state.rows.filter(row => normalize(row.sex) === 'masculino').length);
+    if (byId('preCountWomen')) byId('preCountWomen').textContent = String(state.rows.filter(row => normalize(row.sex) === 'femenino').length);
+    if (byId('preRegisterYear')) byId('preRegisterYear').textContent = yearNow();
     renderDashboard();
+    if (!body) return;
     const filtered = state.rows.filter(row => {
       if (status && row.status !== status) return false;
       const searchable = normalize(`${formatCode(row)} ${fullName(row)} ${row.identity_number || ''} ${row.specialty_course || ''} ${row.attending_staff_name || ''}`);
       return !term || searchable.includes(term);
     });
-    byId('preListCount').textContent = `${filtered.length} registro(s) · ${active.filter(row => row.status === 'PRE_MATRICULADO').length} pendientes · ${active.filter(row => row.status === 'CONFIRMADA').length} confirmadas`;
-    const body = byId('preTableBody');
-    if (!filtered.length) { body.innerHTML = '<tr><td colspan="47" class="pre-empty">No hay registros que coincidan con la búsqueda.</td></tr>'; return; }
-    const presented = row => Array.isArray(row.documents_presented) ? row.documents_presented : [];
-    const docCedula = 'Cédula de identidad / partida de nacimiento';
-    const docPhoto = 'Fotografía / archivo digital';
-    const docDiploma = 'Diploma / Certificado de Notas 3ro - 4to - 5to años';
-    const docOther = 'Otro requisito';
+    if (byId('preListCount')) {
+      byId('preListCount').textContent = `${filtered.length} registro(s) · ${active.filter(row => row.status === 'PRE_MATRICULADO').length} pendientes · ${active.filter(row => row.status === 'CONFIRMADA').length} confirmadas`;
+    }
+    if (!filtered.length) {
+      body.innerHTML = '<tr><td colspan="47" class="pre-empty">No hay registros que coincidan con la búsqueda.</td></tr>';
+      return;
+    }
     const dateTime = value => value ? new Date(value).toLocaleString('es-NI') : '—';
     const cell = value => `<td>${escapeHtml(value || '—')}</td>`;
     body.innerHTML = filtered.map(row => {
-      const docs = presented(row);
-      const pending = [[docCedula,'Cédula / partida'],[docDiploma,'Diploma / constancia'],[docPhoto,'Fotografía'],[docOther,'Otro requisito']].filter(([key]) => !docs.includes(key)).map(([,label]) => label).join(', ') || 'NINGUNO';
+      const docs = Array.isArray(row.documents_presented) ? row.documents_presented : [];
+      const pending = [
+        ['cedula', 'Cédula / partida'],
+        ['diploma', 'Diploma / constancia'],
+        ['photo', 'Fotografía'],
+      ].filter(([group]) => !hasDocGroup(docs, group)).map(([, label]) => label).join(', ') || 'NINGUNO';
       const prior = row.previous_status ? statusLabel(row.previous_status) : '—';
       return `<tr>
-        ${cell(formatCode(row))}${cell(row.application_date)}${cell(row.first_name)}${cell(row.second_name)}${cell(row.last_name)}${cell(row.second_last_name)}${cell(row.identity_number)}${cell(row.phone)}${cell(row.email)}${cell(row.home_department)}${cell(row.home_municipality)}${cell(row.training_type)}${cell(row.specialty_course)}${cell(row.modality)}${cell(row.shift_name)}<td><span class="pre-state${row.status === 'ANULADA' || row.status === 'NO_CONTINUA' ? ' cancelled' : ''}">${escapeHtml(statusLabel(row.status))}</span></td>${cell(pending)}${cell(row.observations)}${cell(row.birth_date)}${cell(row.nationality)}${cell(row.sex)}${cell(row.marital_status)}${cell(row.academic_level)}${cell(row.community_neighborhood)}${cell(row.residence_area)}${cell(row.address)}${cell(row.disability_condition)}${cell(row.emergency_contact_name)}${cell(row.emergency_contact_relationship)}${cell(row.emergency_contact_phone)}${cell(row.emergency_contact_address)}${cell(row.class_group)}${cell(row.tentative_start_date)}${cell(row.preferred_schedule)}${cell(row.campus_classroom)}${cell(row.enrollment_channel)}${cell(row.attending_staff_name)}${cell(row.followup_contact_phone)}${cell(docs.includes(docCedula) ? 'SÍ' : 'NO')}${cell(docs.includes(docDiploma) ? 'SÍ' : 'NO')}${cell(docs.includes(docPhoto) ? 'SÍ' : 'NO')}${cell(docs.includes(docOther) ? 'SÍ' : 'NO')}${cell(dateTime(row.cancelled_at))}${cell(row.cancellation_reason)}${cell(row.cancelled_by_name || row.cancelled_by)}${cell(prior)}<td class="pre-row-actions"><button type="button" class="pre-row-action" data-pre-load="${escapeHtml(row.id)}">Cargar ficha</button><button type="button" class="pre-row-action" data-pre-print="${escapeHtml(row.id)}">Imprimir</button></td>
+        ${cell(formatCode(row))}${cell(row.application_date)}${cell(row.first_name)}${cell(row.second_name)}${cell(row.last_name)}${cell(row.second_last_name)}${cell(row.identity_number)}${cell(row.phone)}${cell(row.email)}${cell(row.home_department)}${cell(row.home_municipality)}${cell(row.training_type)}${cell(row.specialty_course)}${cell(row.modality)}${cell(row.shift_name)}<td><span class="pre-state${row.status === 'ANULADA' || row.status === 'NO_CONTINUA' ? ' cancelled' : ''}">${escapeHtml(statusLabel(row.status))}</span></td>${cell(pending)}${cell(row.observations)}${cell(row.birth_date)}${cell(row.nationality)}${cell(row.sex)}${cell(row.marital_status)}${cell(row.academic_level)}${cell(row.community_neighborhood)}${cell(row.residence_area)}${cell(row.address)}${cell(row.disability_condition)}${cell(row.emergency_contact_name)}${cell(row.emergency_contact_relationship)}${cell(row.emergency_contact_phone)}${cell(row.emergency_contact_address)}${cell(row.class_group)}${cell(row.tentative_start_date)}${cell(row.preferred_schedule)}${cell(row.campus_classroom)}${cell(row.enrollment_channel)}${cell(row.attending_staff_name)}${cell(row.followup_contact_phone)}${cell(hasDocGroup(docs, 'cedula') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'diploma') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'photo') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'other') ? 'SÍ' : 'NO')}${cell(dateTime(row.cancelled_at))}${cell(row.cancellation_reason)}${cell(row.cancelled_by_name || row.cancelled_by)}${cell(prior)}<td class="pre-row-actions"><button type="button" class="pre-row-action" data-pre-load="${escapeHtml(row.id)}">Cargar ficha</button><button type="button" class="pre-row-action" data-pre-print="${escapeHtml(row.id)}">Imprimir</button></td>
       </tr>`;
     }).join('');
     body.querySelectorAll('[data-pre-load]').forEach(button => button.addEventListener('click', () => {
@@ -339,7 +977,7 @@
         return;
       }
       populate(row);
-      byId('preRegistryModal').hidden = true;
+      if (byId('preRegistryModal')) byId('preRegistryModal').hidden = true;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }));
     body.querySelectorAll('[data-pre-print]').forEach(button => button.addEventListener('click', () => {
@@ -350,10 +988,11 @@
         return;
       }
       populate(row);
-      byId('preRegistryModal').hidden = true;
+      if (byId('preRegistryModal')) byId('preRegistryModal').hidden = true;
       window.setTimeout(() => window.print(), 120);
     }));
   }
+
   function findRecord(query) {
     const q = normalize(query);
     if (!q) return null;
@@ -362,6 +1001,7 @@
       || state.rows.find(row => normalize(row.identity_number) === q)
       || state.rows.find(row => normalize(fullName(row)).includes(q)) || null;
   }
+
   function duplicateRecord(payload, excludeId = null) {
     const identity = normalizeIdentity(payload.identity_number);
     const course = normalize(payload.specialty_course);
@@ -370,25 +1010,49 @@
       && normalizeIdentity(row.identity_number) === identity
       && normalize(row.specialty_course) === course) || null;
   }
+
   async function createRecord(payload) {
     const duplicate = duplicateRecord(payload);
     if (duplicate) throw new Error(`La identificación ya tiene una pre-matrícula activa en esta carrera (${formatCode(duplicate)}). Recupere esa ficha para consultarla o actualizarla.`);
     if (state.mode === 'supabase') {
-      const { data, error } = await state.bridge.supabase.from('technical_pre_enrollments').insert({ ...payload, academic_year: yearNow(), status: 'PRE_MATRICULADO' }).select('*').single();
+      const { data, error } = await state.bridge.supabase
+        .from('technical_pre_enrollments')
+        .insert({ ...payload, academic_year: yearNow(), status: 'PRE_MATRICULADO' })
+        .select('*')
+        .single();
       if (error) throw error;
       return data;
     }
     const rows = localRows();
     const year = yearNow();
-    const number = rows.filter(r => Number(r.academic_year) === Number(year)).reduce((max,r) => Math.max(max, Number(r.sequence_number)||0), 0) + 1;
-    const row = { ...payload, id: crypto.randomUUID?.() || `pre-${Date.now()}`, academic_year: year, sequence_number: number, status: 'PRE_MATRICULADO', registered_by: state.profile?.id || state.profile?.email, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
-    rows.push(row); saveLocalRows(rows); addLocalAudit('CREATE', null, row, null); return row;
+    const number = rows.filter(r => Number(r.academic_year) === Number(year)).reduce((max, r) => Math.max(max, Number(r.sequence_number) || 0), 0) + 1;
+    const row = {
+      ...payload,
+      id: crypto.randomUUID?.() || `pre-${Date.now()}`,
+      academic_year: year,
+      sequence_number: number,
+      status: 'PRE_MATRICULADO',
+      registered_by: state.profile?.id || state.profile?.email,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    rows.push(row);
+    saveLocalRows(rows);
+    addLocalAudit('CREATE', null, row, null);
+    return row;
   }
+
   async function updateRecord(payload, reason) {
     const duplicate = duplicateRecord(payload, state.current?.id);
     if (duplicate) throw new Error(`La identificación ya tiene una pre-matrícula activa en esta carrera (${formatCode(duplicate)}).`);
     if (state.mode === 'supabase') {
-      const { data, error } = await state.bridge.supabase.from('technical_pre_enrollments').update({ ...payload, last_change_reason: reason }).eq('id', state.current.id).neq('status','ANULADA').select('*').single();
+      const { data, error } = await state.bridge.supabase
+        .from('technical_pre_enrollments')
+        .update({ ...payload, last_change_reason: reason })
+        .eq('id', state.current.id)
+        .neq('status', 'ANULADA')
+        .select('*')
+        .single();
       if (error) throw error;
       return data;
     }
@@ -396,12 +1060,28 @@
     const index = rows.findIndex(r => r.id === state.current.id);
     if (index < 0 || rows[index].status === 'ANULADA') throw new Error('No se encontró una pre-matrícula activa para actualizar.');
     const oldRow = rows[index];
-    const row = { ...oldRow, ...payload, last_change_reason: reason, updated_at: new Date().toISOString(), updated_by: state.profile?.id || state.profile?.email };
-    rows[index] = row; saveLocalRows(rows); addLocalAudit('UPDATE', oldRow, row, reason); return row;
+    const row = {
+      ...oldRow,
+      ...payload,
+      last_change_reason: reason,
+      updated_at: new Date().toISOString(),
+      updated_by: state.profile?.id || state.profile?.email,
+    };
+    rows[index] = row;
+    saveLocalRows(rows);
+    addLocalAudit('UPDATE', oldRow, row, reason);
+    return row;
   }
+
   async function cancelRecord(reason) {
     if (state.mode === 'supabase') {
-      const { data, error } = await state.bridge.supabase.from('technical_pre_enrollments').update({ status: 'ANULADA', cancellation_reason: reason }).eq('id', state.current.id).neq('status','ANULADA').select('*').single();
+      const { data, error } = await state.bridge.supabase
+        .from('technical_pre_enrollments')
+        .update({ status: 'ANULADA', cancellation_reason: reason })
+        .eq('id', state.current.id)
+        .neq('status', 'ANULADA')
+        .select('*')
+        .single();
       if (error) throw error;
       return data;
     }
@@ -409,63 +1089,130 @@
     const index = rows.findIndex(r => r.id === state.current.id);
     if (index < 0 || rows[index].status === 'ANULADA') throw new Error('No se encontró una pre-matrícula activa para anular.');
     const oldRow = rows[index];
-    const row = { ...oldRow, status:'ANULADA', previous_status:oldRow.status, cancellation_reason:reason, cancelled_at:new Date().toISOString(), cancelled_by:state.profile?.id || state.profile?.email, cancelled_by_name:state.profile?.full_name || state.profile?.email, updated_at:new Date().toISOString() };
-    rows[index] = row; saveLocalRows(rows); addLocalAudit('CANCEL', oldRow, row, reason); return row;
+    const row = {
+      ...oldRow,
+      status: 'ANULADA',
+      previous_status: oldRow.status,
+      cancellation_reason: reason,
+      cancelled_at: new Date().toISOString(),
+      cancelled_by: state.profile?.id || state.profile?.email,
+      cancelled_by_name: resolveOfficialName(state.profile),
+      updated_at: new Date().toISOString(),
+    };
+    rows[index] = row;
+    saveLocalRows(rows);
+    addLocalAudit('CANCEL', oldRow, row, reason);
+    return row;
   }
+
   async function afterWrite(row, message) {
     state.current = row;
     setCurrent(row);
     await loadRows();
-    if (state.channel) state.channel.postMessage({ type:'refresh', id:row.id });
-    feedback(`${message}: ${formatCode(row)}.`, 'success');
+    if (state.channel) state.channel.postMessage({ type: 'refresh', id: row.id });
+    feedback(`${message}: ${formatCode(row)} (${resolveOfficialName(state.profile)} · ${formatDateTimeEs(row.updated_at || row.created_at)}).`, 'success');
   }
+
   function exportCsv() {
-    const headers = ['N.º PRE-MATRÍCULA','FECHA','PRIMER NOMBRE','SEGUNDO NOMBRE','PRIMER APELLIDO','SEGUNDO APELLIDO','IDENTIFICACIÓN','TELÉFONO','CORREO','DEPARTAMENTO','MUNICIPIO','TIPO DE FORMACIÓN','ESPECIALIDAD / CURSO','MODALIDAD','TURNO','ESTADO','DOCUMENTOS PENDIENTES','OBSERVACIONES','FECHA DE NACIMIENTO','NACIONALIDAD','SEXO','ESTADO CIVIL','NIVEL ACADÉMICO','COMUNIDAD / BARRIO','ÁREA','DIRECCIÓN DOMICILIAR','DISCAPACIDAD / CONDICIÓN','CONTACTO DE EMERGENCIA','PARENTESCO','TELÉFONO EMERGENCIA','DIRECCIÓN / REFERENCIA','GRUPO','FECHA TENTATIVA DE INICIO','HORARIO PREFERIDO','SEDE / AULA','CANAL DE PRE-MATRÍCULA','RESPONSABLE QUE ATIENDE','TELÉFONO / CONTACTO SEGUIMIENTO','CÉDULA / PARTIDA','DIPLOMA / CONSTANCIA','FOTOGRAFÍA','OTRO REQUISITO','FECHA / HORA DE ANULACIÓN','MOTIVO DE ANULACIÓN','ANULADO POR','ESTADO ANTERIOR'];
+    const headers = [
+      'N.º PRE-MATRÍCULA', 'FECHA', 'PRIMER NOMBRE', 'SEGUNDO NOMBRE', 'PRIMER APELLIDO', 'SEGUNDO APELLIDO',
+      'TIPO DE IDENTIFICACIÓN', 'IDENTIFICACIÓN', 'TELÉFONO CELULAR', 'TELÉFONO DOMICILIO', 'CORREO',
+      'DEPARTAMENTO', 'MUNICIPIO', 'DISTRITO', 'TIPO DE FORMACIÓN', 'SECTOR', 'ESPECIALIDAD / CURSO',
+      'MODALIDAD', 'TURNO', 'DÍAS DE CLASES', 'TIPO DE BECA', 'ES REPITENTE', 'ESTADO',
+      'DOCUMENTOS PENDIENTES', 'OBSERVACIONES', 'FECHA DE NACIMIENTO', 'LUGAR DE NACIMIENTO',
+      'NACIONALIDAD', 'SEXO', 'ESTADO CIVIL', 'ETNIA', 'IDIOMA', 'NIVEL ACADÉMICO',
+      'PROFESIÓN U OFICIO', '¿TRABAJA?', 'NÚM. PERSONAS HOGAR', 'COMUNIDAD / BARRIO', 'ÁREA',
+      'DIRECCIÓN DOMICILIAR', 'DISCAPACIDAD / CONDICIÓN', 'CONTACTO DE EMERGENCIA', 'PARENTESCO',
+      'TELÉFONO EMERGENCIA', 'DIRECCIÓN / REFERENCIA', 'GRUPO', 'FECHA TENTATIVA DE INICIO',
+      'HORARIO PREFERIDO', 'SEDE / AULA', 'CANAL DE PRE-MATRÍCULA', 'RESPONSABLE QUE ATIENDE',
+      'TELÉFONO / CONTACTO SEGUIMIENTO', 'DOCUMENTOS PRESENTADOS',
+      'FECHA / HORA DE ANULACIÓN', 'MOTIVO DE ANULACIÓN', 'ANULADO POR', 'ESTADO ANTERIOR',
+    ];
     const rows = state.rows.map(row => {
       const docs = Array.isArray(row.documents_presented) ? row.documents_presented : [];
-      const present = value => docs.includes(value) ? 'SÍ' : 'NO';
-      const pending = [[ 'Cédula / partida', 'Cédula de identidad / partida de nacimiento' ],[ 'Diploma / constancia', 'Diploma / Certificado de Notas 3ro - 4to - 5to años' ],[ 'Fotografía', 'Fotografía / archivo digital' ],[ 'Otro requisito', 'Otro requisito' ]].filter(([label,value]) => !docs.includes(value)).map(([label]) => label).join(', ') || 'NINGUNO';
-      return [formatCode(row),row.application_date,row.first_name,row.second_name,row.last_name,row.second_last_name,row.identity_number,row.phone,row.email,row.home_department,row.home_municipality,row.training_type,row.specialty_course,row.modality,row.shift_name,statusLabel(row.status),pending,row.observations,row.birth_date,row.nationality,row.sex,row.marital_status,row.academic_level,row.community_neighborhood,row.residence_area,row.address,row.disability_condition,row.emergency_contact_name,row.emergency_contact_relationship,row.emergency_contact_phone,row.emergency_contact_address,row.class_group,row.tentative_start_date,row.preferred_schedule,row.campus_classroom,row.enrollment_channel,row.attending_staff_name,row.followup_contact_phone,present('Cédula de identidad / partida de nacimiento'),present('Diploma / Certificado de Notas 3ro - 4to - 5to años'),present('Fotografía / archivo digital'),present('Otro requisito'),row.cancelled_at,row.cancellation_reason,row.cancelled_by_name || row.cancelled_by,row.previous_status ? statusLabel(row.previous_status) : ''];
+      const pending = [
+        ['cedula', 'Cédula / partida'],
+        ['diploma', 'Diploma / constancia'],
+        ['photo', 'Fotografía'],
+      ].filter(([group]) => !hasDocGroup(docs, group)).map(([, label]) => label).join(', ') || 'NINGUNO';
+      return [
+        formatCode(row), row.application_date, row.first_name, row.second_name, row.last_name, row.second_last_name,
+        row.identification_type, row.identity_number, row.phone, row.home_phone, row.email,
+        row.home_department, row.home_municipality, row.district, row.training_type, row.technical_sector, row.specialty_course,
+        row.modality, row.shift_name, row.class_days, row.scholarship_type, row.is_repeater ? 'SÍ' : 'NO', statusLabel(row.status),
+        pending, row.observations, row.birth_date, row.birth_place,
+        row.nationality, row.sex, row.marital_status, row.ethnicity, row.language, row.academic_level,
+        row.profession_occupation, row.is_working, row.household_members_count, row.community_neighborhood, row.residence_area,
+        row.address, row.disability_condition, row.emergency_contact_name, row.emergency_contact_relationship,
+        row.emergency_contact_phone, row.emergency_contact_address, row.class_group, row.tentative_start_date,
+        row.preferred_schedule, row.campus_classroom, row.enrollment_channel, row.attending_staff_name,
+        row.followup_contact_phone, docs.join('; '),
+        row.cancelled_at, row.cancellation_reason, row.cancelled_by_name || row.cancelled_by,
+        row.previous_status ? statusLabel(row.previous_status) : '',
+      ];
     });
-    const csv = '\ufeff' + [headers,...rows].map(row => row.map(value => `"${String(value ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
-    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); link.download = `REGISTRO_PREMATRICULAS_${yearNow()}_${localDate()}.csv`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(link.href);
+    const csv = '\ufeff' + [headers, ...rows].map(row => row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    link.download = `REGISTRO_PREMATRICULAS_${yearNow()}_${localDate()}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(link.href);
   }
+
   async function loadAudit() {
     if (!state.permissions?.viewPreEnrollmentAudit) throw new Error('Su rol no tiene acceso a la auditoría de prematrículas.');
     if (state.mode === 'supabase') {
-      const { data, error } = await state.bridge.supabase.from('technical_pre_enrollment_audit').select('*').order('occurred_at', { ascending:false });
+      const { data, error } = await state.bridge.supabase
+        .from('technical_pre_enrollment_audit')
+        .select('*')
+        .order('occurred_at', { ascending: false });
       if (error) throw error;
       state.auditRows = data || [];
     } else {
       try { state.auditRows = JSON.parse(localStorage.getItem(LOCAL_AUDIT_KEY) || '[]').reverse(); } catch { state.auditRows = []; }
     }
     const body = byId('preAuditBody');
-    if (!state.auditRows.length) { body.innerHTML='<tr><td colspan="6">No hay operaciones auditadas.</td></tr>'; return; }
-    body.innerHTML = state.auditRows.map((event,index) => {
-      const code = event.code || `PM-${event.academic_year || event.new_values?.academic_year || ''}-${String(event.sequence_number || event.new_values?.sequence_number || '').padStart(4,'0')}`;
+    if (!body) return;
+    if (!state.auditRows.length) { body.innerHTML = '<tr><td colspan="6">No hay operaciones auditadas.</td></tr>'; return; }
+    body.innerHTML = state.auditRows.map((event, index) => {
+      const code = event.code || `PM-${event.academic_year || event.new_values?.academic_year || ''}-${String(event.sequence_number || event.new_values?.sequence_number || '').padStart(4, '0')}`;
       const actor = event.actor || event.actor_id || 'Cuenta institucional';
       return `<tr><td>${escapeHtml(event.occurred_at || '—')}</td><td><strong>${escapeHtml(code)}</strong></td><td>${escapeHtml(event.operation || '—')}</td><td>${escapeHtml(actor)}</td><td>${escapeHtml(event.reason || '—')}</td><td><button type="button" class="pre-row-action" data-pre-audit-detail="${index}">Ver ficha</button></td></tr>`;
     }).join('');
     body.querySelectorAll('[data-pre-audit-detail]').forEach(button => button.addEventListener('click', () => {
       const event = state.auditRows[Number(button.dataset.preAuditDetail)];
-      byId('preAuditJson').textContent = JSON.stringify({ operation:event.operation, occurred_at:event.occurred_at, actor:event.actor || event.actor_id, reason:event.reason, old_values:event.old_values || null, new_values:event.new_values || null }, null, 2);
+      byId('preAuditJson').textContent = JSON.stringify({
+        operation: event.operation,
+        occurred_at: event.occurred_at,
+        actor: event.actor || event.actor_id,
+        reason: event.reason,
+        old_values: event.old_values || null,
+        new_values: event.new_values || null,
+      }, null, 2);
       byId('preAuditDetailModal').hidden = false;
     }));
   }
+
   function renderCancellations() {
-    const rows = state.rows.filter(row => row.status === 'ANULADA').sort((a,b) => String(b.cancelled_at || '').localeCompare(String(a.cancelled_at || '')));
     const body = byId('preCancellationsBody');
+    if (!body) return;
+    const rows = state.rows.filter(row => row.status === 'ANULADA').sort((a, b) => String(b.cancelled_at || '').localeCompare(String(a.cancelled_at || '')));
     if (!rows.length) { body.innerHTML = '<tr><td colspan="8" class="pre-empty">No hay pre-matrículas anuladas.</td></tr>'; return; }
     const cell = value => `<td>${escapeHtml(value || '—')}</td>`;
     body.innerHTML = rows.map(row => `<tr>${cell(formatCode(row))}${cell(fullName(row))}${cell(row.specialty_course)}${cell(row.shift_name)}${cell(row.cancelled_at ? new Date(row.cancelled_at).toLocaleString('es-NI') : '')}${cell(row.cancellation_reason)}${cell(row.cancelled_by_name || row.cancelled_by)}${cell(row.previous_status ? statusLabel(row.previous_status) : '')}</tr>`).join('');
   }
+
   function applyRoleVisibility() {
-    document.querySelectorAll('[data-module]').forEach(el => { el.hidden = !state.permissions?.nav?.includes(el.dataset.module); });
+    document.querySelectorAll('[data-module]').forEach(el => {
+      el.hidden = !state.permissions?.nav?.includes(el.dataset.module);
+    });
     const writable = canRegister();
     const officialName = resolveOfficialName(state.profile);
-    byId('preNew').disabled = !writable;
-    byId('preSave').disabled = !writable;
-    byId('prePanelUser').textContent = officialName;
+    if (byId('preNew')) byId('preNew').disabled = !writable;
+    if (byId('preSave')) byId('preSave').disabled = !writable;
+    if (byId('prePanelUser')) byId('prePanelUser').textContent = officialName;
     const emailEl = byId('prePanelEmail');
     const emailRow = byId('prePanelEmailRow');
     if (emailEl && emailRow) {
@@ -477,26 +1224,33 @@
         emailRow.hidden = true;
       }
     }
-    byId('preUserName').textContent = officialName;
-    byId('preUserRole').textContent = state.permissions?.label || state.profile?.role || '—';
-    byId('preUserAvatar').textContent = window.CLMAuth?.getInitials(officialName) || 'US';
-    byId('preSheetCode').textContent = makePreSheetCode(state.profile);
+    if (byId('preUserName')) byId('preUserName').textContent = officialName;
+    if (byId('preUserRole')) byId('preUserRole').textContent = state.permissions?.label || state.profile?.role || '—';
+    if (byId('preUserAvatar')) byId('preUserAvatar').textContent = window.CLMAuth?.getInitials(officialName) || 'US';
+    if (byId('preSheetCode')) byId('preSheetCode').textContent = makePreSheetCode(state.profile);
   }
+
   async function init(bridge = null) {
     if (state.initialized) return;
     state.initialized = true;
     state.bridge = bridge;
     const localProfile = window.CLMAuth?.readLocalSession?.();
     if (bridge?.supabase && bridge.isSupabaseConfigured) {
-      const { data:{session} } = await bridge.supabase.auth.getSession();
+      const { data: { session } } = await bridge.supabase.auth.getSession();
       if (session) {
-        const { data:profileData, error:profileError } = await bridge.supabase.rpc('technical_pre_enrollment_session_profile');
+        const { data: profileData, error: profileError } = await bridge.supabase.rpc('technical_pre_enrollment_session_profile');
         const profile = Array.isArray(profileData) ? profileData[0] : profileData;
         if (profileError || !profile || profile.user_id !== session.user.id) {
           feedback('La cuenta no tiene un perfil activo para Prematrícula Técnica. Consulte al administrador.', 'error');
           return;
         }
-        state.profile = { id:profile.user_id,email:profile.email,full_name:profile.full_name,role:profile.role,active:true };
+        state.profile = {
+          id: profile.user_id,
+          email: profile.email,
+          full_name: profile.full_name,
+          role: profile.role,
+          active: true,
+        };
         state.mode = 'supabase';
         await window.CLMAuth?.syncUserPermissionsFromSupabase?.(bridge.supabase, state.profile);
       }
@@ -504,21 +1258,36 @@
     if (!state.profile) { state.profile = localProfile; state.mode = 'local'; }
     if (!state.profile) { window.location.replace('login.html'); return; }
     state.permissions = window.CLMAuth?.getPermissionsForUser(state.profile) || {};
-    if (!state.permissions.nav?.includes('prematriculas') || !state.permissions.consultPreEnrollments) { window.location.replace('index.html'); return; }
+    if (!state.permissions.nav?.includes('prematriculas') || !state.permissions.consultPreEnrollments) {
+      window.location.replace('index.html');
+      return;
+    }
+
     initializeTechnicalOfferControls();
+    setupSheetCombos();
     applyRoleVisibility();
+
     const status = byId('preConnectionStatus');
-    status.textContent = state.mode === 'supabase' ? 'En tiempo real · Prematrícula Técnica' : 'Modo local · Prematrícula Técnica';
-    status.classList.toggle('is-online', state.mode === 'supabase');
-    byId('attending_staff_name').value = resolveOfficialName(state.profile);
-    byId('application_date').value = localDate();
-    byId('application_date_print').value = localDate();
+    if (status) {
+      status.textContent = state.mode === 'supabase' ? '● Conectado a Supabase' : 'Modo local · Prematrícula Técnica';
+      status.classList.toggle('is-online', state.mode === 'supabase');
+      status.classList.toggle('online', state.mode === 'supabase');
+    }
+
+    if (byId('attending_staff_name')) byId('attending_staff_name').value = resolveOfficialName(state.profile);
+    if (byId('application_date')) byId('application_date').value = localDate();
+    if (byId('application_date_print')) byId('application_date_print').value = localDate();
+    if (byId('campus_classroom') && !clean(byId('campus_classroom').value)) {
+      byId('campus_classroom').value = DEFAULT_CAMPUS;
+    }
     setCurrent(null);
+
     await loadRows().catch(error => feedback(`No se pudo cargar el registro: ${error.message || error}`, 'error'));
+
     const standaloneView = document.body.dataset.preView;
     if (standaloneView) {
-      document.querySelector('.pre-page')?.setAttribute('hidden','');
-      const targetId = { dashboard:'preDashboardModal', registro:'preRegistryModal', anulaciones:'preCancellationsModal' }[standaloneView];
+      document.querySelector('.pre-page')?.setAttribute('hidden', '');
+      const targetId = { dashboard: 'preDashboardModal', registro: 'preRegistryModal', anulaciones: 'preCancellationsModal' }[standaloneView];
       const targetEl = targetId ? byId(targetId) : null;
       const mainContent = document.querySelector('.main-content');
       if (targetEl) {
@@ -530,11 +1299,19 @@
         targetEl.hidden = false;
         targetEl.classList.add('pre-page-view');
       }
-      const viewTitle = ({ dashboard:'Dashboard de Prematrícula', registro:'Registro general de pre-matrículas', anulaciones:'Anulaciones de pre-matrícula' }[standaloneView] || 'Prematrícula Técnica');
+      const viewTitle = ({
+        dashboard: 'Dashboard de Prematrícula',
+        registro: 'Registro general de pre-matrículas',
+        anulaciones: 'Anulaciones de pre-matrícula',
+      }[standaloneView] || 'Prematrícula Técnica');
       document.title = `${viewTitle} · Prematrícula Técnica`;
-      document.querySelector('.topbar h1').textContent = viewTitle;
-      document.querySelector('.topbar .breadcrumb').textContent = `Formación técnica / ${viewTitle}`;
-      document.querySelectorAll('.pre-subnav').forEach(link => link.classList.toggle('active', link.id === ({ dashboard:'preDashboardNav', registro:'preRegistryNav', anulaciones:'preCancellationsNav' }[standaloneView])));
+      const topH1 = document.querySelector('.topbar h1');
+      if (topH1) topH1.textContent = viewTitle;
+      const topBreadcrumb = document.querySelector('.topbar .breadcrumb');
+      if (topBreadcrumb) topBreadcrumb.textContent = `Formación técnica / ${viewTitle}`;
+      document.querySelectorAll('.pre-subnav').forEach(link => {
+        link.classList.toggle('active', link.id === ({ dashboard: 'preDashboardNav', registro: 'preRegistryNav', anulaciones: 'preCancellationsNav' }[standaloneView]));
+      });
     } else {
       const params = new URLSearchParams(window.location.search);
       const loadId = params.get('cargar');
@@ -548,10 +1325,20 @@
         }
       }
     }
-    byId('preNew').addEventListener('click', resetForm);
-    byId('preSave').addEventListener('click', async () => {
+
+    ['phone', 'home_phone', 'emergency_contact_phone'].forEach(id => {
+      byId(id)?.addEventListener('input', syncFollowupContactPhone);
+      byId(id)?.addEventListener('change', syncFollowupContactPhone);
+    });
+
+    ['application_date', 'birth_date', 'tentative_start_date', 'specialty_course'].forEach(id => {
+      byId(id)?.addEventListener('change', syncPrintMirrors);
+    });
+
+    byId('preNew')?.addEventListener('click', resetForm);
+    byId('preSave')?.addEventListener('click', async () => {
       if (!canRegister() && !state.current) return feedback('Su rol no permite crear pre-matrículas.', 'error');
-      if (!byId('preForm').reportValidity()) return;
+      if (byId('preForm') && !byId('preForm').reportValidity()) return;
       try {
         const payload = collectForm();
         if (!state.current) await afterWrite(await createRecord(payload), 'Pre-matrícula guardada');
@@ -561,61 +1348,115 @@
           byId('preReason').value = '';
           byId('preReasonModal').hidden = false;
         }
-      } catch (error) { feedback(`No se pudo guardar: ${error.message || error}`, 'error'); }
+      } catch (error) {
+        feedback(`No se pudo guardar: ${error.message || error}`, 'error');
+      }
     });
-    byId('preReasonConfirm').addEventListener('click', async () => {
+
+    byId('preReasonConfirm')?.addEventListener('click', async () => {
       const reason = clean(byId('preReason').value);
       if (reason.length < 5) return feedback('El motivo de actualización debe tener al menos 5 caracteres.', 'warning');
-      try { const row = await updateRecord(state.pendingEdit, reason); byId('preReasonModal').hidden = true; state.pendingEdit = null; await afterWrite(row,'Pre-matrícula actualizada'); }
-      catch (error) { feedback(`No se pudo actualizar: ${error.message || error}`, 'error'); }
+      try {
+        const row = await updateRecord(state.pendingEdit, reason);
+        byId('preReasonModal').hidden = true;
+        state.pendingEdit = null;
+        await afterWrite(row, 'Pre-matrícula actualizada');
+      } catch (error) {
+        feedback(`No se pudo actualizar: ${error.message || error}`, 'error');
+      }
     });
-    byId('preReasonBack').addEventListener('click', () => { byId('preReasonModal').hidden = true; state.pendingEdit = null; });
-    byId('preCancel').addEventListener('click', () => { if (!state.current || !canCancel(state.current)) return; byId('preCancelReason').value=''; byId('preCancelModal').hidden=false; });
-    byId('preCancelBack').addEventListener('click', () => { byId('preCancelModal').hidden=true; });
-    byId('preCancelConfirm').addEventListener('click', async () => {
-      const reason=clean(byId('preCancelReason').value);
-      if (reason.length<5) return feedback('El motivo de anulación debe tener al menos 5 caracteres.','warning');
-      try { const row=await cancelRecord(reason); byId('preCancelModal').hidden=true; await afterWrite(row,'Pre-matrícula anulada y conservada en auditoría'); }
-      catch(error) { feedback(`No se pudo anular: ${error.message || error}`,'error'); }
+    byId('preReasonBack')?.addEventListener('click', () => { byId('preReasonModal').hidden = true; state.pendingEdit = null; });
+
+    byId('preCancel')?.addEventListener('click', () => {
+      if (!state.current || !canCancel(state.current)) return;
+      byId('preCancelReason').value = '';
+      byId('preCancelModal').hidden = false;
     });
-    byId('preRecover').addEventListener('click', () => {
-      const row=findRecord(byId('preSearch').value);
-      if (!row) return feedback('No se encontró una pre-matrícula con ese código, identificación o nombre.','warning');
+    byId('preCancelBack')?.addEventListener('click', () => { byId('preCancelModal').hidden = true; });
+    byId('preCancelConfirm')?.addEventListener('click', async () => {
+      const reason = clean(byId('preCancelReason').value);
+      if (reason.length < 5) return feedback('El motivo de anulación debe tener al menos 5 caracteres.', 'warning');
+      try {
+        const row = await cancelRecord(reason);
+        byId('preCancelModal').hidden = true;
+        await afterWrite(row, 'Pre-matrícula anulada y conservada en auditoría');
+      } catch (error) {
+        feedback(`No se pudo anular: ${error.message || error}`, 'error');
+      }
+    });
+
+    byId('preRecover')?.addEventListener('click', () => {
+      const row = findRecord(byId('preSearch')?.value);
+      if (!row) return feedback('No se encontró una pre-matrícula con ese código, identificación o nombre.', 'warning');
       populate(row);
     });
-    byId('preSearch').addEventListener('keydown', e => { if (e.key==='Enter') { e.preventDefault(); byId('preRecover').click(); } });
-    const openGeneralRegister = () => { byId('preRegistryModal').hidden=false; renderRows(); };
-    byId('preOpenList').addEventListener('click', () => { window.location.href='prematricula-registro.html'; });
-    byId('preRegistryNav').addEventListener('click', event => { event.preventDefault(); window.location.href='prematricula-registro.html'; });
-    byId('preDashboardNav').addEventListener('click', event => { event.preventDefault(); window.location.href='prematricula-dashboard.html'; });
-    byId('preDashboardClose').addEventListener('click', () => { if (document.body.dataset.preView) window.location.href='prematriculas.html'; else byId('preDashboardModal').hidden=true; });
-    byId('preDashboardModal').addEventListener('click', event => { if (event.target === byId('preDashboardModal')) byId('preDashboardModal').hidden=true; });
-    byId('preDashboardRefresh').addEventListener('click', () => loadRows().catch(error => feedback(`No se pudo actualizar el dashboard: ${error.message || error}`,'error')));
-    byId('preCancellationsNav').addEventListener('click', event => { event.preventDefault(); window.location.href='prematricula-anulaciones.html'; });
-    byId('preCancellationsRefresh').addEventListener('click', () => loadRows().then(renderCancellations).catch(error => feedback(`No se pudo actualizar anulaciones: ${error.message || error}`,'error')));
-    byId('preCancellationsClose').addEventListener('click', () => { if (document.body.dataset.preView) window.location.href='prematriculas.html'; else byId('preCancellationsModal').hidden=true; });
-    byId('preCancellationsModal').addEventListener('click', event => { if (event.target===byId('preCancellationsModal')) byId('preCancellationsModal').hidden=true; });    byId('preCloseList').addEventListener('click', () => { if (document.body.dataset.preView) window.location.href='prematriculas.html'; else byId('preRegistryModal').hidden=true; });
-    byId('preCloseListBottom').addEventListener('click', () => { if (document.body.dataset.preView) window.location.href='prematriculas.html'; else byId('preRegistryModal').hidden=true; });
-    byId('preRegistryModal').addEventListener('click', e => { if (e.target===byId('preRegistryModal')) byId('preRegistryModal').hidden=true; });
-    byId('preListSearch').addEventListener('input', renderRows);
-    byId('preListStatus').addEventListener('change', renderRows);
-    byId('preRefresh').addEventListener('click', () => loadRows().catch(error => feedback(`No se pudo actualizar: ${error.message || error}`,'error')));
-    byId('preExport').addEventListener('click', exportCsv);
-    byId('preOpenAudit').hidden = !state.permissions?.viewPreEnrollmentAudit;
-    byId('preOpenAudit').addEventListener('click', async () => {
+    byId('preSearch')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); byId('preRecover')?.click(); }
+    });
+
+    byId('preOpenList')?.addEventListener('click', () => { window.location.href = 'prematricula-registro.html'; });
+    byId('preRegistryNav')?.addEventListener('click', event => { event.preventDefault(); window.location.href = 'prematricula-registro.html'; });
+    byId('preDashboardNav')?.addEventListener('click', event => { event.preventDefault(); window.location.href = 'prematricula-dashboard.html'; });
+    byId('preDashboardClose')?.addEventListener('click', () => {
+      if (document.body.dataset.preView) window.location.href = 'prematriculas.html';
+      else byId('preDashboardModal').hidden = true;
+    });
+    byId('preDashboardModal')?.addEventListener('click', event => {
+      if (event.target === byId('preDashboardModal')) byId('preDashboardModal').hidden = true;
+    });
+    byId('preDashboardRefresh')?.addEventListener('click', () => loadRows().catch(error => feedback(`No se pudo actualizar el dashboard: ${error.message || error}`, 'error')));
+    byId('preCancellationsNav')?.addEventListener('click', event => { event.preventDefault(); window.location.href = 'prematricula-anulaciones.html'; });
+    byId('preCancellationsRefresh')?.addEventListener('click', () => loadRows().then(renderCancellations).catch(error => feedback(`No se pudo actualizar anulaciones: ${error.message || error}`, 'error')));
+    byId('preCancellationsClose')?.addEventListener('click', () => {
+      if (document.body.dataset.preView) window.location.href = 'prematriculas.html';
+      else byId('preCancellationsModal').hidden = true;
+    });
+    byId('preCancellationsModal')?.addEventListener('click', event => {
+      if (event.target === byId('preCancellationsModal')) byId('preCancellationsModal').hidden = true;
+    });
+    byId('preCloseList')?.addEventListener('click', () => {
+      if (document.body.dataset.preView) window.location.href = 'prematriculas.html';
+      else byId('preRegistryModal').hidden = true;
+    });
+    byId('preCloseListBottom')?.addEventListener('click', () => {
+      if (document.body.dataset.preView) window.location.href = 'prematriculas.html';
+      else byId('preRegistryModal').hidden = true;
+    });
+    byId('preRegistryModal')?.addEventListener('click', e => {
+      if (e.target === byId('preRegistryModal')) byId('preRegistryModal').hidden = true;
+    });
+    byId('preListSearch')?.addEventListener('input', renderRows);
+    byId('preListStatus')?.addEventListener('change', renderRows);
+    byId('preRefresh')?.addEventListener('click', () => loadRows().catch(error => feedback(`No se pudo actualizar: ${error.message || error}`, 'error')));
+    byId('preExport')?.addEventListener('click', exportCsv);
+    if (byId('preOpenAudit')) byId('preOpenAudit').hidden = !state.permissions?.viewPreEnrollmentAudit;
+    byId('preOpenAudit')?.addEventListener('click', async () => {
       try { await loadAudit(); byId('preAuditModal').hidden = false; }
       catch (error) { feedback(`No se pudo abrir la auditoría: ${error.message || error}`, 'error'); }
     });
-    byId('preCloseAudit').addEventListener('click', () => { byId('preAuditModal').hidden = true; });
-    byId('preAuditModal').addEventListener('click', e => { if (e.target===byId('preAuditModal')) byId('preAuditModal').hidden=true; });
-    byId('preCloseAuditDetail').addEventListener('click', () => { byId('preAuditDetailModal').hidden=true; });
-    byId('preAuditDetailModal').addEventListener('click', e => { if (e.target===byId('preAuditDetailModal')) byId('preAuditDetailModal').hidden=true; });
-    byId('prePrint').addEventListener('click', () => { if (!state.current && !byId('preForm').reportValidity()) return; window.print(); });
-    window.addEventListener('beforeprint', () => {
-      const printedAt = new Intl.DateTimeFormat('es-NI', { dateStyle:'short', timeStyle:'short' }).format(new Date());
-      byId('prePrintFooter').textContent = `IMPRESO POR: ${state.profile?.full_name || state.profile?.email || 'USUARIO'}  |  FECHA Y HORA: ${printedAt}`;
+    byId('preCloseAudit')?.addEventListener('click', () => { byId('preAuditModal').hidden = true; });
+    byId('preAuditModal')?.addEventListener('click', e => { if (e.target === byId('preAuditModal')) byId('preAuditModal').hidden = true; });
+    byId('preCloseAuditDetail')?.addEventListener('click', () => { byId('preAuditDetailModal').hidden = true; });
+    byId('preAuditDetailModal')?.addEventListener('click', e => { if (e.target === byId('preAuditDetailModal')) byId('preAuditDetailModal').hidden = true; });
+
+    byId('prePrint')?.addEventListener('click', () => {
+      if (!state.current && byId('preForm') && !byId('preForm').reportValidity()) return;
+      syncPrintMirrors();
+      window.print();
     });
-    byId('preLogout').addEventListener('click', async () => {
+    window.addEventListener('beforeprint', () => {
+      syncPrintMirrors();
+      const printedAt = formatDateTimeEs(new Date().toISOString());
+      const cur = state.current;
+      const savedPart = cur?.sequence_number
+        ? `GUARDADO POR: ${cur.attending_staff_name || resolveOfficialName(state.profile)} (${formatDateTimeEs(cur.updated_at || cur.created_at)})  |  `
+        : '';
+      if (byId('prePrintFooter')) {
+        byId('prePrintFooter').textContent = `${savedPart}IMPRESO POR: ${resolveOfficialName(state.profile)}  |  FECHA Y HORA: ${printedAt}`;
+      }
+    });
+
+    byId('preLogout')?.addEventListener('click', async () => {
       window.CLMAuth?.releaseActiveSession?.(state.profile?.email, 'Sesión finalizada manualmente');
       if (state.mode === 'supabase' && state.bridge?.supabase && state.profile?.id) {
         try {
@@ -625,25 +1466,40 @@
             .eq('user_id', state.profile.id);
         } catch {}
       }
-      try { if (state.mode==='supabase') await state.bridge.supabase.auth.signOut(); } catch {}
-      window.CLMAuth?.clearLocalSession?.(); window.location.replace('login.html');
+      try { if (state.mode === 'supabase') await state.bridge.supabase.auth.signOut(); } catch {}
+      window.CLMAuth?.clearLocalSession?.();
+      window.location.replace('login.html');
     });
-    byId('technical_sector').addEventListener('change', () => renderSpecialties());
-    byId('application_date').addEventListener('change', () => { byId('application_date_print').value = byId('application_date').value; });
-    byId('training_type').addEventListener('change', () => renderSpecialties());
-    byId('shift_name').addEventListener('change', updateSchedule);
-    byId('modality').addEventListener('change', () => {
-      if (byId('modality').value === 'VIRTUAL') { byId('shift_name').value = ''; byId('preferred_schedule').value = ''; }
-      else updateSchedule();
+
+    byId('technical_sector')?.addEventListener('change', () => renderSpecialties());
+    byId('application_date')?.addEventListener('change', () => {
+      if (byId('application_date_print')) byId('application_date_print').value = byId('application_date').value;
+      syncPrintMirrors();
     });
+    byId('training_type')?.addEventListener('change', () => renderSpecialties());
+    byId('shift_name')?.addEventListener('change', updateSchedule);
+    byId('modality')?.addEventListener('change', () => {
+      if (normalizeUpper(byId('modality').value) === 'VIRTUAL') {
+        if (byId('shift_name')) byId('shift_name').value = '';
+        if (byId('preferred_schedule')) byId('preferred_schedule').value = '';
+      } else {
+        updateSchedule();
+      }
+    });
+
     renderSpecialties();
     updateSchedule();
+    syncPrintMirrors();
+
     if (typeof BroadcastChannel !== 'undefined') {
       state.channel = new BroadcastChannel(CHANNEL_NAME);
-      state.channel.addEventListener('message', () => loadRows().catch(()=>{}));
+      state.channel.addEventListener('message', () => loadRows().catch(() => {}));
     }
-    window.addEventListener('storage', event => { if (!event.key || event.key===LOCAL_ROWS_KEY) loadRows().catch(()=>{}); });
+    window.addEventListener('storage', event => {
+      if (!event.key || event.key === LOCAL_ROWS_KEY) loadRows().catch(() => {});
+    });
   }
+
   window.__PREMATRICULAS_TECH_BOOT__ = init;
   const fallbackInitPre = () => {
     if (!window.__PREMATRICULAS_TECH_BRIDGE__) init();
@@ -654,22 +1510,3 @@
     queueMicrotask(fallbackInitPre);
   }
 })();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

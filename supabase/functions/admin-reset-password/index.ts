@@ -28,7 +28,8 @@ Deno.serve(async request => {
   const { data: { user }, error: authError } = await callerClient.auth.getUser(token);
   if (authError || !user) return Response.json({ error: 'Invalid session' }, { status: 401, headers: cors });
 
-  const { data: caller, error: profileError } = await callerClient
+  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data: caller, error: profileError } = await admin
     .from('profiles')
     .select('role,active')
     .eq('id', user.id)
@@ -47,7 +48,6 @@ Deno.serve(async request => {
     return Response.json({ error: 'Invalid userId or password (min 8 chars)' }, { status: 400, headers: cors });
   }
 
-  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: target, error: targetError } = await admin
     .from('profiles')
     .select('id,email,role')

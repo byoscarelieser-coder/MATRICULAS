@@ -19,7 +19,8 @@ Deno.serve(async request => {
   const callerClient = createClient(url, anon, { global: { headers: { Authorization: `Bearer ${token}` } } });
   const { data: { user }, error: authError } = await callerClient.auth.getUser(token);
   if (authError || !user) return Response.json({ error: 'Invalid session' }, { status: 401, headers: cors });
-  const { data: caller, error: profileError } = await callerClient.from('profiles').select('role,active').eq('id', user.id).maybeSingle();
+  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data: caller, error: profileError } = await admin.from('profiles').select('role,active').eq('id', user.id).maybeSingle();
   if (profileError || !caller?.active || !['SUPERADMINISTRADOR', 'ADMINISTRADOR'].includes(caller.role)) {
     return Response.json({ error: 'Insufficient permissions' }, { status: 403, headers: cors });
   }
@@ -48,7 +49,6 @@ Deno.serve(async request => {
     return Response.json({ error: 'Invalid account details, username, role, or password (min 8 chars)' }, { status: 400, headers: cors });
   }
 
-  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data, error: createError } = await admin.auth.admin.createUser({
     email,
     password,

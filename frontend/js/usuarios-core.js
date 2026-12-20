@@ -265,15 +265,17 @@
       confirmPasswordResetBtn.disabled = true;
       showMessage(passwordMessage, 'Actualizando contraseña en el servidor…', 'warning');
 
-      const { error } = await state.supabase.functions.invoke('admin-reset-password', {
+      const { data: fnData, error } = await state.supabase.functions.invoke('admin-reset-password', {
         body: { userId: targetUser.id, email: targetUser.email, password: newPassword },
       });
       confirmPasswordResetBtn.disabled = false;
 
-      if (error) {
+      if (error || fnData?.error) {
+        let detail = fnData?.error || error?.message || '';
+        try { const bodyErr = await error?.context?.json?.(); if (bodyErr?.error) detail = bodyErr.error; } catch {}
         showMessage(
           passwordMessage,
-          'No se pudo actualizar la contraseña. Verifique que la función segura admin-reset-password esté desplegada.',
+          detail ? `No se pudo actualizar la contraseña: ${detail}` : 'No se pudo actualizar la contraseña. Verifique la conexión con Supabase.',
           'error'
         );
         return;
@@ -307,15 +309,17 @@
       confirmDeleteBtn.disabled = true;
       showMessage(deleteUserMessage, 'Eliminando cuenta de usuario…', 'warning');
 
-      const { error } = await state.supabase.functions.invoke('admin-delete-user', {
+      const { data: fnData, error } = await state.supabase.functions.invoke('admin-delete-user', {
         body: { userId: targetUser.id, email: targetUser.email },
       });
       confirmDeleteBtn.disabled = false;
 
-      if (error) {
+      if (error || fnData?.error) {
+        let detail = fnData?.error || error?.message || '';
+        try { const bodyErr = await error?.context?.json?.(); if (bodyErr?.error) detail = bodyErr.error; } catch {}
         showMessage(
           deleteUserMessage,
-          'No se pudo eliminar desde el servidor (verifique si la función admin-delete-user está desplegada o si el usuario posee historial; en ese caso use "Desactivar").',
+          detail || 'No se pudo eliminar desde el servidor (si el usuario posee historial, use "Desactivar").',
           'error'
         );
         return;
@@ -413,15 +417,18 @@
       }
 
       button.disabled = true;
-      const { error } = await state.supabase.functions.invoke('admin-create-user', {
+      showMessage(createUserMessage, 'Creando usuario en Supabase…', 'warning');
+      const { data: fnData, error } = await state.supabase.functions.invoke('admin-create-user', {
         body: { fullName, username, email, role, password },
       });
       button.disabled = false;
 
-      if (error) {
+      if (error || fnData?.error) {
+        let detail = fnData?.error || error?.message || '';
+        try { const bodyErr = await error?.context?.json?.(); if (bodyErr?.error) detail = bodyErr.error; } catch {}
         showMessage(
           createUserMessage,
-          'No se pudo crear la cuenta. Verifique que el usuario y correo no estén duplicados y que la función admin-create-user esté desplegada.',
+          detail ? `No se pudo crear la cuenta: ${detail}` : 'No se pudo crear la cuenta. Verifique que el usuario y correo no estén duplicados.',
           'error'
         );
         return;

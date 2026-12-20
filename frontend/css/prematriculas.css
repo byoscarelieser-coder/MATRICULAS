@@ -86,46 +86,77 @@
 @media(max-width:700px) { .pre-dashboard-kpis { grid-template-columns:repeat(3,minmax(90px,1fr)); }.pre-dashboard-block .pre-table-wrap { overflow:auto; } }
 @media(max-width:980px) { .pre-layout { grid-template-columns:1fr; }.pre-control { position:static; grid-row:1; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }.pre-session-card,.pre-search,.pre-feedback { grid-column:1/-1; } }
 @media(max-width:620px) { .pre-intro { align-items:flex-start; flex-direction:column; padding:18px; }.pre-fields,.pre-documents { grid-template-columns:1fr; }.pre-span-2 { grid-column:auto; }.pre-control { grid-template-columns:1fr; }.pre-session-card,.pre-search,.pre-feedback { grid-column:auto; }.pre-list-tools { grid-template-columns:1fr; }.pre-modal { padding:13px; } }
-@media print { body { background:#fff; }.pre-page { padding:0; }.pre-intro { margin-bottom:8px; padding:10px 14px; }.pre-intro h2 { font-size:18px; }.pre-layout { display:block; }.pre-form { gap:8px; }.pre-section { padding:11px 13px; box-shadow:none; break-inside:avoid; }.pre-section>header { margin-bottom:9px; padding-bottom:7px; }.pre-fields { gap:7px; }.pre-fields input,.pre-fields select,.pre-fields textarea { min-height:25px; padding:4px 6px; border-color:#ccd5df; }.pre-documents { gap:5px; }.pre-documents label { padding:6px; }.pre-provisional-note { margin-top:8px; padding:8px; }.pre-signatures { gap:35px; padding:24px 15px 0; }.clm-copyright-footer { display:none!important; } }
+/* Nota provisional dentro de la Sección VI en la hoja oficial de Pre-Matrícula */
+.pre-sheet-provisional-note {
+  margin: 6px 0 0;
+  padding: 7px 9px;
+  border: 1px solid #d9b468;
+  border-left: 3px solid #d97706;
+  border-radius: 3px;
+  background: #fffbeb;
+  color: #451a03;
+  font-size: 7.4pt;
+  line-height: 1.32;
+  text-align: justify;
+}
 
-.pre-print-header { display:none; }
-.pre-print-footer { display:none; }
+body.pre-sheet-mode .pre-print-footer,
+body.pre-sheet-mode .sheet-audit-footer {
+  display: block;
+}
+
+body.pre-sheet-mode .panel-log-box.is-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+body.pre-sheet-mode .panel-log-box.is-success {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+body.pre-sheet-mode .panel-log-box.is-warning {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+@media print {
+  body.pre-sheet-mode {
+    background: #fff !important;
+  }
+  body.pre-sheet-mode .pre-sheet-provisional-note {
+    margin: 4px 0 0 !important;
+    padding: 4px 6px !important;
+    border: 1px solid #94a3b8 !important;
+    border-left: 2.5px solid #1e3a5f !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 6.4pt !important;
+    line-height: 1.22 !important;
+  }
+  body.pre-sheet-mode #preForm {
+    display: block !important;
+  }
+  body.pre-sheet-mode .sheet-audit-footer {
+    display: block !important;
+  }
+}
+
+body:not(.pre-sheet-mode) .pre-print-header { display:none; }
+body:not(.pre-sheet-mode) .pre-print-footer { display:none; }
 .pre-state-panel { min-height:37px; padding:8px 10px; border:1px solid #d3deea; border-radius:7px; color:#20344a; background:#f8fafc; font-size:12px; }
 @media print {
-  @page { size: letter portrait; margin: 0.38in 0.42in; }
-  html,body { height:auto!important; min-height:0!important; overflow:visible!important; background:#fff!important; color:#111827!important; font-family:Arial,sans-serif!important; font-size:8pt!important; }
-  body { display:block!important; }
-  .app-layout,.main-content,.page-content,.pre-page,.pre-layout { display:block!important; width:100%!important; min-height:0!important; max-width:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
-  .no-print,.pre-intro,.pre-control { display:none!important; }
-  #preForm { display:grid!important; gap:5px!important; width:100%!important; }
-  .pre-print-header { display:grid!important; justify-items:center; gap:2px; padding:0 0 5px; border-bottom:2px solid #36537c; text-align:center; }
-  .pre-print-header h2 { margin:0 0 1px; color:#173b66; font-size:15pt; letter-spacing:.45px; }
-  .pre-print-header>strong { font-size:9pt; }
-  .pre-print-header>span { font-size:8pt; font-style:italic; }
-  .pre-print-meta { display:grid; grid-template-columns:1fr 1fr; width:100%; gap:8px; margin-top:5px; }
-  .pre-print-meta label { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:5px; padding:4px 6px; border:1px solid #98a7ba; color:#173b66; font-size:7pt; font-weight:700; text-align:left; }
-  .pre-print-meta input { min-width:0; border:0!important; padding:0!important; text-align:center; color:#111827!important; font-weight:700; }
-  .pre-section { padding:5px 7px!important; border:1px solid #aebccc!important; border-radius:0!important; box-shadow:none!important; break-inside:avoid; }
-  .pre-section>header { margin:0 0 4px!important; padding:0 0 3px!important; border-bottom:1px solid #c8d2df!important; }
-  .pre-section>header>span { display:none!important; }
-  .pre-section h3 { margin:0!important; color:#173b66!important; font-size:8pt!important; font-weight:800!important; text-transform:uppercase; }
-  .pre-section header p { display:none!important; }
-  .pre-fields { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:3px 6px!important; }
-  .pre-fields label { grid-template-columns: minmax(82px,34%) minmax(0,1fr); align-items:center; gap:4px!important; min-height:21px; padding:2px 3px; border:1px solid #d2d9e2; }
-  .pre-fields label>span { color:#263d57!important; font-size:6.5pt!important; font-weight:700!important; text-transform:uppercase; line-height:1.05; }
-  .pre-fields input,.pre-fields select,.pre-fields textarea { min-height:14px!important; height:auto!important; padding:1px 2px!important; border:0!important; border-radius:0!important; outline:0!important; box-shadow:none!important; background:transparent!important; color:#111827!important; font:7pt Arial,sans-serif!important; }
-  .pre-fields textarea { min-height:23px!important; }
-  .pre-span-2 { grid-column:1/-1!important; }
-  .pre-documents { grid-template-columns:1fr 1fr!important; gap:3px 8px!important; }
-  .pre-documents label { padding:2px 3px!important; border:0!important; border-radius:0!important; color:#172b41!important; font-size:7pt!important; }
-  .pre-documents input { width:10px; height:10px; }
-  .pre-provisional-note { margin:0!important; padding:5px 6px!important; border:1px solid #8c9bae!important; border-left:3px solid #36537c!important; border-radius:0!important; color:#182536!important; background:#fff!important; font-size:6.8pt!important; line-height:1.25!important; text-align:justify; }
-  .pre-signatures { gap:28px!important; padding:15px 5px 0!important; }
-  .pre-signatures>div { gap:3px!important; color:#1e293b!important; font-size:6.5pt!important; }
-  .pre-signatures span { height:23px!important; }
-  .pre-screen-date { display:none!important; }
-  .pre-print-footer { display:block!important; padding-top:3px; border-top:1px solid #d1d9e2; color:#5c6674; font-size:6pt; text-align:center; }
-  #preDisplayStatus { display:block!important; }
+  body:not(.pre-sheet-mode) .pre-page { padding:0; }
+  body:not(.pre-sheet-mode) .pre-intro { margin-bottom:8px; padding:10px 14px; }
+  body:not(.pre-sheet-mode) .pre-intro h2 { font-size:18px; }
+  body:not(.pre-sheet-mode) .pre-layout { display:block; }
+  body:not(.pre-sheet-mode) .pre-form { gap:8px; }
+  body:not(.pre-sheet-mode) .pre-section { padding:11px 13px; box-shadow:none; break-inside:avoid; }
+  body:not(.pre-sheet-mode) .pre-signatures { gap:35px; padding:24px 15px 0; }
+  .clm-copyright-footer { display:none!important; }
 }
 
 
