@@ -10,15 +10,61 @@
   let bootedMode = null;
   let bootFn = null;
 
-  function applyRoleNavigation(role) {
+  const MODULE_PAGES = {
+    matriculas: 'matriculas.html',
+    prematriculas: 'prematriculas.html',
+    estudiantes: 'estudiantes.html',
+    cursos: 'cursos.html',
+    reportes: 'reportes.html',
+    documentos: 'guia-uso.html',
+    usuarios: 'usuarios.html',
+    permisos: 'permisos.html',
+    auditoria: 'auditoria.html',
+  };
+
+  function applyRoleNavigation(profile) {
     const auth = window.CLMAuth;
-    const perms = auth ? auth.getPermissions(role) : { nav: ['inicio', 'matriculas'] };
+    const perms = auth ? auth.getPermissions(profile) : { nav: ['inicio', 'matriculas'] };
     const allowed = new Set(perms.nav || []);
+
+    // Si al usuario se le deshabilitó "Panel principal" en Permisos, enviarlo directo a su primer módulo activo
+    if (!allowed.has('inicio')) {
+      const firstMod = (perms.nav || []).find(mod => MODULE_PAGES[mod]);
+      if (firstMod) {
+        window.location.replace(MODULE_PAGES[firstMod]);
+        return { redirected: true, isCollaborator: false, perms };
+      }
+    }
 
     document.querySelectorAll('[data-module]').forEach(el => {
       const mod = el.getAttribute('data-module');
       el.hidden = !allowed.has(mod);
     });
+
+    // Vista limpia y enfocada para COLABORADOR: oculta indicadores ejecutivos y muestra solo sus módulos activos
+    const isCollaborator = String(profile?.role || '').toUpperCase() === 'COLABORADOR';
+    const adminSummary = document.getElementById('adminSummarySection');
+    if (adminSummary) adminSummary.hidden = isCollaborator;
+
+    if (isCollaborator) {
+      const topH1 = document.querySelector('.topbar h1');
+      if (topH1) topH1.textContent = 'Mi Espacio de Trabajo';
+      const welcomeH2 = document.querySelector('.welcome h2');
+      if (welcomeH2) welcomeH2.textContent = `Hola, ${profile.full_name || 'Colaborador'}`;
+      const welcomeP = document.querySelector('.welcome p');
+      const sheetCode = auth?.getUserSheetCode?.(profile) || '';
+      if (welcomeP) {
+        welcomeP.textContent = sheetCode
+          ? `Sesión operativa activa · Hoja asignada: ${sheetCode}. Selecciona un módulo habilitado para comenzar.`
+          : 'Selecciona uno de tus módulos habilitados para comenzar a trabajar.';
+      }
+      const modTitle = document.getElementById('modulesHeadingTitle');
+      const modDesc = document.getElementById('modulesHeadingDesc');
+      if (modTitle) modTitle.textContent = 'Tus módulos habilitados';
+      if (modDesc) modDesc.textContent = 'Solo se muestran las áreas autorizadas para tu cuenta.';
+    }
+
+    return { redirected: false, isCollaborator, perms };
   }
 
   function initDashboard() {
@@ -74,7 +120,16 @@
         currentUserEl.textContent = profile.full_name;
         currentRoleEl.textContent = profile.role;
         if (avatarEl && window.CLMAuth) avatarEl.textContent = window.CLMAuth.getInitials(profile.full_name);
-        applyRoleNavigation(profile);
+        const navState = applyRoleNavigation(profile);
+        if (navState.redirected) return;
+
+        if (navState.isCollaborator) {
+          if (status) {
+            status.querySelector('strong').textContent = `Sesión verificada en Supabase · ${profile.full_name}`;
+            status.querySelector('p').textContent = 'Tu acceso muestra únicamente los módulos asignados por Administración. Todas tus operaciones quedan sincronizadas en tiempo real.';
+          }
+          return;
+        }
 
         const counts = await Promise.all([
           state.supabase.from('students').select('*', { count: 'exact', head: true }),
@@ -113,7 +168,16 @@
       currentUserEl.textContent = profile.full_name;
       currentRoleEl.textContent = profile.role;
       if (avatarEl && window.CLMAuth) avatarEl.textContent = window.CLMAuth.getInitials(profile.full_name);
-      applyRoleNavigation(profile);
+      const navState = applyRoleNavigation(profile);
+      if (navState.redirected) return;
+
+      if (navState.isCollaborator) {
+        if (status) {
+          status.querySelector('strong').textContent = `Espacio de trabajo activo: ${profile.full_name}`;
+          status.querySelector('p').textContent = 'Solo se muestran los módulos habilitados para tu usuario.';
+        }
+        return;
+      }
 
       // Mostrar conteo en tiempo real de matrículas activas locales
       const refreshLocalCounts = () => {

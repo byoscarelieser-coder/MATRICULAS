@@ -24,6 +24,19 @@
     const forgotPassword = document.getElementById('forgotPassword');
     const loginButton = document.getElementById('loginButton');
     const postLoginTarget = 'index.html';
+    const resolveLandingPage = profile => {
+      const perms = window.CLMAuth?.getPermissionsForUser?.(profile);
+      const nav = Array.isArray(perms?.nav) ? perms.nav : ['inicio', 'matriculas'];
+      if (nav.includes('inicio')) return postLoginTarget;
+      const map = {
+        matriculas: 'matriculas.html',
+        prematriculas: 'prematriculas.html',
+        estudiantes: 'estudiantes.html',
+        documentos: 'guia-uso.html',
+      };
+      const first = nav.find(m => map[m]);
+      return first ? map[first] : postLoginTarget;
+    };
 
     const state = {
       mode: 'local', // 'supabase' | 'local'
@@ -123,6 +136,7 @@
         } else {
           resetGuard();
           try { await state.supabase.rpc('record_user_last_access'); } catch {}
+          let targetUrl = postLoginTarget;
           try {
             const { data: { user } } = await state.supabase.auth.getUser();
             if (user?.id) {
@@ -133,6 +147,7 @@
                 .maybeSingle();
               if (prof) {
                 await window.CLMAuth?.syncUserPermissionsFromSupabase?.(state.supabase, prof);
+                targetUrl = resolveLandingPage(prof);
                 await state.supabase.from('active_sessions').upsert({
                   user_id: prof.id,
                   email: prof.email,
@@ -148,7 +163,7 @@
               }
             }
           } catch {}
-          window.location.replace(postLoginTarget);
+          window.location.replace(targetUrl);
         }
         return;
       }
@@ -210,7 +225,7 @@
         action: 'INICIO DE SESIÓN',
         detail: `Acceso concedido (${matched.role})`,
       });
-      window.location.replace(postLoginTarget);
+      window.location.replace(resolveLandingPage(matched));
     });
 
     forgotPassword?.addEventListener('click', event => {

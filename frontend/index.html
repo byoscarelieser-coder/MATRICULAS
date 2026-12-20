@@ -68,48 +68,50 @@
                 <div class="year">2027</div>
             </div>
 
-            <div class="section-heading">
-                <div>
-                    <h2>Resumen general</h2>
-                    <p>Los indicadores se habilitarán al conectar la base de datos.</p>
+            <div id="adminSummarySection">
+                <div class="section-heading">
+                    <div>
+                        <h2>Resumen general</h2>
+                        <p>Indicadores institucionales en tiempo real.</p>
+                    </div>
+                    <span class="connection-badge">● Conectando…</span>
                 </div>
-                <span class="connection-badge">● Sin conexión a la base de datos</span>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <span class="stat-icon blue">♙</span>
+                        <p>Estudiantes registrados</p>
+                        <strong id="studentCount">—</strong>
+                        <small>Actualizando…</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-icon cyan">▤</span>
+                        <p>Matrículas realizadas</p>
+                        <strong id="enrollmentCount">—</strong>
+                        <small>Actualizando…</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-icon purple">▣</span>
+                        <p>Cursos disponibles</p>
+                        <strong id="courseCount">—</strong>
+                        <small>Actualizando…</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-icon orange">◷</span>
+                        <p>Cupos disponibles</p>
+                        <strong id="offeringCount">—</strong>
+                        <small>Actualizando…</small>
+                    </article>
+                </div>
             </div>
 
-            <div class="stats-grid">
-                <article class="stat-card">
-                    <span class="stat-icon blue">♙</span>
-                    <p>Estudiantes registrados</p>
-                    <strong id="studentCount">—</strong>
-                    <small>Pendiente de conexión</small>
-                </article>
-
-                <article class="stat-card">
-                    <span class="stat-icon cyan">▤</span>
-                    <p>Matrículas realizadas</p>
-                    <strong id="enrollmentCount">—</strong>
-                    <small>Pendiente de conexión</small>
-                </article>
-
-                <article class="stat-card">
-                    <span class="stat-icon purple">▣</span>
-                    <p>Cursos disponibles</p>
-                    <strong id="courseCount">—</strong>
-                    <small>Pendiente de conexión</small>
-                </article>
-
-                <article class="stat-card">
-                    <span class="stat-icon orange">◷</span>
-                    <p>Cupos disponibles</p>
-                    <strong id="offeringCount">—</strong>
-                    <small>Pendiente de conexión</small>
-                </article>
-            </div>
-
-            <div class="section-heading">
+            <div class="section-heading" id="modulesHeading">
                 <div>
-                    <h2>Módulos del sistema</h2>
-                    <p>Acceso a las principales áreas de gestión.</p>
+                    <h2 id="modulesHeadingTitle">Módulos del sistema</h2>
+                    <p id="modulesHeadingDesc">Acceso a las principales áreas de gestión.</p>
                 </div>
             </div>
 
@@ -167,6 +169,13 @@
                     <h3>Auditoría y Sesiones</h3>
                     <p>Sesiones activas 2027, anulaciones y bitácora de auditoría.</p>
                     <small>Abrir auditoría →</small>
+                </a>
+
+                <a href="guia-uso.html" class="module-card" data-module="documentos" hidden>
+                    <span>▧</span>
+                    <h3>Guía de uso</h3>
+                    <p>Manual operativo paso a paso de Matrículas CLM y Prematrícula Técnica.</p>
+                    <small>Consultar guía →</small>
                 </a>
             </div>
 

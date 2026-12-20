@@ -37,7 +37,7 @@
 
   const SHIFT_SCHEDULES = {
     MATUTINO: '7:00 AM - 12:30 PM',
-    VESPERTINO: '12:00 PM - 6:00 PM',
+    VESPERTINO: '12:30 PM - 6:00 PM',
     'SÁBADO': '7:30 AM - 4:15 PM',
     DOMINGO: '7:30 AM - 4:15 PM',
   };
@@ -645,7 +645,7 @@
       preferred_schedule: () => [
         { value: '', label: '— En blanco —', isBlank: true },
         '7:00 AM - 12:30 PM',
-        '12:00 PM - 6:00 PM',
+        '12:30 PM - 6:00 PM',
         '7:30 AM - 4:15 PM',
       ],
       scholarship_type: () => [
