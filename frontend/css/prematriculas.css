@@ -86,35 +86,22 @@
 @media(max-width:700px) { .pre-dashboard-kpis { grid-template-columns:repeat(3,minmax(90px,1fr)); }.pre-dashboard-block .pre-table-wrap { overflow:auto; } }
 @media(max-width:980px) { .pre-layout { grid-template-columns:1fr; }.pre-control { position:static; grid-row:1; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }.pre-session-card,.pre-search,.pre-feedback { grid-column:1/-1; } }
 @media(max-width:620px) { .pre-intro { align-items:flex-start; flex-direction:column; padding:18px; }.pre-fields,.pre-documents { grid-template-columns:1fr; }.pre-span-2 { grid-column:auto; }.pre-control { grid-template-columns:1fr; }.pre-session-card,.pre-search,.pre-feedback { grid-column:auto; }.pre-list-tools { grid-template-columns:1fr; }.pre-modal { padding:13px; } }
-/* Nota provisional dentro de la Sección VI en la hoja oficial de Pre-Matrícula */
+/* Observaciones con nota provisional integrada y centrada dentro del mismo cuadro */
 body.pre-sheet-mode .sheet-obs-table .obs-cell {
   padding: 0;
 }
 
-body.pre-sheet-mode .sheet-obs-table .sheet-obs-textarea {
-  padding: 6px 8px;
-}
-
-.pre-sheet-provisional-note {
-  display: block;
+body.pre-sheet-mode .pre-obs-textarea {
   width: 100%;
-  max-width: none;
+  min-height: 88px;
+  padding: 10px 16px;
   box-sizing: border-box;
-  margin: 0;
-  padding: 11px 18px;
-  border: 0;
-  border-top: 1.5px solid #d97706;
-  border-radius: 0;
-  background: #fffbeb;
-  color: #451a03;
-  font-size: 9pt;
-  line-height: 1.48;
   text-align: center;
-}
-.pre-sheet-provisional-note strong {
-  color: #92400e;
-  font-size: 9.4pt;
-  letter-spacing: 0.3px;
+  font-size: 9pt;
+  font-weight: 500;
+  line-height: 1.48;
+  color: #1e293b;
+  background: #ffffff;
 }
 
 body.pre-sheet-mode .pre-print-footer,
@@ -147,22 +134,13 @@ body.pre-sheet-mode .panel-log-box.is-warning {
   body.pre-sheet-mode .sheet-obs-table .obs-cell {
     padding: 0 !important;
   }
-  body.pre-sheet-mode .sheet-obs-table .sheet-obs-textarea {
-    padding: 4px 6px !important;
-  }
-  body.pre-sheet-mode .pre-sheet-provisional-note {
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
+  body.pre-sheet-mode .pre-obs-textarea {
+    min-height: 62px !important;
     padding: 6px 10px !important;
-    border: 0 !important;
-    border-top: 1.5px solid #1e3a5f !important;
-    border-radius: 0 !important;
-    background: #ffffff !important;
-    color: #111827 !important;
     font-size: 7.6pt !important;
     line-height: 1.3 !important;
     text-align: center !important;
+    color: #111827 !important;
   }
   body.pre-sheet-mode #preForm {
     display: block !important;

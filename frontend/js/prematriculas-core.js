@@ -5,6 +5,7 @@
   const LOCAL_AUDIT_KEY = 'technical_pre_enrollment_audit_local_v1';
   const CHANNEL_NAME = 'technical_pre_enrollments_live_v1';
   const DEFAULT_CAMPUS = 'CENTRO CULTURAL Y POLITÉCNICO JOSÉ CORONEL URTECHO ¡NO VOLVERÁ EL PASADO!';
+  const DEFAULT_PROVISIONAL_NOTE = 'IMPORTANTE: La pre-matrícula registra el interés del protagonista y constituye una reserva provisional de cupo. La matrícula definitiva está sujeta a disponibilidad, apertura del grupo y cumplimiento de los requisitos establecidos por el centro. El protagonista deberá presentarse en la fecha indicada para formalizar su matrícula; de no hacerlo, la reserva quedará sin efecto y el cupo podrá asignarse a otra persona. Conserve esta ficha en buen estado y preséntela como comprobante. En caso de pérdida o deterioro, solicite al centro la verificación de su registro.';
 
   const TECHNICAL_OFFER = {
     'COMERCIO Y SERVICIO': {
@@ -373,6 +374,9 @@
     if (byId('technical_sector')) byId('technical_sector').value = '';
     if (byId('enrollment_channel')) byId('enrollment_channel').value = 'PRESENCIAL';
     if (byId('attending_staff_name')) byId('attending_staff_name').value = resolveOfficialName(state.profile);
+    if (byId('observations') && document.body.classList.contains('pre-sheet-mode')) {
+      byId('observations').value = DEFAULT_PROVISIONAL_NOTE;
+    }
     if (byId('preSearch')) byId('preSearch').value = '';
     document.querySelectorAll('input[name="pre_doc"]').forEach(input => { input.checked = false; });
     renderSpecialties();
@@ -422,6 +426,9 @@
     if (byId('preId')) byId('preId').value = row.id || '';
     if (byId('prePrintCode')) byId('prePrintCode').value = formatCode(row);
     if (byId('preDisplayStatus')) byId('preDisplayStatus').value = row.status;
+    if (byId('observations') && document.body.classList.contains('pre-sheet-mode') && !clean(byId('observations').value)) {
+      byId('observations').value = DEFAULT_PROVISIONAL_NOTE;
+    }
     if (!row.followup_contact_phone) syncFollowupContactPhone();
     setCurrent(row);
     const writable = row.status !== 'ANULADA' && canChange(row);
@@ -1314,6 +1321,9 @@
     if (byId('application_date_print')) byId('application_date_print').value = localDate();
     if (byId('campus_classroom') && !clean(byId('campus_classroom').value)) {
       byId('campus_classroom').value = DEFAULT_CAMPUS;
+    }
+    if (byId('observations') && document.body.classList.contains('pre-sheet-mode') && !clean(byId('observations').value)) {
+      byId('observations').value = DEFAULT_PROVISIONAL_NOTE;
     }
     setCurrent(null);
 
