@@ -82,6 +82,7 @@
       users: [],
       overridesMap: {},
       specialPerms: [],
+      lastFeedbackByEmail: {},
     };
 
     function setTab(key) {
@@ -316,14 +317,25 @@
             : 'No puede modificar sus propios permisos desde esta cuenta.';
           footer.append(feedback);
         } else {
+          const emailKey = String(user.email || '').trim().toLowerCase();
+          const lastFb = state.lastFeedbackByEmail[emailKey];
+          if (lastFb) {
+            feedback.textContent = lastFb.text;
+            feedback.className = `perm-card-feedback ${lastFb.ok ? 'is-ok' : 'is-err'}`;
+          }
+
           const btnReset = document.createElement('button');
           btnReset.type = 'button';
           btnReset.className = 'action-btn btn-refresh';
           btnReset.textContent = '↺ Restablecer por rol';
           btnReset.addEventListener('click', async () => {
-            await persistUserOverride(user, null);
-            feedback.textContent = `Permisos restablecidos al perfil estándar de ${roleKey}.`;
-            feedback.className = 'perm-card-feedback is-ok';
+            btnReset.disabled = true;
+            btnReset.textContent = 'Restableciendo…';
+            const res = await persistUserOverride(user, null);
+            state.lastFeedbackByEmail[emailKey] = res.ok
+              ? { ok: true, text: `✓ Permisos restablecidos al perfil estándar de ${roleKey}.` }
+              : { ok: false, text: res.error || 'No se pudo restablecer en el servidor.' };
+            renderUserPermissionCards();
           });
 
           const btnSave = document.createElement('button');
@@ -340,15 +352,12 @@
               override[k] = Boolean(cb.checked);
             }
             btnSave.disabled = true;
-            const ok = await persistUserOverride(user, override);
-            btnSave.disabled = false;
-            if (ok) {
-              feedback.textContent = `Permisos guardados para ${user.full_name} (aplicados al instante).`;
-              feedback.className = 'perm-card-feedback is-ok';
-            } else {
-              feedback.textContent = 'No se pudo guardar en el servidor. Verifique la migración de permisos.';
-              feedback.className = 'perm-card-feedback is-err';
-            }
+            btnSave.textContent = 'Guardando…';
+            const res = await persistUserOverride(user, override);
+            state.lastFeedbackByEmail[emailKey] = res.ok
+              ? { ok: true, text: `✓ Permisos guardados para ${user.full_name} (aplicados al instante).` }
+              : { ok: false, text: res.error || 'No se pudo guardar en el servidor. Verifique la migración de permisos.' };
+            renderUserPermissionCards();
           });
 
           const btnGroup = document.createElement('div');
@@ -364,6 +373,29 @@
 
     async function persistUserOverride(targetUser, override) {
       const emailKey = String(targetUser.email || '').trim().toLowerCase();
+
+      if (state.mode === 'supabase' && state.supabase && targetUser.id) {
+        if (!override) {
+          const { error } = await state.supabase
+            .from('user_permissions')
+            .delete()
+            .eq('user_id', targetUser.id);
+          if (error) return { ok: false, error: `Error en Supabase: ${error.message}` };
+        } else {
+          const { error } = await state.supabase
+            .from('user_permissions')
+            .upsert({
+              user_id: targetUser.id,
+              email: emailKey,
+              allowed_modules: override.nav || ['inicio', 'matriculas'],
+              permissions_json: override,
+              updated_by: state.actor?.id || null,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'user_id' });
+          if (error) return { ok: false, error: `Error en Supabase: ${error.message}` };
+        }
+      }
+
       window.CLMAuth.saveUserPermissionsOverride(targetUser, override, state.actor);
       state.overridesMap = window.CLMAuth.readUserPermissionsMap();
 
@@ -377,30 +409,7 @@
         detail: `${targetUser.full_name} (${emailKey}) — ${detail}`,
       });
 
-      if (state.mode === 'supabase' && state.supabase && targetUser.id) {
-        if (!override) {
-          const { error } = await state.supabase
-            .from('user_permissions')
-            .delete()
-            .eq('user_id', targetUser.id);
-          if (error) return false;
-        } else {
-          const { error } = await state.supabase
-            .from('user_permissions')
-            .upsert({
-              user_id: targetUser.id,
-              email: emailKey,
-              allowed_modules: override.nav || ['inicio', 'matriculas'],
-              permissions_json: override,
-              updated_by: state.actor?.id || null,
-              updated_at: new Date().toISOString(),
-            }, { onConflict: 'user_id' });
-          if (error) return false;
-        }
-      }
-
-      renderUserPermissionCards();
-      return true;
+      return { ok: true };
     }
 
     function populateSpecialUserSelect() {
