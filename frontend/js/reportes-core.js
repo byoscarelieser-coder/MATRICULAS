@@ -1,4 +1,4 @@
-﻿// ============================================================================
+// ============================================================================
 // MATRÍCULAS CLM 2027 — REPORTES DE DIRECCIÓN (RESUMEN CLM 2027 — DIRECCIÓN)
 // Conectado en tiempo real con Matrículas (Supabase o almacenamiento local).
 // Exportación a Excel (.xls con formato oficial) y PDF / Impresión filtrada.
@@ -937,10 +937,13 @@
     }
   };
 
+  const fallbackInitReports = () => {
+    if (!window.__CLM_SUPABASE_BRIDGE__) initReportsPage();
+  };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initReportsPage, { once: true });
+    document.addEventListener('DOMContentLoaded', () => queueMicrotask(fallbackInitReports), { once: true });
   } else {
-    initReportsPage();
+    queueMicrotask(fallbackInitReports);
   }
 })();
 

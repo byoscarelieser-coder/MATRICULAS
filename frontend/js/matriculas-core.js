@@ -2521,9 +2521,12 @@
     }
   };
 
+  const fallbackInitMatriculas = () => {
+    if (!window.__CLM_SUPABASE_BRIDGE__) initMatriculasApp();
+  };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMatriculasApp, { once: true });
+    document.addEventListener('DOMContentLoaded', () => queueMicrotask(fallbackInitMatriculas), { once: true });
   } else {
-    initMatriculasApp();
+    queueMicrotask(fallbackInitMatriculas);
   }
 })();

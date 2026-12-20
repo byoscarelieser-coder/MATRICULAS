@@ -179,9 +179,12 @@
     }
   };
 
+  const fallbackInitDashboard = () => {
+    if (!window.__CLM_SUPABASE_BRIDGE__) initDashboard();
+  };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initDashboard, { once: true });
+    document.addEventListener('DOMContentLoaded', () => queueMicrotask(fallbackInitDashboard), { once: true });
   } else {
-    initDashboard();
+    queueMicrotask(fallbackInitDashboard);
   }
 })();

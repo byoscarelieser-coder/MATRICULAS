@@ -102,11 +102,12 @@
     }
   };
 
+  const fallbackInitGuide = () => {
+    if (!window.__CLM_SUPABASE_BRIDGE__) bootGuide();
+  };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      if (!window.__CLM_SUPABASE_BRIDGE__) bootGuide();
-    }, { once: true });
-  } else if (!window.__CLM_SUPABASE_BRIDGE__) {
-    bootGuide();
+    document.addEventListener('DOMContentLoaded', () => queueMicrotask(fallbackInitGuide), { once: true });
+  } else {
+    queueMicrotask(fallbackInitGuide);
   }
 })();

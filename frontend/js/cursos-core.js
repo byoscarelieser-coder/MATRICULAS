@@ -1,4 +1,4 @@
-﻿// ============================================================================
+// ============================================================================
 // MATRÍCULAS CLM 2027 — MÓDULO CURSOS Y OFERTA (CRUD + IMPORTADOR EXCEL NATIVO)
 // Soporta .xlsx (OOXML ZIP nativo), .xls (HTML/XML), .csv, .tsv y pegado Excel.
 // Conectado en tiempo real a Matrículas, Reportes, Panel y Alertas de Metas.
@@ -1318,10 +1318,13 @@
     }
   };
 
+  const fallbackInitCursos = () => {
+    if (!window.__CLM_SUPABASE_BRIDGE__) initCursosPage();
+  };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCursosPage, { once: true });
+    document.addEventListener('DOMContentLoaded', () => queueMicrotask(fallbackInitCursos), { once: true });
   } else {
-    initCursosPage();
+    queueMicrotask(fallbackInitCursos);
   }
 })();
 

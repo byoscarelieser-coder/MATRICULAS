@@ -745,9 +745,12 @@
     }
   };
 
+  const fallbackInitUsers = () => {
+    if (!window.__CLM_SUPABASE_BRIDGE__) initUsersPage();
+  };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initUsersPage, { once: true });
+    document.addEventListener('DOMContentLoaded', () => queueMicrotask(fallbackInitUsers), { once: true });
   } else {
-    initUsersPage();
+    queueMicrotask(fallbackInitUsers);
   }
 })();

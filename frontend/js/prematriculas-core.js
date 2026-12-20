@@ -645,9 +645,14 @@
     window.addEventListener('storage', event => { if (!event.key || event.key===LOCAL_ROWS_KEY) loadRows().catch(()=>{}); });
   }
   window.__PREMATRICULAS_TECH_BOOT__ = init;
+  const fallbackInitPre = () => {
+    if (!window.__PREMATRICULAS_TECH_BRIDGE__) init();
+  };
   if (document.readyState === 'loading' || document.readyState === 'interactive') {
-    document.addEventListener('DOMContentLoaded', () => { if (!window.__PREMATRICULAS_TECH_BRIDGE__) init(); }, { once:true });
-  } else if (!window.__PREMATRICULAS_TECH_BRIDGE__) init();
+    document.addEventListener('DOMContentLoaded', () => queueMicrotask(fallbackInitPre), { once: true });
+  } else {
+    queueMicrotask(fallbackInitPre);
+  }
 })();
 
 

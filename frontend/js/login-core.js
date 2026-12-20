@@ -179,7 +179,21 @@
         state.mode = 'supabase';
         state.supabase = bridge.supabase;
         const { data: { session } } = await state.supabase.auth.getSession();
-        if (session) window.location.replace('index.html');
+        if (session) {
+          const { data: prof } = await state.supabase
+            .from('profiles')
+            .select('id,active')
+            .eq('id', session.user.id)
+            .maybeSingle();
+          if (prof?.active) {
+            window.location.replace('index.html');
+          } else {
+            await state.supabase.auth.signOut();
+            window.CLMAuth?.clearLocalSession?.();
+          }
+        } else {
+          window.CLMAuth?.clearLocalSession?.();
+        }
         return;
       }
 
@@ -204,9 +218,12 @@
     }
   };
 
+  const fallbackInitLogin = () => {
+    if (!window.__CLM_SUPABASE_BRIDGE__) initLogin();
+  };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initLogin, { once: true });
+    document.addEventListener('DOMContentLoaded', () => queueMicrotask(fallbackInitLogin), { once: true });
   } else {
-    initLogin();
+    queueMicrotask(fallbackInitLogin);
   }
 })();

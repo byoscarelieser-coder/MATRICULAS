@@ -495,10 +495,13 @@
     }
   };
 
+  const fallbackInitAudit = () => {
+    if (!window.__CLM_SUPABASE_BRIDGE__) initAuditPage();
+  };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAuditPage, { once: true });
+    document.addEventListener('DOMContentLoaded', () => queueMicrotask(fallbackInitAudit), { once: true });
   } else {
-    initAuditPage();
+    queueMicrotask(fallbackInitAudit);
   }
 })();
 
