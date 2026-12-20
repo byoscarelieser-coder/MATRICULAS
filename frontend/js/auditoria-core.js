@@ -473,8 +473,8 @@
         return;
       }
 
-      const perms = window.CLMAuth.getPermissions(activeLocal.role);
-      if (!perms.viewAudit) {
+      const perms = window.CLMAuth.getPermissions(activeLocal);
+      if (!perms.viewAudit || !perms.nav?.includes('auditoria')) {
         window.location.replace('index.html');
         return;
       }

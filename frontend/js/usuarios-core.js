@@ -98,7 +98,7 @@
 
     function syncCreateRoleOptions() {
       if (!newUserRoleSelect || !state.actor || !window.CLMAuth) return;
-      const perms = window.CLMAuth.getPermissions(state.actor.role);
+      const perms = window.CLMAuth.getPermissions(state.actor);
       const allowedRoles = perms.assignRoles || [];
       newUserRoleSelect.replaceChildren();
       const placeholder = document.createElement('option');
@@ -369,7 +369,7 @@
         return;
       }
 
-      const perms = window.CLMAuth.getPermissions(state.actor?.role);
+      const perms = window.CLMAuth.getPermissions(state.actor);
       if (!perms.assignRoles.includes(role)) {
         showMessage(createUserMessage, `Su rol (${state.actor?.role}) no está autorizado para asignar ${role}.`, 'error');
         return;
@@ -438,7 +438,7 @@
     // ========================================================================
     function render() {
       const auth = window.CLMAuth;
-      const actorPerms = auth.getPermissions(state.actor?.role);
+      const actorPerms = auth.getPermissions(state.actor);
       const term = search.value.trim().toLowerCase();
       const selectedRole = roleFilter.value;
       const selectedActive = statusFilter.value;
@@ -702,8 +702,11 @@
           .eq('id', session.user.id)
           .maybeSingle();
 
-        const perms = window.CLMAuth?.getPermissions(actor?.role);
-        if (actorError || !actor?.active || !perms?.manageUsers) {
+        if (actor?.active) {
+          await window.CLMAuth?.syncUserPermissionsFromSupabase?.(state.supabase, actor);
+        }
+        const perms = window.CLMAuth?.getPermissions(actor);
+        if (actorError || !actor?.active || !perms?.manageUsers || !perms?.nav?.includes('usuarios')) {
           window.location.replace('index.html');
           return;
         }
@@ -723,8 +726,8 @@
         return;
       }
 
-      const perms = window.CLMAuth.getPermissions(activeLocal.role);
-      if (!perms.manageUsers) {
+      const perms = window.CLMAuth.getPermissions(activeLocal);
+      if (!perms.manageUsers || !perms.nav?.includes('usuarios')) {
         window.location.replace('index.html');
         return;
       }

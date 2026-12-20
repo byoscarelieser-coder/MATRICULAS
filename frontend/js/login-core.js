@@ -149,7 +149,7 @@
       auth.writeLocalSession(matched);
       auth.upsertActiveSession({
         profile: matched,
-        sheetCode: 'SESIÓN WEB ACTIVA',
+        sheetCode: auth.getUserSheetCode?.(matched) || 'SESIÓN WEB ACTIVA',
         enrollmentCode: '',
         mode: 'ACTIVA',
         status: 'ACTIVA',

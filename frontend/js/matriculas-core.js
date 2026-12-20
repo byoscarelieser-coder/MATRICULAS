@@ -1362,6 +1362,45 @@
         hydrateOfferingsFromLocalCatalog();
         return;
       }
+
+      // Sincronizar catálogo oficial CLM y permisos especiales por matrícula desde Supabase
+      try {
+        const [catRes, epRes] = await Promise.all([
+          state.supabase.from('clm_catalog_offerings').select('*').eq('active', true).order('indicador').order('curso'),
+          state.supabase.from('enrollment_permissions').select('*').eq('active', true),
+        ]);
+        if (!catRes.error && Array.isArray(catRes.data) && catRes.data.length && window.CLMCatalog?.sanitizeItem && window.CLMCatalog?.writeCatalog) {
+          const synced = catRes.data.map((row, idx) => window.CLMCatalog.sanitizeItem({
+            id: row.external_id || row.id,
+            indicador: row.indicador,
+            sector: row.sector,
+            curso: row.curso,
+            meta_matutino: row.meta_matutino,
+            meta_vespertino: row.meta_vespertino,
+            meta_sabatino: row.meta_sabatino,
+            meta_dominical: row.meta_dominical,
+            meta_sab_matutino: row.meta_sab_matutino,
+            meta_sab_vespertino: row.meta_sab_vespertino,
+            meta_sab_todo: row.meta_sab_todo,
+            meta_dom_matutino: row.meta_dom_matutino,
+            meta_dom_vespertino: row.meta_dom_vespertino,
+            meta_dom_todo: row.meta_dom_todo,
+            extra_quota_limit: row.extra_quota_limit,
+            becas: row.becas,
+            turno: row.turno,
+            dias: row.dias,
+            fecha_inicio: row.fecha_inicio,
+            horario: row.horario,
+            active: row.active !== false,
+            updated_at: row.updated_at,
+          }, idx));
+          window.CLMCatalog.writeCatalog(synced);
+        }
+        if (!epRes.error && Array.isArray(epRes.data) && window.CLMAuth?.writeEnrollmentPermissions) {
+          window.CLMAuth.writeEnrollmentPermissions(epRes.data);
+        }
+      } catch {}
+
       const { data, error } = await state.supabase
         .from('academic_offerings')
         .select(`
