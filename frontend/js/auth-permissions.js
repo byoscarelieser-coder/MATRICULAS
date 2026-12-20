@@ -467,7 +467,7 @@
     return [
       {
         id: 'local-super-1',
-        full_name: 'OSCAR CHAMORRO',
+        full_name: 'OSCAR ELIESER CHAMORRO GUZMAN',
         username: 'oscarelieser',
         email: 'byoscarelieser@gmail.com',
         role: 'SUPERADMINISTRADOR',
