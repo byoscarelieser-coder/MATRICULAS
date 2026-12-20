@@ -3,7 +3,10 @@
 .guide-eyebrow { color:#a9d8ff; font-size:11px; font-weight:800; letter-spacing:.12em; }
 .guide-hero h2 { margin:8px 0; font:800 clamp(23px,3vw,34px)/1.15 Manrope,'Segoe UI',sans-serif; }
 .guide-hero p { max-width:680px; margin:0; color:#e2edf8; line-height:1.65; }
+.guide-hero-actions { display:flex; flex-wrap:wrap; gap:10px; flex:none; }
 .guide-primary-link { flex:none; padding:12px 17px; color:#10243d; background:#fff; border-radius:9px; font-weight:800; text-decoration:none; }
+.guide-secondary-link { flex:none; padding:12px 17px; color:#fff; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); border-radius:9px; font-weight:800; text-decoration:none; }
+.guide-secondary-link:hover { background:rgba(255,255,255,.22); }
 .guide-toc { display:flex; flex-wrap:wrap; gap:9px; margin:18px 0; padding:14px; background:#fff; border:1px solid var(--border); border-radius:12px; }
 .guide-toc a { padding:8px 11px; border-radius:7px; color:#245b91; background:#f1f6fb; font-size:12px; font-weight:700; text-decoration:none; }
 .guide-toc a:hover,.guide-primary-link:hover { filter:brightness(.96); }
