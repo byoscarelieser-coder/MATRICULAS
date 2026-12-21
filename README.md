@@ -1,73 +1,106 @@
-# Sistema Institucional de Matrícula CLM 2027 y Prematrícula Técnica
+# Sistema Institucional de Matrícula CLM 2027, Prematrícula Técnica y Portal Web
 
-Plataforma web multiusuario para la gestión integral de **Matrículas CLM 2027** y **Prematrícula de Carreras Técnicas** del **Centro Cultural y Politécnico José Coronel Urtecho — *"¡No Volverá el Pasado!"*** (INATEC).
+Plataforma web oficial del **Centro Cultural y Politécnico José Coronel Urtecho — *"¡No Volverá el Pasado!"*** (**Tecnológico Nacional · INATEC**, Managua, Nicaragua).
 
-Diseñada con arquitectura dual: funciona de forma inmediata en **modo local** (almacenamiento en navegador para pruebas o contingencia sin conexión) y en **modo producción en tiempo real** conectado a **Supabase** (PostgreSQL, Auth, Row Level Security, Realtime y Edge Functions).
+Combina un **Portal Web Institucional público** de presentación del centro con un **Sistema Multiusuario de Gestión de Matrículas CLM 2027 y Prematrícula Técnica** en tiempo real, diseñado para alta disponibilidad, trabajo concurrente de 30+ usuarios simultáneos, contingencia sin Internet (PWA) y respaldo automático 3-2-1.
+
+---
+
+## Enlaces de Producción (Alta Disponibilidad)
+
+Ambos enlaces están conectados en vivo a la **misma base de datos de Supabase**. El personal puede matricular desde cualquiera de los dos simultáneamente y todos los consecutivos, cupos, contadores y reportes se sincronizan en tiempo real:
+
+| Entorno | Dirección | Función |
+|---|---|---|
+| **Principal (Cloudflare Workers)** | `https://matriculas.matriculasccypjcu-pages-dev.workers.dev/` | Portal público + acceso al sistema principal |
+| **Espejo / Plan B (Vercel)** | `https://matriculas-mqnl.vercel.app/` | Respaldo instantáneo ante fallos de red/CDN |
+| **Base de Datos Principal** | **Supabase** (PostgreSQL 17 · Auth · Realtime · RLS · Edge Functions) | Operación en vivo |
+| **Base de Datos de Respaldo** | **Neon Postgres** (GitHub Actions nocturno 11:00 p. m. Nicaragua) | Respaldo diario automático (60 días) + *keep-alive* |
 
 ---
 
 ## Contenido
 
-1. [Módulos del sistema](#módulos-del-sistema)
+1. [Módulos y capacidades del sistema](#módulos-y-capacidades-del-sistema)
 2. [Roles y matriz de permisos](#roles-y-matriz-de-permisos)
 3. [Reglas institucionales de operación](#reglas-institucionales-de-operación)
-4. [Estructura del proyecto](#estructura-del-proyecto)
-5. [Instalación y ejecución local](#instalación-y-ejecución-local)
-6. [Configuración en Supabase](#configuración-en-supabase)
-7. [Seguridad y buenas prácticas](#seguridad-y-buenas-prácticas)
-8. [Documentación adicional](#documentación-adicional)
+4. [Estrategia de respaldo 3-2-1 y contingencia offline](#estrategia-de-respaldo-3-2-1-y-contingencia-offline)
+5. [Seguridad en capas](#seguridad-en-capas)
+6. [Estructura del proyecto](#estructura-del-proyecto)
+7. [Instalación y ejecución local](#instalación-y-ejecución-local)
+8. [Configuración en Supabase, Neon, Cloudflare y Vercel](#configuración-en-supabase-neon-cloudflare-y-vercel)
+9. [Documentación adicional](#documentación-adicional)
 
 ---
 
-## Módulos del sistema
+## Módulos y capacidades del sistema
 
 | Módulo | Archivo | Qué hace |
 |---|---|---|
-| **Inicio de sesión** | `frontend/login.html` | Acceso institucional mediante correo electrónico o usuario corto (ej. `oscarelieser`, `amurillo`), validación de cuenta activa y registro de último acceso. |
-| **Panel principal** | `frontend/index.html` | Resumen ejecutivo en tiempo real de matrículas activas, anuladas y accesos directos filtrados dinámicamente según el rol del usuario. |
-| **Matrículas CLM 2027** | `frontend/matriculas.html` | Ficha oficial editable (Secciones I–VI) con panel lateral de control (`Nueva ficha`, `Guardar / Actualizar`, `Recuperar`, `Anular`, `Registro CLM 2027`, `Imprimir carta` y `Finalizar sesión`). Incluye los 17 departamentos y 153 municipios de Nicaragua, autocompletado de sector/horarios/fechas y validación de cupos en vivo. |
-| **Prematrícula Técnica** | `frontend/prematriculas.html` | Módulo independiente para reserva provisional de cupo en carreras técnicas (*Técnico General* y *Técnico Especialista* en *Comercio y Servicio* e *Industria y Construcción*), con consecutivo propio `PM-2027-0001`, ficha imprimible, estados (`PENDIENTE`, `CONFIRMADA`, `NO CONTINÚA`, `ANULADA`) y auditoría separada de CLM. |
-| **Submódulos de Prematrícula** | `prematricula-dashboard.html`<br>`prematricula-registro.html`<br>`prematricula-anulaciones.html` | **Dashboard de Prematrícula** (conteo por especialidad y turno), **Registro general** (tabla completa de 47 columnas, filtros, carga a ficha y exportación CSV) y **Anulaciones** (historial conservado con motivos y responsables). |
-| **Estudiantes (Base 56 cols)** | `frontend/estudiantes.html` | Base de datos oficial sincronizada en tiempo real con las **56 columnas exactas** de la hoja de matrícula. Permite vista completa o resumida, filtros por sector/turno/estado/responsable, consulta detallada y descarga en Excel oficial (`.xls`). |
-| **Cursos, Oferta y Metas** | `frontend/cursos.html` | Catálogo precargado con los **106 cursos oficiales** (27 de Arte y Cultura, 62 de Comercio y Servicio, 17 de Industria y Construcción), metas por turno, edición inline, importación desde Excel/CSV/portapapeles, exportación y **Dashboard de Cursos** con semáforo de avance y cupos adicionales. |
+| **Portal Web Institucional** | `frontend/index.html` | Portada pública oficial del centro con logos oficiales (Gobierno e INATEC), carrusel automático de fotografías reales verificadas de `tecnacional.edu.ni`, cifras oficiales de infraestructura (`49` espacios didácticos, `32` aulas/salones, `14` laboratorios/talleres, `3` salas multiusos), 3 sectores formativos, galería interactiva con visor Lightbox, noticias verificadas de INATEC, teléfonos oficiales y botón único **`INICIAR SESIÓN`**. |
+| **Inicio de sesión** | `frontend/login.html` | Acceso institucional mediante correo electrónico o usuario corto (ej. `dfuente`, `cmurillo`), validación de cuenta activa y registro de último acceso. Al cerrar sesión desde cualquier módulo, regresa al Portal Institucional. |
+| **Panel principal** | `frontend/panel.html` | Resumen ejecutivo en tiempo real de estudiantes registrados, matrículas realizadas, cursos disponibles y cupos disponibles, con accesos directos filtrados dinámicamente según los permisos de cada usuario. |
+| **Matrículas CLM 2027** | `frontend/matriculas.html` | Ficha oficial editable (Secciones I–VI) con autocompletado inteligente por cédula, detección de conflictos de horario/duplicados, los 17 departamentos y 153 municipios de Nicaragua, validación de cupos en vivo, guardado automático al pulsar **`Imprimir carta`**, impresión ajustada a **1 sola hoja tamaño Carta (letra 12px)** y **código QR único** de verificación por matrícula. |
+| **Prematrícula Técnica** | `frontend/prematriculas.html` | Módulo independiente para carreras técnicas (*Técnico General* y *Técnico Especialista* en *Comercio y Servicio* e *Industria y Construcción*), con consecutivo propio `PM-2027-0001`, ficha imprimible tamaño Carta con QR único, estados (`PENDIENTE`, `CONFIRMADA`, `NO CONTINÚA`, `ANULADA`), acciones rápidas **`✓ Confirmar`** y **`→ Pasar a CLM`** en 1 clic, y auditoría separada. |
+| **Submódulos de Prematrícula** | `prematricula-dashboard.html`<br>`prematricula-registro.html`<br>`prematricula-anulaciones.html` | **Dashboard de Prematrícula** (conteo por especialidad, sector y turno separados: Matutino, Vespertino, Sábado y Domingo), **Registro general** (47 columnas, filtros, carga a ficha y exportación Excel/CSV) y **Anulaciones** (historial conservado con motivos y responsables). |
+| **Estudiantes (Base 56 cols)** | `frontend/estudiantes.html` | Base de datos oficial sincronizada en tiempo real con las **56 columnas exactas** de la hoja de matrícula CLM. Permite vista completa o resumida, búsqueda/filtros por sector, turno, estado y responsable, y descarga directa en **Excel oficial (`.xls`)**. |
+| **Cursos, Oferta y Metas** | `frontend/cursos.html` | Catálogo oficial de **106 cursos** (27 Arte y Cultura, 62 Comercio y Servicio, 17 Industria y Construcción), metas independientes por turno, edición inline, importación/exportación Excel y **Dashboard de Cursos** en tiempo real con semáforo de avance y control de cupos adicionales. |
 | **Reportes de Dirección** | `frontend/reportes.html` | Consolidado gerencial en tiempo real por sector, curso, turno y rango de fechas, con opción de incluir listado detallado de estudiantes y exportación a Excel y PDF/impresión. |
-| **Usuarios** | `frontend/usuarios.html` | Creación de cuentas con usuario corto sugerido automáticamente, asignación de roles y contraseñas por Administración, activación/desactivación y visualización de último acceso real. |
-| **Permisos** | `frontend/permisos.html` | Configuración granular de módulos y permisos por usuario, autorizaciones puntuales sobre matrículas de terceros y matriz oficial de referencia por rol. |
-| **Auditoría y Sesiones** | `frontend/auditoria.html` | Control multiusuario de **Sesiones Activas 2027** (expiración automática a 30 min y liberación manual por administración), **Anulaciones 2027** y **Bitácora Auditoría CLM 2027**. |
-| **Guía de uso** | `frontend/guia-uso.html` | Manual operativo paso a paso integrado en el sistema e imprimible para Matrículas CLM y Prematrícula Técnica. |
+| **Alertas en tiempo real (`🔔`)** | Global en barra superior | Notificaciones flotantes instantáneas tipo móvil (cerrables con `×`) para todos los usuarios cuando un curso completa su meta o habilita cupos adicionales, con historial persistente y contador en la campanita. |
+| **Usuarios y Presencia en vivo** | `frontend/usuarios.html` | Creación y eliminación de cuentas vía Edge Functions seguras, asignación de roles y contraseñas (exclusivo Administración/Superadmin), activación/desactivación, último acceso real e indicador **`Conectados ahora`** en tiempo real (Supabase Realtime Presence). |
+| **Permisos** | `frontend/permisos.html` | Control granular de módulos visibles y accesibles por cada usuario (bloqueando tanto el menú como la ruta directa) y autorizaciones puntuales sobre matrículas de terceros. |
+| **Auditoría, Sesiones y Respaldos** | `frontend/auditoria.html` | Control de **Sesiones Activas 2027** (TTL 30 min y liberación manual), **Anulaciones 2027**, **Bitácora de Auditoría**, botón **`📊 Descargar Excel de cierre (Drive / OneDrive)`** y panel exclusivo de Superadministrador para **Respaldo `.json`, Restauración, Eliminación de respaldos y Reinicio a 0**. |
+| **Guía de uso** | `frontend/guia-uso.html` | Manual operativo paso a paso integrado en el sistema e imprimible, cubriendo desde el acceso hasta respaldos de cierre y contingencia offline. |
 
 ---
 
 ## Roles y matriz de permisos
 
-La autorización está diseñada para aplicarse tanto en interfaz como en base de datos mediante políticas **RLS (Row Level Security)** en Supabase:
+La autorización se aplica simultáneamente en la interfaz y en la base de datos mediante políticas **RLS (Row Level Security)** y Edge Functions verificadas en servidor:
 
 | Funcionalidad | Superadministrador | Administrador | Colaborador | Auditor |
 |---|:---:|:---:|:---:|:---:|
 | Consultar matrículas y prematrículas | Sí | Sí | Sí | Sí |
 | Registrar / editar / anular matrículas | Sí | Sí | Sí (propias o autorizadas) | No |
 | Registrar / editar / anular prematrículas | Sí | Sí | Sí (propias o autorizadas) | No |
-| Administrar catálogo, cursos y cupos | Sí | Sí | No | No |
-| Administrar usuarios y contraseñas | Sí | Sí (sin tocar Superadmin) | No | No |
-| Asignar roles | Todos | Admin / Collab / Auditor | No | No |
-| Consultar reportes y dashboard | Sí | Sí | Según autorización | Sí |
-| Consultar auditoría y sesiones | Sí | Sí | No | Sí |
-| Eliminación permanente de datos | **Exclusivo** | No | No | No |
+| Administrar catálogo, cursos, metas y cupos | Sí | Sí | No | No |
+| Crear usuarios y cambiar contraseñas | Sí | Sí (sin tocar Superadmin) | No | No |
+| Asignar roles y permisos de módulos | Todos | Admin / Collab / Auditor | No | No |
+| Consultar reportes y dashboard | Sí | Sí | Según permiso | Sí |
+| Consultar auditoría, sesiones y Excel de cierre | Sí | Sí | No | Sí |
+| Respaldar, restaurar, eliminar respaldos o reiniciar a 0 | **Exclusivo** | No | No | No |
 
-> **Regla de seguridad:** Anular un registro **nunca** lo elimina; conserva todos sus datos, motivo obligatorio, usuario responsable y fecha/hora en auditoría. Ningún usuario puede modificar su propio rol ni elevarse a Superadministrador.
+> **Reglas de seguridad de cuenta:** Anular un registro **nunca** lo elimina; conserva datos, motivo obligatorio, usuario responsable y fecha/hora. Por seguridad institucional, los colaboradores no pueden cambiar su propia contraseña ni la de terceros; únicamente **Superadministrador** y **Administrador** gestionan contraseñas.
 
 ---
 
 ## Reglas institucionales de operación
 
-- **Consecutivos sin reutilización:** Los números de Matrícula CLM (`01`, `02`, `03`…) y Prematrícula Técnica (`PM-2027-0001`…) se asignan automáticamente al guardar y nunca se reutilizan tras una anulación.
-- **Sesión unificada por usuario:** Cada usuario recibe un código de hoja personal único (`CAPTURA - NOMBRE - CÓDIGO`) compartido entre Matrículas CLM, Prematrícula Técnica y Sesiones Activas, manteniendo sus bases de datos separadas.
-- **Nombre oficial en documentos:** En *Responsable que atiende*, *Firma y sello* y pie de impresión siempre aparece el **nombre completo oficial** del usuario activo (nunca usuario corto ni correo).
+- **Consecutivos sin reutilización:** Los números de Matrícula CLM (`01`, `02`, `03`…) y Prematrícula Técnica (`PM-2027-0001`…) se asignan automáticamente en base de datos y nunca se reutilizan tras una anulación. Probado bajo carga real con **30 usuarios simultáneos** (`60/60` registros exitosos en < 1 segundo sin duplicados).
+- **Sesión unificada por usuario:** Cada usuario recibe un código de hoja personal único compartido entre Matrículas CLM, Prematrícula Técnica y Sesiones Activas, manteniendo ambas bases separadas.
+- **Nombre oficial en documentos:** En *Responsable que atiende*, *Firma y sello* y pie de impresión siempre aparece el **nombre completo oficial** del usuario activo.
 - **Control de metas por turno y cupos adicionales:**
-  - Los turnos de fin de semana (`Sábado Matutino`, `Sábado Vespertino`, `Sábado Todo el Día`) contabilizan en la meta de **Sabatino**, y los de domingo en **Dominical**.
-  - Al llenarse la meta base de un curso/turno, el sistema emite una **alerta global** habilitando **cupos adicionales fuera de sistema** (límite inicial: **+3** en Arte y Cultura y **+5** en Comercio e Industria) e inserta el aviso oficial en *Observaciones*.
-  - Los cupos adicionales no alteran las metas oficiales de Reportes ni Dashboard; una vez agotados, el sistema bloquea nuevas matrículas en ese turno.
-- **Bloqueo lógico multiusuario:** Las sesiones activas tienen vigencia de 30 minutos de inactividad (TTL) y evitan ediciones simultáneas sobre un mismo registro.
+  - Los turnos de sábado (`Sábado Matutino`, `Sábado Vespertino`, `Sábado Todo el Día`) contabilizan en la meta de **Sabatino**; los de domingo en **Dominical**.
+  - Al completarse la meta base de un curso/turno, el sistema dispara una **notificación global en tiempo real** habilitando **cupos adicionales fuera de sistema** (**+3** en Arte y Cultura; **+5** en Comercio e Industria) e inserta automáticamente el aviso oficial en *Observaciones*.
+  - Los cupos adicionales no alteran las metas oficiales de Reportes; al agotarse, el sistema bloquea nuevas matrículas en ese turno.
+- **Cierre automático por inactividad:** Tras 30 minutos sin actividad, la sesión se cierra de forma segura y redirige al Portal Institucional.
+
+---
+
+## Estrategia de respaldo 3-2-1 y contingencia offline
+
+1. **Respaldo en vivo (Base Principal):** Supabase PostgreSQL 17 con transacciones atómicas y Realtime.
+2. **Respaldo nocturno automático (Base Secundaria):** El flujo [`.github/workflows/daily-backup.yml`](.github/workflows/daily-backup.yml) ejecuta [`scripts/backup_to_neon.mjs`](scripts/backup_to_neon.mjs) todas las noches a las **11:00 p. m. hora Nicaragua (`05:00 UTC`)**, guardando una copia completa JSONB (`students`, `enrollments`, `technical_pre_enrollments`, `clm_catalog_offerings`, `profiles`) en **Neon Postgres** (`public.clm_daily_backups`, historial rotativo de 60 días) y manteniendo activa la instancia de Supabase.
+3. **Respaldo manual de cierre de turno (Drive / OneDrive / USB):** En **Auditoría → Respaldo y Reinicio (0)**, el botón **`📊 Descargar Excel de cierre (Drive / OneDrive)`** exporta en 1 clic ambas bases con fecha y hora, y el respaldo `.json` permite restauración completa punto-a-punto.
+4. **Contingencia sin Internet (PWA Offline):** El Service Worker (`frontend/public/sw.js`) mantiene el sistema operable y almacena en cola local cualquier registro capturado durante cortes breves de red, sincronizándolo automáticamente al volver la conexión.
+
+---
+
+## Seguridad en capas
+
+- **Cabeceras de seguridad HTTP (`vercel.json`):** `Strict-Transport-Security (HSTS)`, `Content-Security-Policy (CSP)`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` y `Cross-Origin-Resource-Policy`.
+- **Row Level Security (RLS)** en todas las tablas de Supabase y validación estricta de permisos en **4 Edge Functions** (`admin-create-user`, `admin-reset-password`, `admin-delete-user`, `admin-system-reset`) con CORS restringido a los dominios oficiales de Cloudflare y Vercel.
+- Ninguna clave privada (`service_role`, `DATABASE_URL`) ni respaldo personal (`RESPALDO_*.json`, `backup-artifacts/`) se sube al repositorio (protegido en `.gitignore`).
 
 ---
 
@@ -75,14 +108,19 @@ La autorización está diseñada para aplicarse tanto en interfaz como en base d
 
 ```text
 MATRICULAS-2027/
+├── .github/workflows/
+│   └── daily-backup.yml              # Respaldo nocturno automático Supabase -> Neon (11:00 p. m.)
+├── scripts/
+│   └── backup_to_neon.mjs            # Script de respaldo completo + keep-alive Supabase
 ├── frontend/
-│   ├── assets/img/                   # Logotipos institucionales (INATEC, Gobierno, JCU)
-│   ├── css/                          # Hojas de estilo por módulo y formatos de impresión
-│   ├── js/                           # Lógica modular (*-core.js + puentes ES/Supabase)
-│   ├── public/vendor/                # Librerías locales de soporte (jsPDF / AutoTable)
+│   ├── assets/img/                   # Logotipos oficiales (INATEC, Gobierno, JCU)
+│   ├── assets/portal/                # Fotografías reales verificadas del centro (tecnacional.edu.ni)
+│   ├── css/                          # Estilos por módulo, portal.css, motion.css e impresión
+│   ├── js/                           # Lógica modular (*-core.js, portal-core.js, qr-mini.js, motion.js)
+│   ├── public/                       # Favicons INATEC, manifest.webmanifest, sw.js (PWA) y vendor/
+│   ├── index.html                    # Portal Web Institucional público
 │   ├── login.html                    # Acceso institucional
-│   ├── recuperar.html                # Recuperación de contraseña (Supabase Auth)
-│   ├── index.html                    # Panel principal
+│   ├── panel.html                    # Panel principal autenticado
 │   ├── matriculas.html               # Ficha oficial de Matrículas CLM 2027
 │   ├── prematriculas.html            # Ficha de Prematrícula Técnica
 │   ├── prematricula-dashboard.html   # Dashboard de Prematrícula Técnica
@@ -91,19 +129,19 @@ MATRICULAS-2027/
 │   ├── estudiantes.html              # Base de datos oficial CLM (56 columnas)
 │   ├── cursos.html                   # Cursos, Oferta, Metas y Dashboard de Cursos
 │   ├── reportes.html                 # Reportes de Dirección (Excel y PDF)
-│   ├── usuarios.html                 # Administración de usuarios y roles
-│   ├── permisos.html                 # Permisos por usuario y matrícula
-│   ├── auditoria.html                # Sesiones activas, anulaciones y bitácora
-│   └── guia-uso.html                 # Manual operativo integrado
+│   ├── usuarios.html                 # Administración de usuarios, roles y presencia en vivo
+│   ├── permisos.html                 # Permisos granulares por módulo y matrícula
+│   ├── auditoria.html                # Sesiones activas, anulaciones, bitácora y respaldos
+│   └── guia-uso.html                 # Manual operativo paso a paso integrado
 ├── supabase/
-│   ├── migrations/                   # 19 migraciones SQL ordenadas (esquema, vistas, triggers, RLS)
-│   └── functions/                    # Edge Functions seguras (admin-create-user, admin-reset-password)
+│   ├── migrations/                   # Migraciones SQL ordenadas (esquema, vistas, triggers, RLS)
+│   └── functions/                    # Edge Functions (create, reset-password, delete, system-reset)
 ├── documentacion/
 │   ├── FASES.md                      # Plan de fases e hitos del proyecto
 │   └── SEGURIDAD.md                  # Arquitectura de seguridad, RLS y credenciales
-├── backend/                          # Archivos base de referencia Apps Script
+├── vercel.json                       # Configuración Vercel + cabeceras de seguridad
+├── wrangler.jsonc                    # Configuración Cloudflare Workers Assets
 ├── vite.config.js                    # Configuración multi-entrada Vite
-├── package.json                      # Scripts y dependencias
 └── .env.example                      # Plantilla de variables públicas de Supabase
 ```
 
@@ -123,7 +161,6 @@ MATRICULAS-2027/
    ```
 2. Configurar variables de entorno (opcional para modo Supabase):
    - Copiar `.env.example` como `.env.local` y completar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
-   - Si no se configura `.env.local`, el sistema opera automáticamente en **modo local**.
 3. Ejecutar en desarrollo:
    ```bash
    npm run dev
@@ -137,44 +174,15 @@ MATRICULAS-2027/
    npm run preview
    ```
 
-> También es compatible con **VS Code Live Server** abriendo `frontend/login.html` gracias a la carga clásica de respaldo (`data-classic-fallback`), que Vite remueve automáticamente al compilar `dist/`.
+> También funciona con **VS Code Live Server** abriendo `frontend/index.html` (Portal Institucional) o `frontend/login.html`.
 
 ---
 
-## Configuración en Supabase
+## Configuración en Supabase, Neon, Cloudflare y Vercel
 
-Para desplegar el backend real en un proyecto de Supabase:
-
-1. **Aplicar todas las migraciones SQL en orden exacto** desde `supabase/migrations/`:
-   - `202612190001_initial_schema.sql` — Esquema base, perfiles, estudiantes, cursos, matrículas y RLS.
-   - `202612190002_ficha_matricula_2027.sql` — Campos completos de la ficha oficial, RPCs y vista `enrollment_sheets_view`.
-   - `202612190003_class_days_field.sql` — Campo `class_days` (días de clase).
-   - `202612190004_sesiones_activas.sql` — Tabla `active_sessions` y registro `last_sign_in_at`.
-   - `202612190005_estudiantes_vista_auditoria.sql` — Columnas de trazabilidad de creación y actualización.
-   - `202612190006_meta_turno_bloqueo.sql` — Validación y bloqueo de meta por curso y turno.
-   - `202612190007_usuario_login.sql` — Soporte de `username` corto y RPC `resolve_login_email`.
-   - `202612190008_permisos_hojas_y_matriculas.sql` — Permisos granulares por módulo y matrícula.
-   - `202612190009_catalogo_ofertas_clm.sql` — Catálogo `clm_catalog_offerings`.
-   - `202612190010_cupos_adicionales_fuera_sistema.sql` — Soporte `is_extra_quota` y cupos adicionales.
-   - `202612190011_dashboard_cursos_auditoria.sql` — Auditoría del Dashboard de Cursos.
-   - `202612190012_enrollment_sequence_no_reuse.sql` — Secuencia estricta sin reutilización de códigos anulados.
-   - `202612190013_weekend_shift_metas.sql` — Metas separadas para turnos de sábado y domingo.
-   - `202612190014_extra_quota_limit.sql` — Límite configurable de cupos adicionales por oferta.
-   - `202612190015_technical_prematriculas.sql` — Tablas, secuencias, auditoría y RLS de **Prematrícula Técnica**.
-   - `202612200001_technical_pre_enrollment_sector.sql` — Sector técnico en prematrícula.
-   - `202612200002_technical_pre_enrollment_statuses.sql` — Estados `PRE_MATRICULADO`, `CONFIRMADA`, `NO_CONTINUA`, `ANULADA`.
-   - `202612200003_technical_pre_enrollment_general_register.sql` — Soporte completo del Registro General de Prematrícula.
-   - `202612200004_fix_pre_enrollment_cancel_reason.sql` — Validación de motivo de anulación en prematrícula.
-2. **Desplegar Edge Functions** (`supabase/functions/admin-create-user` y `supabase/functions/admin-reset-password`) y configurar el secreto `SUPABASE_SERVICE_ROLE_KEY` y `INVITE_REDIRECT_URL` en el servidor.
-3. **Configurar Supabase Auth:** deshabilitar registros públicos abiertos y definir las URLs permitidas de redirección.
-
----
-
-## Seguridad y buenas prácticas
-
-- La clave `service_role` **nunca** debe colocarse en el frontend, en variables `VITE_*` ni en Git; únicamente reside como secreto de las Edge Functions.
-- Ninguna contraseña en texto plano se guarda en el repositorio.
-- `.gitignore` excluye `node_modules/`, `dist/`, `.env`, `.env.*` y `.supabase/`.
+1. **Supabase:** aplicar las migraciones SQL de `supabase/migrations/` en orden y desplegar las 4 Edge Functions (`admin-create-user`, `admin-reset-password`, `admin-delete-user`, `admin-system-reset`).
+2. **Cloudflare Workers y Vercel:** configurar las 2 variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`; ambos despliegan automáticamente en cada `git push` a `main`.
+3. **GitHub Actions (Respaldo automático a Neon):** agregar en *Settings → Secrets and variables → Actions* los secretos `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `DATABASE_URL_UNPOOLED` (o `NEON_DATABASE_URL`).
 
 ---
 
@@ -182,8 +190,8 @@ Para desplegar el backend real en un proyecto de Supabase:
 
 - [Plan de fases del proyecto (`documentacion/FASES.md`)](documentacion/FASES.md)
 - [Políticas de seguridad y arquitectura (`documentacion/SEGURIDAD.md`)](documentacion/SEGURIDAD.md)
-- Manual operativo interactivo dentro del sistema: `frontend/guia-uso.html`
+- Manual operativo paso a paso integrado en el sistema: [`frontend/guia-uso.html`](frontend/guia-uso.html)
 
 ---
 
-*Centro Cultural y Politécnico José Coronel Urtecho — ¡No Volverá el Pasado! · INATEC*
+*Centro Cultural y Politécnico José Coronel Urtecho — «¡No Volverá el Pasado!» · Tecnológico Nacional (INATEC) · Managua, Nicaragua*
