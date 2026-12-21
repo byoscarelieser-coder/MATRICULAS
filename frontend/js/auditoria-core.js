@@ -717,14 +717,110 @@
       showResetFeedback(fb, '✅ Respaldo restaurado correctamente en el sistema.', 'success');
     }
 
+    async function executeFactoryReset(reason) {
+      const fb = byId('resetFeedback');
+      if (!state.isSuperAdmin) {
+        showResetFeedback(fb, 'Acceso denegado. Operación exclusiva de SUPERADMINISTRADOR.', 'error');
+        return false;
+      }
+
+      if (state.mode === 'supabase' && state.supabase) {
+        const { data, error } = await state.supabase.functions.invoke('admin-system-reset', {
+          body: { action: 'factory_reset', scope: 'AMBOS', reason },
+        });
+        if (error || data?.error) {
+          let detail = data?.error || error?.message || 'No se pudo completar el restablecimiento de fábrica.';
+          try { const bodyErr = await error?.context?.json?.(); if (bodyErr?.error) detail = bodyErr.error; } catch {}
+          showResetFeedback(fb, detail, 'error');
+          return false;
+        }
+        const filename = data?.payload
+          ? downloadBackupJson(data.payload, 'FABRICA', data.backup?.created_at || new Date().toISOString())
+          : 'respaldo_fabrica.json';
+
+        // Limpiar cachés locales de navegador (alertas, bienvenidas, cola local)
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (/^clm2027_(bell_alerts|welcome_seen|local_enrollments|local_prematriculas|offline_queue)/i.test(k)) {
+              localStorage.removeItem(k);
+            }
+          });
+          localStorage.setItem(LOCAL_ENROLLMENTS_KEY, '[]');
+          localStorage.setItem(LOCAL_SEQ_KEY, '0');
+          localStorage.setItem(LOCAL_PRE_KEY, '[]');
+          localStorage.setItem(LOCAL_PRE_AUDIT_KEY, '[]');
+        } catch {}
+
+        notifyAllTabsRefresh();
+        await Promise.all([loadBackups(), loadData()]);
+        const fr = data?.factoryReset || {};
+        showResetFeedback(
+          fb,
+          `✅ Restablecimiento de fábrica completado. Respaldo descargado (${filename}). Matrículas, Prematrículas, Estudiantes, Reportes, Auditoría, Sesiones y ${fr.users_deleted ?? 0} usuarios fueron reiniciados a CERO (tu cuenta de Superadministrador se conservó intacta).`,
+          'success'
+        );
+        return true;
+      }
+
+      // Modo local
+      const createdAt = new Date().toISOString();
+      const clmRows = (() => { try { return JSON.parse(localStorage.getItem(LOCAL_ENROLLMENTS_KEY) || '[]'); } catch { return []; } })();
+      const preRows = (() => { try { return JSON.parse(localStorage.getItem(LOCAL_PRE_KEY) || '[]'); } catch { return []; } })();
+      const payload = {
+        format: 'CLM_2027_SYSTEM_BACKUP_V1',
+        scope: 'AMBOS',
+        factory_reset: true,
+        created_at: createdAt,
+        created_by_name: state.profile.full_name,
+        created_by_email: state.profile.email,
+        reason,
+        counts: { enrollments: clmRows.length, technical_pre_enrollments: preRows.length },
+        enrollments: clmRows,
+        technical_pre_enrollments: preRows,
+      };
+      const filename = downloadBackupJson(payload, 'FABRICA', createdAt);
+      localStorage.setItem(LOCAL_ENROLLMENTS_KEY, '[]');
+      localStorage.setItem(LOCAL_SEQ_KEY, '0');
+      localStorage.setItem(LOCAL_PRE_KEY, '[]');
+      localStorage.setItem(LOCAL_PRE_AUDIT_KEY, '[]');
+      try {
+        Object.keys(localStorage).forEach(k => {
+          if (/^clm2027_(bell_alerts|welcome_seen|audit|sessions)/i.test(k)) localStorage.removeItem(k);
+        });
+      } catch {}
+      notifyAllTabsRefresh();
+      await Promise.all([loadBackups(), loadData()]);
+      showResetFeedback(fb, `✅ Restablecimiento de fábrica local completado. Respaldo descargado (${filename}).`, 'success');
+      return true;
+    }
+
     function openResetModal(scope) {
       if (!state.isSuperAdmin) return;
       state.pendingResetScope = scope;
       const modal = byId('systemResetModal');
       if (!modal) return;
-      byId('systemResetScopeDesc').textContent = `Módulo seleccionado: ${scopeLabel(scope)}. Se creará un respaldo fechado antes de borrar.`;
+      const isFactory = scope === 'FABRICA';
+      const titleEl = byId('systemResetModalTitle');
+      const confirmLabel = byId('resetConfirmWord')?.previousElementSibling;
+      const confirmInput = byId('resetConfirmWord');
+      if (titleEl) {
+        titleEl.textContent = isFactory
+          ? '☢ Confirmar Restablecimiento de Fábrica (Sistema a 0)'
+          : 'Confirmar reinicio de datos en cero';
+      }
+      byId('systemResetScopeDesc').textContent = isFactory
+        ? 'Se respaldará y descargará TODO primero. Luego se borrarán Matrículas, Prematrículas, Estudiantes, Auditoría, Sesiones, Permisos y los demás usuarios (conservando tu cuenta de Superadministrador).'
+        : `Módulo seleccionado: ${scopeLabel(scope)}. Se creará un respaldo fechado antes de borrar.`;
+      if (confirmLabel) {
+        confirmLabel.innerHTML = isFactory
+          ? 'Para confirmar, escriba exactamente la palabra <strong>FABRICA</strong> *'
+          : 'Para confirmar, escriba exactamente la palabra <strong>REINICIAR</strong> *';
+      }
+      if (confirmInput) {
+        confirmInput.placeholder = isFactory ? 'Escriba FABRICA' : 'Escriba REINICIAR';
+        confirmInput.value = '';
+      }
       byId('resetReasonInput').value = '';
-      byId('resetConfirmWord').value = '';
       showResetFeedback(byId('resetModalFeedback'), '');
       modal.hidden = false;
       modal.setAttribute('aria-hidden', 'false');
@@ -754,19 +850,29 @@
       const reason = (byId('resetReasonInput')?.value || '').trim();
       const word = (byId('resetConfirmWord')?.value || '').trim().toUpperCase();
       const modalFb = byId('resetModalFeedback');
+      const isFactory = scope === 'FABRICA';
+      const requiredWord = isFactory ? 'FABRICA' : 'REINICIAR';
       if (!scope) return;
       if (reason.length < 5) {
         showResetFeedback(modalFb, 'Debe escribir un motivo oficial de al menos 5 caracteres.', 'error');
         return;
       }
-      if (word !== 'REINICIAR') {
-        showResetFeedback(modalFb, 'Debe escribir exactamente la palabra REINICIAR para confirmar.', 'error');
+      if (word !== requiredWord) {
+        showResetFeedback(modalFb, `Debe escribir exactamente la palabra ${requiredWord} para confirmar.`, 'error');
         return;
       }
       const btn = byId('confirmSystemResetBtn');
       btn.disabled = true;
-      showResetFeedback(modalFb, 'Generando respaldo con fecha/hora y reiniciando a cero…', 'warning');
-      const ok = await executeBackupOrReset({ action: 'backup_and_reset', scope, reason });
+      showResetFeedback(
+        modalFb,
+        isFactory
+          ? 'Respaldando todo y restableciendo el sistema completo de fábrica…'
+          : 'Generando respaldo con fecha/hora y reiniciando a cero…',
+        'warning'
+      );
+      const ok = isFactory
+        ? await executeFactoryReset(reason)
+        : await executeBackupOrReset({ action: 'backup_and_reset', scope, reason });
       btn.disabled = false;
       if (ok) closeResetModal();
     });

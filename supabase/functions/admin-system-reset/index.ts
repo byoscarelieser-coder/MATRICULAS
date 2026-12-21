@@ -59,7 +59,7 @@ Deno.serve(async request => {
   }
 
   let body: {
-    action?: 'backup_only' | 'backup_and_reset' | 'restore_backup' | 'delete_backup';
+    action?: 'backup_only' | 'backup_and_reset' | 'restore_backup' | 'delete_backup' | 'factory_reset';
     scope?: string;
     reason?: string;
     backupId?: string;
@@ -249,6 +249,129 @@ Deno.serve(async request => {
       old_values: existing,
     });
     return Response.json({ ok: true, deletedId: backupId }, { headers: cors });
+  }
+
+  if (action === 'factory_reset') {
+    const reason = String(body.reason || '').trim();
+    if (reason.length < 5) {
+      return Response.json({ error: 'Debe indicar un motivo oficial (mínimo 5 caracteres)' }, { status: 400, headers: cors });
+    }
+
+    // 1. Respaldar TODO antes del restablecimiento de fábrica (incluyendo perfiles de usuarios)
+    const [studentsRes, enrollmentsRes, preRes, profilesRes] = await Promise.all([
+      admin.from('students').select('*'),
+      admin.from('enrollments').select('*'),
+      admin.from('technical_pre_enrollments').select('*'),
+      admin.from('profiles').select('id,email,full_name,username,role,active,created_at'),
+    ]);
+
+    if (studentsRes.error || enrollmentsRes.error || preRes.error || profilesRes.error) {
+      return Response.json({ error: 'No se pudo generar el respaldo previo; el restablecimiento fue cancelado.' }, { status: 500, headers: cors });
+    }
+
+    const createdAt = new Date().toISOString();
+    const students = studentsRes.data || [];
+    const enrollments = enrollmentsRes.data || [];
+    const preRows = preRes.data || [];
+    const allProfiles = profilesRes.data || [];
+
+    const snapshotPayload = {
+      format: 'CLM_2027_SYSTEM_BACKUP_V1',
+      scope: 'AMBOS',
+      factory_reset: true,
+      created_at: createdAt,
+      created_by_name: caller.full_name,
+      created_by_email: caller.email,
+      reason,
+      counts: {
+        students: students.length,
+        enrollments: enrollments.length,
+        technical_pre_enrollments: preRows.length,
+        profiles: allProfiles.length,
+      },
+      students,
+      enrollments,
+      technical_pre_enrollments: preRows,
+      profiles: allProfiles,
+    };
+
+    const { data: backupRow, error: backupError } = await admin
+      .from('system_backups')
+      .insert({
+        scope: 'AMBOS',
+        action_type: 'FACTORY_RESET_BACKUP',
+        reason: `[FÁBRICA] ${reason}`,
+        clm_count: enrollments.length,
+        pre_count: preRows.length,
+        payload: snapshotPayload,
+        created_by: caller.id,
+        created_by_name: caller.full_name,
+        created_by_email: caller.email,
+        created_at: createdAt,
+      })
+      .select('id,scope,action_type,reason,clm_count,pre_count,created_by_name,created_by_email,created_at')
+      .single();
+
+    if (backupError || !backupRow) {
+      return Response.json(
+        { error: `No se pudo guardar el respaldo previo; el restablecimiento fue cancelado. (${backupError?.message || ''})` },
+        { status: 500, headers: cors }
+      );
+    }
+
+    // 2. Ejecutar limpieza de matrículas, prematrículas, estudiantes, permisos, sesiones y auditoría
+    const { data: rpcData, error: rpcError } = await admin.rpc('admin_factory_reset_system', {
+      p_keep_actor_id: caller.id,
+    });
+    if (rpcError) {
+      return Response.json(
+        { error: `Respaldo guardado, pero falló el restablecimiento: ${rpcError.message}`, backup: backupRow, payload: snapshotPayload },
+        { status: 500, headers: cors }
+      );
+    }
+
+    // 3. Eliminar todas las demás cuentas de usuario conservando ÚNICAMENTE al Superadministrador activo
+    const otherUsers = allProfiles.filter(p => p.id && p.id !== caller.id);
+    let usersDeleted = 0;
+    const failedUsers: string[] = [];
+
+    for (const u of otherUsers) {
+      try {
+        await admin.rpc('admin_cleanup_user_before_delete', { p_user_id: u.id });
+        const { error: delAuthErr } = await admin.auth.admin.deleteUser(u.id);
+        if (delAuthErr) {
+          failedUsers.push(u.email || u.id);
+        } else {
+          usersDeleted += 1;
+        }
+      } catch {
+        failedUsers.push(u.email || u.id);
+      }
+    }
+
+    // 4. Registrar único evento limpio de restablecimiento de fábrica
+    await admin.from('audit_log').insert({
+      actor_id: caller.id,
+      operation: 'SYSTEM_FACTORY_RESET',
+      table_name: 'system_backups',
+      record_id: backupRow.id,
+      new_values: {
+        reason,
+        users_deleted: usersDeleted,
+        users_failed: failedUsers.length,
+        rpc: rpcData,
+      },
+    });
+
+    return Response.json(
+      {
+        ok: true,
+        backup: backupRow,
+        payload: snapshotPayload,
+        factoryReset: { ...(rpcData || {}), users_deleted: usersDeleted, users_failed: failedUsers },
+      },
+      { headers: cors }
+    );
   }
 
   return Response.json({ error: 'Unsupported action' }, { status: 400, headers: cors });
