@@ -781,6 +781,83 @@
 
     byId('btnRefreshBackups')?.addEventListener('click', loadBackups);
 
+    byId('btnShiftExcelBackup')?.addEventListener('click', async () => {
+      const btn = byId('btnShiftExcelBackup');
+      const fb = byId('resetFeedback');
+      if (!state.isSuperAdmin) return;
+      btn.disabled = true;
+      btn.textContent = 'Generando Excel…';
+      try {
+        let clm = [];
+        let pre = [];
+        if (state.mode === 'supabase' && state.supabase) {
+          const [rClm, rPre] = await Promise.all([
+            state.supabase.from('enrollment_sheets_view').select('*').order('enrollment_number', { ascending: true }),
+            state.supabase.from('technical_pre_enrollments').select('*').order('sequence_number', { ascending: true }),
+          ]);
+          clm = rClm.data || [];
+          pre = rPre.data || [];
+        } else {
+          try { clm = JSON.parse(localStorage.getItem(LOCAL_ENROLLMENTS_KEY) || '[]'); } catch {}
+          try { pre = JSON.parse(localStorage.getItem(LOCAL_PRE_KEY) || '[]'); } catch {}
+        }
+
+        const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const td = v => `<td style="border:1px solid #cbd5e1;padding:4px 6px;">${esc(v || '—')}</td>`;
+        const th = v => `<th style="background:#15578c;color:#fff;border:1px solid #0c355d;padding:5px 7px;">${esc(v)}</th>`;
+
+        const clmRowsHtml = clm.map(r => `<tr>${
+          td(formatEnrollmentCode(r.enrollment_number)) +
+          td(r.enrollment_date) +
+          td([r.first_name, r.second_name, r.last_name, r.second_last_name].filter(Boolean).join(' ')) +
+          td(r.identity_number) +
+          td(r.phone) +
+          td(r.sector_name) +
+          td(r.specialty_course) +
+          td(r.shift_name) +
+          td(r.status || 'ACTIVA') +
+          td(r.attending_staff_name)
+        }</tr>`).join('') || '<tr><td colspan="10">Sin matrículas CLM registradas.</td></tr>';
+
+        const preRowsHtml = pre.map(r => `<tr>${
+          td(`PM-${r.academic_year || 2027}-${String(r.sequence_number || 0).padStart(4, '0')}`) +
+          td(r.application_date) +
+          td([r.first_name, r.second_name, r.last_name, r.second_last_name].filter(Boolean).join(' ')) +
+          td(r.identity_number) +
+          td(r.phone) +
+          td(r.technical_sector) +
+          td(r.specialty_course) +
+          td(r.shift_name) +
+          td(r.status || 'PRE_MATRICULADO') +
+          td(r.attending_staff_name)
+        }</tr>`).join('') || '<tr><td colspan="10">Sin prematrículas registradas.</td></tr>';
+
+        const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
+        const html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body style="font-family:Arial,sans-serif;font-size:11px;">` +
+          `<h3>RESPALDO DE CIERRE — MATRÍCULAS CLM 2027 (${clm.length} registros)</h3>` +
+          `<table><tr>${['N.°','FECHA','PROTAGONISTA','CÉDULA','TELÉFONO','SECTOR','CURSO','TURNO','ESTADO','RESPONSABLE'].map(th).join('')}</tr>${clmRowsHtml}</table>` +
+          `<br><h3>RESPALDO DE CIERRE — PREMATRÍCULA TÉCNICA 2027 (${pre.length} registros)</h3>` +
+          `<table><tr>${['CÓDIGO','FECHA','ASPIRANTE','CÉDULA','TELÉFONO','SECTOR','CARRERA','TURNO','ESTADO','RESPONSABLE'].map(th).join('')}</tr>${preRowsHtml}</table>` +
+          `</body></html>`;
+
+        const blob = new Blob(['\uFEFF', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `RESPALDO_CIERRE_CLM_PRE_${stamp}.xls`;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showResetFeedback(fb, `✅ Excel de cierre descargado (CLM: ${clm.length} · Prematrícula: ${pre.length}). Súbelo a tu carpeta de Google Drive / OneDrive.`, 'success');
+      } catch (err) {
+        showResetFeedback(fb, `No se pudo generar el Excel de cierre: ${err.message || err}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📊 Descargar Excel de cierre (Drive / OneDrive)';
+      }
+    });
+
     byId('restoreBackupFileInput')?.addEventListener('change', async e => {
       const file = e.target.files?.[0];
       e.target.value = '';

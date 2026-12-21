@@ -1,0 +1,29 @@
+name: Respaldo Nocturno Automático (Supabase + Neon)
+
+on:
+  schedule:
+    # Todos los días a las 11:00 p. m. hora Nicaragua (05:00 UTC)
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  nightly-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar driver PostgreSQL (solo en runner)
+        run: npm install --no-save pg
+
+      - name: Ejecutar respaldo Supabase -> Neon Postgres
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: node scripts/backup_to_neon.mjs
