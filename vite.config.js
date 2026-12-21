@@ -19,6 +19,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         portal: resolve(process.cwd(), 'frontend/index.html'),
+        legal: resolve(process.cwd(), 'frontend/legal.html'),
         dashboard: resolve(process.cwd(), 'frontend/panel.html'),
         login: resolve(process.cwd(), 'frontend/login.html'),
         recovery: resolve(process.cwd(), 'frontend/recuperar.html'),

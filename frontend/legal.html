@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Información Legal, Privacidad y Créditos | Centro Cultural y Politécnico José Coronel Urtecho</title>
+  <meta name="description" content="Política de Privacidad (Ley N.º 787), Términos de Uso, Aviso Legal y Créditos Institucionales del Sistema de Matrícula CLM 2027 — Centro Cultural y Politécnico José Coronel Urtecho (INATEC)." />
+  <meta name="theme-color" content="#071B33" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #071B33;
+      --bg-inst: #0D3155;
+      --blue-tech: #12649A;
+      --cyan: #00C8E8;
+      --gold: #D6B56D;
+      --surface: #FFFFFF;
+      --surface-soft: #F4F7FB;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--surface-soft);
+      line-height: 1.65;
+    }
+    .legal-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, var(--bg-deep), var(--bg-inst));
+      color: #fff;
+      border-bottom: 1px solid rgba(0, 200, 232, .25);
+      box-shadow: 0 10px 30px rgba(7, 27, 51, .22);
+    }
+    .legal-header__inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .legal-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .legal-brand img {
+      height: 44px;
+      width: auto;
+      display: block;
+    }
+    .legal-brand strong {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13.5px;
+      letter-spacing: .3px;
+    }
+    .legal-brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .legal-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(0, 200, 232, .16);
+      border: 1px solid rgba(0, 200, 232, .45);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .legal-back:hover {
+      background: rgba(0, 200, 232, .28);
+      transform: translateY(-1px);
+    }
+
+    .legal-hero {
+      background: linear-gradient(135deg, var(--bg-deep) 0%, var(--bg-inst) 60%, var(--blue-tech) 100%);
+      color: #fff;
+      padding: 36px 20px 32px;
+    }
+    .legal-hero__inner {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .legal-hero h1 {
+      margin: 0 0 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(22px, 3.2vw, 30px);
+      line-height: 1.2;
+    }
+    .legal-hero p {
+      margin: 0 0 18px;
+      color: #C8D2DF;
+      font-size: 14px;
+      max-width: 720px;
+    }
+    .legal-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legal-nav a {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .10);
+      border: 1px solid rgba(255, 255, 255, .20);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background .18s ease, border-color .18s ease;
+    }
+    .legal-nav a:hover {
+      background: rgba(0, 200, 232, .22);
+      border-color: var(--cyan);
+    }
+
+    .legal-main {
+      max-width: 980px;
+      margin: 26px auto 44px;
+      padding: 0 20px;
+      display: grid;
+      gap: 20px;
+    }
+    .legal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+      scroll-margin-top: 86px;
+    }
+    .legal-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      color: var(--blue-tech);
+      background: #E0F2FE;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .legal-card h2 {
+      margin: 0 0 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 20px;
+      color: var(--bg-inst);
+    }
+    .legal-card p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .legal-card ul {
+      margin: 0 0 12px;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14px;
+      display: grid;
+      gap: 6px;
+    }
+    .legal-card li strong { color: var(--text); }
+
+    .credits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .credit-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .credit-box span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .45px;
+      color: var(--blue-tech);
+      margin-bottom: 4px;
+    }
+    .credit-box strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--bg-deep);
+    }
+    .credit-box small {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legal-footer {
+      max-width: 980px;
+      margin: 0 auto 36px;
+      padding: 18px 20px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .legal-footer a {
+      color: var(--blue-tech);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .legal-footer a:hover { text-decoration: underline; }
+    @media (max-width: 600px) {
+      .legal-card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="legal-header">
+    <div class="legal-header__inner">
+      <a href="index.html" class="legal-brand">
+        <img src="assets/img/logo-inatec.png" alt="INATEC" />
+        <div>
+          <strong>CENTRO CULTURAL Y POLITÉCNICO JOSÉ CORONEL URTECHO</strong>
+          <span>«¡NO VOLVERÁ EL PASADO!» · MATRÍCULA CLM 2027</span>
+        </div>
+      </a>
+      <a href="index.html" class="legal-back">← Volver al inicio</a>
+    </div>
+  </header>
+
+  <section class="legal-hero">
+    <div class="legal-hero__inner">
+      <h1>Marco Legal, Privacidad y Créditos</h1>
+      <p>Documentación institucional sobre protección de datos personales, condiciones de uso del sistema y créditos de desarrollo del Portal y Sistema de Matrícula CLM 2027.</p>
+      <nav class="legal-nav" aria-label="Secciones legales">
+        <a href="#privacidad">Política de Privacidad</a>
+        <a href="#terminos">Términos de Uso</a>
+        <a href="#aviso-legal">Aviso Legal</a>
+        <a href="#creditos">Créditos y Versión</a>
+      </nav>
+    </div>
+  </section>
+
+  <main class="legal-main">
+    <article class="legal-card" id="privacidad">
+      <span class="legal-badge">Protección de Datos · Ley N.º 787</span>
+      <h2>1. Política de Privacidad</h2>
+      <p>
+        El <strong>Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!»</strong> (Tecnológico Nacional — <strong>INATEC</strong>) resguarda los datos personales recopilados durante los procesos de Matrícula CLM 2027 y Prematrícula Técnica conforme a la <strong>Ley N.º 787, Ley de Protección de Datos Personales de la República de Nicaragua</strong>, y normativa institucional vigente.
+      </p>
+      <ul>
+        <li><strong>Finalidad exclusiva:</strong> los datos personales, académicos, socioeconómicos y de contacto de emergencia de las y los protagonistas se utilizan únicamente para gestión de matrícula, seguimiento académico, control de cupos, estadísticas institucionales y emisión de comprobantes oficiales.</li>
+        <li><strong>Acceso restringido:</strong> únicamente el personal debidamente autorizado e identificado mediante credenciales institucionales puede consultar o registrar información, conforme a su rol y permisos asignados.</li>
+        <li><strong>Seguridad y confidencialidad:</strong> toda la información viaja cifrada (HTTPS/TLS), está protegida por políticas de seguridad a nivel de fila (RLS) en base de datos, cuenta con respaldos automáticos diarios y bitácora de auditoría.</li>
+        <li><strong>No comercialización:</strong> los datos registrados jamás se venden, ceden ni comparten con terceros ajenos a la gestión educativa institucional.</li>
+      </ul>
+    </article>
+
+    <article class="legal-card" id="terminos">
+      <span class="legal-badge">Uso Institucional Autorizado</span>
+      <h2>2. Términos de Uso</h2>
+      <p>
+        El acceso al sistema administrativo de Matrícula CLM 2027 y Prematrícula Técnica está reservado estrictamente al personal autorizado del centro. Al iniciar sesión, cada usuario acepta las siguientes condiciones:
+      </p>
+      <ul>
+        <li><strong>Uso personal de credenciales:</strong> cada cuenta es personal e intransferible. Los colaboradores no deben compartir su contraseña ni dejar sesiones abiertas en equipos sin supervisión (el sistema cierra sesión automáticamente tras 30 minutos de inactividad).</li>
+        <li><strong>Trazabilidad y auditoría:</strong> toda creación, actualización, anulación, respaldo o modificación de registros queda asentada automáticamente en la Bitácora de Auditoría con usuario responsable, fecha, hora y motivo.</li>
+        <li><strong>Veracidad de la información:</strong> quien registra una matrícula o prematrícula es responsable de verificar los datos contra los documentos físicos presentados por el protagonista.</li>
+        <li><strong>Mensajería interna:</strong> el chat privado 1 a 1 y los comunicados oficiales son herramientas de coordinación laboral; su uso debe mantenerse en un marco respetuoso e institucional.</li>
+      </ul>
+    </article>
+
+    <article class="legal-card" id="aviso-legal">
+      <span class="legal-badge">Titularidad y Fuentes Oficiales</span>
+      <h2>3. Aviso Legal</h2>
+      <p>
+        El Portal Web Institucional (<code>index.html</code>) tiene carácter estrictamente informativo sobre la infraestructura, sectores de formación, cultura y actividades del <strong>Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!»</strong>, ubicado en el Kilómetro 4.5, Carretera Norte, Managua, Nicaragua.
+      </p>
+      <ul>
+        <li><strong>Fuentes verificadas:</strong> las fotografías, noticias y datos institucionales publicados en el portal provienen de canales públicos oficiales del Tecnológico Nacional (<a href="https://www.tecnacional.edu.ni/" target="_blank" rel="noopener noreferrer">tecnacional.edu.ni</a>) y de la página oficial del centro (<a href="https://www.facebook.com/CentroCulturalJCU" target="_blank" rel="noopener noreferrer">CentroCulturalJCU</a>).</li>
+        <li><strong>Identidad institucional:</strong> los logotipos, emblemas y nombres oficiales del Gobierno de Reconciliación y Unidad Nacional, INATEC y el Centro Cultural y Politécnico José Coronel Urtecho pertenecen a sus respectivas instituciones públicas.</li>
+        <li><strong>Disponibilidad:</strong> la plataforma opera con arquitectura de alta disponibilidad (servidor principal, espejo de respaldo y respaldo nocturno automático) para garantizar continuidad durante las jornadas oficiales de matrícula.</li>
+      </ul>
+    </article>
+
+    <article class="legal-card" id="creditos">
+      <span class="legal-badge">Autoría y Ficha Técnica</span>
+      <h2>4. Créditos del Sistema</h2>
+      <p>
+        Plataforma diseñada y desarrollada a la medida para modernizar y agilizar la gestión institucional de Matrícula CLM 2027, Prematrícula Técnica y difusión del Centro Cultural y Politécnico José Coronel Urtecho.
+      </p>
+      <div class="credits-grid">
+        <div class="credit-box">
+          <span>Autor y Desarrollo de Software</span>
+          <strong>Oscar Elieser Chamorro Guzmán</strong>
+          <small>Arquitectura, diseño UI/UX, base de datos, seguridad RLS y despliegue</small>
+        </div>
+        <div class="credit-box">
+          <span>Versión del Sistema</span>
+          <strong>v2.7.0 — Edición CLM 2027</strong>
+          <small>Liberación: Diciembre 2026 · Ciclo Lectivo 2027</small>
+        </div>
+        <div class="credit-box">
+          <span>Institución</span>
+          <strong>Centro Cultural y Politécnico José Coronel Urtecho</strong>
+          <small>«¡No Volverá el Pasado!» · Tecnológico Nacional (INATEC), Managua</small>
+        </div>
+        <div class="credit-box">
+          <span>Plataforma Tecnológica</span>
+          <strong>Web PWA · PostgreSQL 17 · Realtime</strong>
+          <small>Supabase · Neon Backup 3-2-1 · Cloudflare Workers · Vercel · Vite</small>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="legal-footer">
+    <span>© 2026–2027 Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!» · INATEC</span>
+    <a href="index.html">← Volver al Portal Institucional</a>
+  </footer>
+</body>
+</html>
