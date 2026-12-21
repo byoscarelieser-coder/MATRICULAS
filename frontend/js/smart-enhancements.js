@@ -225,7 +225,7 @@ import { generateQrSvg } from './qr-mini.js';
           '<span id="clmQrCaption">Código QR único de esta matrícula para verificación institucional.</span>' +
         '</div>' +
         '<div id="clmQrBox" style="flex:0 0 auto;border:1px solid #cbd5e1;padding:2px;background:#fff;border-radius:4px;"></div>';
-      footer.append(wrap);
+      footer.insertAdjacentElement('afterend', wrap);
     }
 
     function updateQr() {
