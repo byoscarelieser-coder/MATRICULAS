@@ -1018,8 +1018,10 @@
         ['photo', 'Fotografía'],
       ].filter(([group]) => !hasDocGroup(docs, group)).map(([, label]) => label).join(', ') || 'NINGUNO';
       const prior = row.previous_status ? statusLabel(row.previous_status) : '—';
+      const canConfirm = row.status === 'PRE_MATRICULADO';
+      const canTransfer = row.status !== 'ANULADA';
       return `<tr>
-        ${cell(formatCode(row))}${cell(row.application_date)}${cell(row.first_name)}${cell(row.second_name)}${cell(row.last_name)}${cell(row.second_last_name)}${cell(row.identity_number)}${cell(row.phone)}${cell(row.email)}${cell(row.home_department)}${cell(row.home_municipality)}${cell(row.training_type)}${cell(row.specialty_course)}${cell(row.modality)}${cell(row.shift_name)}<td><span class="pre-state${row.status === 'ANULADA' || row.status === 'NO_CONTINUA' ? ' cancelled' : ''}">${escapeHtml(statusLabel(row.status))}</span></td>${cell(pending)}${cell(row.observations)}${cell(row.birth_date)}${cell(row.nationality)}${cell(row.sex)}${cell(row.marital_status)}${cell(row.academic_level)}${cell(row.community_neighborhood)}${cell(row.residence_area)}${cell(row.address)}${cell(row.disability_condition)}${cell(row.emergency_contact_name)}${cell(row.emergency_contact_relationship)}${cell(row.emergency_contact_phone)}${cell(row.emergency_contact_address)}${cell(row.class_group)}${cell(row.tentative_start_date)}${cell(row.preferred_schedule)}${cell(row.campus_classroom)}${cell(row.enrollment_channel)}${cell(row.attending_staff_name)}${cell(row.followup_contact_phone)}${cell(hasDocGroup(docs, 'cedula') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'diploma') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'photo') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'other') ? 'SÍ' : 'NO')}${cell(dateTime(row.cancelled_at))}${cell(row.cancellation_reason)}${cell(row.cancelled_by_name || row.cancelled_by)}${cell(prior)}<td class="pre-row-actions"><button type="button" class="pre-row-action" data-pre-load="${escapeHtml(row.id)}">Cargar ficha</button><button type="button" class="pre-row-action" data-pre-print="${escapeHtml(row.id)}">Imprimir</button></td>
+        ${cell(formatCode(row))}${cell(row.application_date)}${cell(row.first_name)}${cell(row.second_name)}${cell(row.last_name)}${cell(row.second_last_name)}${cell(row.identity_number)}${cell(row.phone)}${cell(row.email)}${cell(row.home_department)}${cell(row.home_municipality)}${cell(row.training_type)}${cell(row.specialty_course)}${cell(row.modality)}${cell(row.shift_name)}<td><span class="pre-state${row.status === 'ANULADA' || row.status === 'NO_CONTINUA' ? ' cancelled' : ''}">${escapeHtml(statusLabel(row.status))}</span></td>${cell(pending)}${cell(row.observations)}${cell(row.birth_date)}${cell(row.nationality)}${cell(row.sex)}${cell(row.marital_status)}${cell(row.academic_level)}${cell(row.community_neighborhood)}${cell(row.residence_area)}${cell(row.address)}${cell(row.disability_condition)}${cell(row.emergency_contact_name)}${cell(row.emergency_contact_relationship)}${cell(row.emergency_contact_phone)}${cell(row.emergency_contact_address)}${cell(row.class_group)}${cell(row.tentative_start_date)}${cell(row.preferred_schedule)}${cell(row.campus_classroom)}${cell(row.enrollment_channel)}${cell(row.attending_staff_name)}${cell(row.followup_contact_phone)}${cell(hasDocGroup(docs, 'cedula') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'diploma') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'photo') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'other') ? 'SÍ' : 'NO')}${cell(dateTime(row.cancelled_at))}${cell(row.cancellation_reason)}${cell(row.cancelled_by_name || row.cancelled_by)}${cell(prior)}<td class="pre-row-actions"><button type="button" class="pre-row-action" data-pre-load="${escapeHtml(row.id)}">Cargar ficha</button><button type="button" class="pre-row-action" data-pre-print="${escapeHtml(row.id)}">Imprimir</button>${canConfirm ? `<button type="button" class="pre-row-action" style="background:#dcfce7;color:#166534;border-color:#86efac;" data-pre-confirm="${escapeHtml(row.id)}">✓ Confirmar</button>` : ''}${canTransfer ? `<button type="button" class="pre-row-action" style="background:#e0f2fe;color:#075985;border-color:#7dd3fc;" data-pre-to-clm="${escapeHtml(row.id)}">→ Pasar a CLM</button>` : ''}</td>
       </tr>`;
     }).join('');
     body.querySelectorAll('[data-pre-load]').forEach(button => button.addEventListener('click', () => {
@@ -1043,6 +1045,45 @@
       populate(row);
       if (byId('preRegistryModal')) byId('preRegistryModal').hidden = true;
       window.setTimeout(() => window.print(), 120);
+    }));
+    body.querySelectorAll('[data-pre-confirm]').forEach(button => button.addEventListener('click', async () => {
+      const row = state.rows.find(item => item.id === button.dataset.preConfirm);
+      if (!row) return;
+      if (!window.confirm(`¿Confirmar la pre-matrícula ${formatCode(row)} de ${fullName(row)}?`)) return;
+      button.disabled = true;
+      button.textContent = 'Confirmando…';
+      try {
+        if (state.mode === 'supabase') {
+          const { error } = await state.bridge.supabase
+            .from('technical_pre_enrollments')
+            .update({ status: 'CONFIRMADA', last_change_reason: 'Confirmada en 1 clic desde Registro General' })
+            .eq('id', row.id)
+            .neq('status', 'ANULADA');
+          if (error) throw error;
+        } else {
+          const rows = localRows();
+          const idx = rows.findIndex(r => r.id === row.id);
+          if (idx >= 0) {
+            rows[idx].status = 'CONFIRMADA';
+            rows[idx].last_change_reason = 'Confirmada en 1 clic desde Registro General';
+            rows[idx].updated_at = new Date().toISOString();
+            saveLocalRows(rows);
+          }
+        }
+        await loadRows();
+      } catch (err) {
+        window.alert(`No se pudo confirmar: ${err?.message || err}`);
+        button.disabled = false;
+        button.textContent = '✓ Confirmar';
+      }
+    }));
+    body.querySelectorAll('[data-pre-to-clm]').forEach(button => button.addEventListener('click', () => {
+      const row = state.rows.find(item => item.id === button.dataset.preToClm);
+      if (!row) return;
+      try {
+        sessionStorage.setItem('clm2027_transfer_from_pre', JSON.stringify(row));
+      } catch {}
+      window.location.href = 'matriculas.html';
     }));
   }
 

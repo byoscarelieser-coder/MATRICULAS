@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="css/reportes.css">
   <script defer src="js/auth-permissions.js" data-classic-fallback></script>
   <script defer src="js/catalog-ofertas.js" data-classic-fallback></script>
@@ -307,6 +308,26 @@
 
           <!-- PIE OFICIAL DE AUDITORÍA DEL REPORTE -->
           <footer class="report-audit-footer" id="reportAuditFooter"></footer>
+        </article>
+
+        <!-- PRODUCTIVIDAD DIARIA Y ACUMULADA POR COLABORADOR (EN TIEMPO REAL) -->
+        <article class="report-sheet no-print" id="staffProductivityCard">
+          <div class="report-banner">PRODUCTIVIDAD POR COLABORADOR — HOY VS ACUMULADO</div>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>COLABORADOR / RESPONSABLE</th>
+                  <th class="num-col">MATRÍCULAS HOY</th>
+                  <th class="num-col">TOTAL ACTIVAS</th>
+                  <th class="num-col">PARTICIPACIÓN</th>
+                </tr>
+              </thead>
+              <tbody id="staffProductivityBody">
+                <tr><td colspan="4" class="empty-cell">Sin matrículas registradas todavía.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </article>
 
       </section>

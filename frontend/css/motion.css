@@ -1,53 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 /* ============================================================================
-   MATRÍCULA CLM 2027 — CAPA DE MOVIMIENTO E INTERACTIVIDAD (INATEC EDITION)
-   Solo agrega animaciones e interactividad fluida (60fps GPU).
-   No oculta, no borra ni reordena ningún elemento.
-   Se desactiva automáticamente al imprimir y con prefers-reduced-motion.
+   MATRÍCULA CLM 2027 — DISEÑO INSTITUCIONAL 2026 INATEC + ANIMACIONES 3D
+   Tipografía única (Plus Jakarta Sans) · Profundidad 3D interactiva (60fps GPU)
+   No borra ni oculta nada. Se desactiva automáticamente al imprimir.
    ============================================================================ */
 
 :root {
+  --clm-font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --clm-ease: cubic-bezier(.22, .9, .32, 1);
   --clm-ease-pop: cubic-bezier(.34, 1.4, .64, 1);
+  --clm-inatec-glow: linear-gradient(90deg, #00AEEF 0%, #15578C 35%, #E6007E 68%, #7CB342 100%);
 }
 
-/* ---------- Keyframes globales ---------- */
+/* Tipografía única unificada en todo el sistema */
+html,
+body,
+input,
+select,
+textarea,
+button,
+table,
+th,
+td,
+h1, h2, h3, h4, h5, h6,
+p, span, a, label, small, strong {
+  font-family: var(--clm-font);
+}
+
+code, pre, kbd, .import-paste-textarea {
+  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+}
+
+/* ---------- Keyframes 2026 + 3D ---------- */
 @keyframes clmFadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes clmFadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-@keyframes clmPop {
-  from { opacity: 0; transform: translateY(12px) scale(.96); }
+@keyframes clmPop3D {
+  from { opacity: 0; transform: perspective(900px) rotateX(10deg) translateY(14px) scale(.95); }
   to   { opacity: 1; transform: none; }
 }
 @keyframes clmSlideRight {
-  from { opacity: 0; transform: translateX(-14px); }
+  from { opacity: 0; transform: translate3d(-14px, 0, 0); }
   to   { opacity: 1; transform: none; }
 }
 @keyframes clmSlideLeft {
-  from { opacity: 0; transform: translateX(18px); }
+  from { opacity: 0; transform: perspective(1000px) rotateY(-6deg) translate3d(22px, 0, 0); }
   to   { opacity: 1; transform: none; }
 }
 @keyframes clmDrawLine {
   from { transform: scaleX(0); opacity: 0; }
   to   { transform: scaleX(1); opacity: 1; }
 }
-@keyframes clmFloat {
-  0%, 100% { transform: translateY(0px); }
-  50%      { transform: translateY(-6px); }
+@keyframes clmFloat3D {
+  0%, 100% { transform: perspective(800px) translateY(0px) rotateX(0deg) rotateY(0deg); }
+  50%      { transform: perspective(800px) translateY(-7px) rotateX(3deg) rotateY(-3deg); }
 }
 @keyframes clmKenBurns {
   0%   { transform: scale(1.03) translate3d(0, 0, 0); }
-  50%  { transform: scale(1.11) translate3d(-1.5%, -1%, 0); }
+  50%  { transform: scale(1.12) translate3d(-1.6%, -1.1%, 0); }
   100% { transform: scale(1.03) translate3d(0, 0, 0); }
 }
 @keyframes clmOrbDrift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33%      { transform: translate3d(24px, -18px, 0) scale(1.08); }
-  66%      { transform: translate3d(-18px, 16px, 0) scale(0.95); }
+  33%      { transform: translate3d(26px, -20px, 0) scale(1.1); }
+  66%      { transform: translate3d(-20px, 18px, 0) scale(0.94); }
 }
 @keyframes clmSpinSlow {
   from { transform: rotate(0deg); }
@@ -60,7 +82,7 @@
 }
 @keyframes clmPulseValue {
   0%   { transform: scale(1);    color: inherit; }
-  35%  { transform: scale(1.14); color: #00AEEF; }
+  35%  { transform: scale(1.16); color: #00AEEF; }
   100% { transform: scale(1);    color: inherit; }
 }
 @keyframes clmRipple {
@@ -76,12 +98,12 @@
   to   { background-position: 200% 0; }
 }
 @keyframes clmWelcomeSheen {
-  0%   { transform: translateX(-120%) skewX(-18deg); }
-  100% { transform: translateX(220%) skewX(-18deg); }
+  0%   { transform: translateX(-130%) skewX(-18deg); }
+  100% { transform: translateX(230%) skewX(-18deg); }
 }
 
 /* ============================================================================
-   1. LOGIN (login.html) — EXPERIENCIA DINÁMICA E INTERACTIVA SIN SCROLL
+   1. LOGIN (login.html) — EXPERIENCIA 3D INTERACTIVA SIN SCROLL
    ============================================================================ */
 .login-layout::before {
   background-size: 260% 100% !important;
@@ -100,7 +122,6 @@
   animation: clmSpinSlow 68s linear infinite reverse;
 }
 
-/* Orbes ambientales luminosos INATEC en el panel izquierdo del login */
 .clm-login-orbs {
   position: absolute;
   inset: 0;
@@ -112,94 +133,72 @@
   position: absolute;
   border-radius: 50%;
   filter: blur(48px);
-  opacity: .32;
+  opacity: .34;
   animation: clmOrbDrift 14s ease-in-out infinite;
 }
 .clm-login-orb.is-cyan {
-  width: 240px; height: 240px;
+  width: 250px; height: 250px;
   top: -40px; right: 6%;
   background: #00AEEF;
 }
 .clm-login-orb.is-magenta {
-  width: 210px; height: 210px;
+  width: 220px; height: 220px;
   bottom: 4%; left: -30px;
   background: #E6007E;
   animation-delay: -5s;
   animation-duration: 17s;
 }
 .clm-login-orb.is-green {
-  width: 170px; height: 170px;
+  width: 180px; height: 180px;
   bottom: 26%; right: 12%;
   background: #7CB342;
-  opacity: .22;
+  opacity: .24;
   animation-delay: -9s;
   animation-duration: 20s;
 }
 
 .brand-panel .brand-logo-img {
-  animation: clmPop .7s var(--clm-ease-pop) backwards, clmFloat 5.5s ease-in-out 1s infinite;
+  animation: clmPop3D .75s var(--clm-ease-pop) backwards, clmFloat3D 6s ease-in-out 1s infinite;
   transition: transform .35s var(--clm-ease-pop), filter .35s ease;
+  transform-style: preserve-3d;
 }
 .brand-panel .brand-logo-img:hover {
-  filter: drop-shadow(0 8px 22px rgba(0, 174, 239, 0.55));
+  filter: drop-shadow(0 12px 26px rgba(0, 174, 239, 0.6));
 }
 
-.brand-panel .brand-kicker {
-  animation: clmSlideRight .55s var(--clm-ease) .08s backwards;
-}
-.brand-panel h1 {
-  animation: clmFadeUp .65s var(--clm-ease) .16s backwards;
-}
-.brand-panel .brand-campus {
-  animation: clmFadeUp .65s var(--clm-ease) .24s backwards;
-}
+.brand-panel .brand-kicker { animation: clmSlideRight .55s var(--clm-ease) .08s backwards; }
+.brand-panel h1 { animation: clmFadeUp .65s var(--clm-ease) .16s backwards; }
+.brand-panel .brand-campus { animation: clmFadeUp .65s var(--clm-ease) .24s backwards; }
 .brand-panel .brand-line {
   transform-origin: left center;
   animation: clmDrawLine .7s var(--clm-ease) .32s backwards;
 }
-.brand-panel h2 {
-  animation: clmFadeUp .65s var(--clm-ease) .38s backwards;
-}
-.brand-panel .brand-description {
-  animation: clmFadeUp .65s var(--clm-ease) .46s backwards;
-}
-.brand-panel .brand-footer {
-  animation: clmFadeIn .7s ease .55s backwards;
-}
+.brand-panel h2 { animation: clmFadeUp .65s var(--clm-ease) .38s backwards; }
+.brand-panel .brand-description { animation: clmFadeUp .65s var(--clm-ease) .46s backwards; }
+.brand-panel .brand-footer { animation: clmFadeIn .7s ease .55s backwards; }
 
-/* Panel derecho del login */
-.form-panel .form-container {
-  animation: clmSlideLeft .65s var(--clm-ease) .12s backwards;
-}
-.form-panel .welcome {
-  animation: clmFadeUp .55s var(--clm-ease) .20s backwards;
-}
-.form-panel .field-group {
-  animation: clmFadeUp .55s var(--clm-ease) .28s backwards;
-}
-.form-panel .field-group + .field-group {
-  animation-delay: .36s;
-}
-.form-panel .form-options {
-  animation: clmFadeIn .55s ease .42s backwards;
-}
+.form-panel .form-container { animation: clmSlideLeft .68s var(--clm-ease) .12s backwards; }
+.form-panel .welcome { animation: clmFadeUp .55s var(--clm-ease) .20s backwards; }
+.form-panel .field-group { animation: clmFadeUp .55s var(--clm-ease) .28s backwards; }
+.form-panel .field-group + .field-group { animation-delay: .36s; }
+.form-panel .form-options { animation: clmFadeIn .55s ease .42s backwards; }
 .form-panel .access-notice {
   animation: clmFadeUp .55s var(--clm-ease) .50s backwards;
   transition: transform .25s var(--clm-ease), border-color .25s ease, box-shadow .25s ease;
 }
 .form-panel .access-notice:hover {
   transform: translateY(-2px);
-  border-color: rgba(0, 174, 239, .45);
-  box-shadow: 0 8px 18px -12px rgba(21, 87, 140, .28);
+  border-color: rgba(0, 174, 239, .5);
+  box-shadow: 0 10px 20px -12px rgba(21, 87, 140, .28);
 }
 
 .form-panel .input-wrapper {
   transition: transform .22s var(--clm-ease), border-color .22s ease, box-shadow .22s ease;
 }
 .form-panel .input-wrapper:focus-within {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   border-color: #00AEEF;
-  box-shadow: 0 0 0 4px rgba(0, 174, 239, .16), 0 8px 18px -12px rgba(21, 87, 140, .28);
+  box-shadow: 0 0 0 4px rgba(0, 174, 239, .18), 0 10px 22px -12px rgba(21, 87, 140, .3);
 }
 .form-panel .input-wrapper svg {
   transition: color .22s ease, stroke .22s ease, transform .25s var(--clm-ease-pop);
@@ -207,85 +206,79 @@
 .form-panel .input-wrapper:focus-within > svg {
   color: #00AEEF;
   stroke: #00AEEF;
-  transform: scale(1.1);
+  transform: scale(1.12);
 }
 
 .form-panel .security-dot {
   animation: clmLiveDot 2s ease-in-out infinite;
 }
 
-/* Botón INICIAR SESIÓN con destello y flecha interactiva */
 .login-button {
   position: relative;
   overflow: hidden;
-  transition: transform .2s var(--clm-ease), box-shadow .25s ease, filter .2s ease !important;
+  transition: transform .22s var(--clm-ease), box-shadow .25s ease, filter .2s ease !important;
 }
 .login-button::after {
   content: "";
   position: absolute;
   top: 0; left: -120%;
   width: 65%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .32), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .36), transparent);
   transform: skewX(-22deg);
   transition: left .65s var(--clm-ease);
   pointer-events: none;
 }
-.login-button:not(:disabled):hover::after {
-  left: 140%;
-}
+.login-button:not(:disabled):hover::after { left: 140%; }
 .login-button:not(:disabled):hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -10px rgba(0, 174, 239, .58) !important;
+  transform: perspective(600px) translateY(-3px) rotateX(4deg);
+  box-shadow: 0 14px 28px -10px rgba(0, 174, 239, .62) !important;
 }
-.login-button:not(:disabled):active {
-  transform: translateY(0) scale(.98);
-}
-.login-button svg {
-  transition: transform .28s var(--clm-ease-pop);
-}
-.login-button:not(:disabled):hover svg {
-  transform: translateX(5px);
-}
+.login-button:not(:disabled):active { transform: translateY(0) scale(.97); }
+.login-button svg { transition: transform .28s var(--clm-ease-pop); }
+.login-button:not(:disabled):hover svg { transform: translateX(6px); }
 
 /* ============================================================================
-   2. RESTO DEL SISTEMA — ENTRADAS, TARJETAS CON LUZ INTERACTIVA Y REALTIME
+   2. DISEÑO 2026 + TARJETAS 3D INTERACTIVAS EN TODO EL SISTEMA
    ============================================================================ */
 .clm-reveal {
   animation: clmFadeUp .55s var(--clm-ease) backwards;
-  animation-delay: calc(var(--clm-i, 0) * 50ms);
+  animation-delay: calc(var(--clm-i, 0) * 48ms);
 }
 
 .topbar,
 .app-topbar,
 .pre-subnav {
   animation: clmFadeIn .42s ease backwards;
+  backdrop-filter: blur(12px);
 }
 
 .sidebar-nav .nav-link,
 .navigation .nav-link {
   animation: clmSlideRight .42s var(--clm-ease) backwards;
-  animation-delay: calc(var(--clm-i, 0) * 32ms);
+  animation-delay: calc(var(--clm-i, 0) * 30ms);
 }
 
-/* Banner de bienvenida del Panel Principal con brillo vivo */
+/* Banner de bienvenida 2026 con reflejo de luz y año 3D flotante */
 .welcome {
   position: relative;
   overflow: hidden;
+  transform-style: preserve-3d;
 }
 .welcome::after {
   content: "";
   position: absolute;
   inset: 0;
   width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .10), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .12), transparent);
   animation: clmWelcomeSheen 6.5s ease-in-out infinite;
   pointer-events: none;
 }
 .welcome .year {
-  animation: clmFloat 5s ease-in-out infinite;
+  animation: clmFloat3D 5.5s ease-in-out infinite;
+  text-shadow: 0 10px 26px rgba(0, 0, 0, .25);
 }
 
-/* Tarjetas: elevación + luz que sigue el cursor (spotlight) */
+/* Tarjetas 3D interactivas (inclinación 3D + halo especular que sigue el cursor) */
 .module-card,
 .stat-card,
 .guide-card,
@@ -294,31 +287,41 @@
 .perm-user-card,
 .pre-dashboard-block {
   position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
   transition:
-    transform .28s var(--clm-ease),
+    transform .22s var(--clm-ease),
     box-shadow .28s var(--clm-ease),
     border-color .28s ease;
 }
 .module-card,
-.stat-card {
+.stat-card,
+.enrollment-sector-card,
+.enrollment-total-card,
+.guide-card {
   overflow: hidden;
 }
 .module-card::before,
-.stat-card::before {
+.stat-card::before,
+.enrollment-sector-card::before,
+.guide-card::before {
   content: "";
   position: absolute;
   inset: 0;
   opacity: 0;
   pointer-events: none;
   background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(0, 174, 239, .14),
-    transparent 65%
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 174, 239, .17),
+    rgba(230, 0, 126, .05) 45%,
+    transparent 70%
   );
-  transition: opacity .3s ease;
+  transition: opacity .28s ease;
 }
 .module-card:hover::before,
-.stat-card:hover::before {
+.stat-card:hover::before,
+.enrollment-sector-card:hover::before,
+.guide-card:hover::before {
   opacity: 1;
 }
 
@@ -327,13 +330,12 @@
 .guide-card:hover,
 .enrollment-sector-card:hover,
 .enrollment-total-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 16px 32px -14px rgba(21, 87, 140, .34);
-  border-color: rgba(0, 174, 239, .5);
+  box-shadow: 0 20px 38px -16px rgba(21, 87, 140, .38), 0 0 0 1px rgba(0, 174, 239, .38);
+  border-color: rgba(0, 174, 239, .55);
 }
 .perm-user-card:hover,
 .pre-dashboard-block:hover {
-  box-shadow: 0 12px 26px -16px rgba(21, 87, 140, .32);
+  box-shadow: 0 14px 28px -16px rgba(21, 87, 140, .32);
 }
 
 .module-card svg,
@@ -344,24 +346,18 @@
 .module-card:hover svg,
 .module-card:hover .module-icon,
 .stat-card:hover .stat-icon {
-  transform: scale(1.14) rotate(-5deg);
+  transform: translateZ(18px) scale(1.14) rotate(-5deg);
 }
 
 /* Menú lateral */
 .nav-link {
   transition: background-color .2s ease, color .2s ease, padding-left .25s var(--clm-ease), transform .2s ease;
 }
-.nav-link:hover {
-  transform: translateX(3px);
-}
-.nav-link .nav-icon {
-  transition: transform .25s var(--clm-ease-pop);
-}
-.nav-link:hover .nav-icon {
-  transform: translateX(3px) scale(1.1);
-}
+.nav-link:hover { transform: translateX(4px); }
+.nav-link .nav-icon { transition: transform .25s var(--clm-ease-pop); }
+.nav-link:hover .nav-icon { transform: translateX(3px) scale(1.12); }
 
-/* Botones: respuesta táctil */
+/* Botones 3D */
 .action-btn,
 .panel-btn,
 .pre-action,
@@ -382,9 +378,9 @@ button[type="submit"] {
 .btn-refresh:not(:disabled):hover,
 .btn-release-session:hover,
 button[type="submit"]:not(:disabled):hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   filter: brightness(1.05);
-  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .35);
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, .4);
 }
 .action-btn:not(:disabled):active,
 .panel-btn:not(:disabled):active,
@@ -405,7 +401,7 @@ button[type="submit"]:not(:disabled):active {
   animation: clmRipple .6s ease-out forwards;
 }
 
-/* Campos: foco con brillo institucional */
+/* Campos con foco celeste INATEC */
 .filter-field input,
 .filter-field select,
 .form-group input,
@@ -416,10 +412,10 @@ button[type="submit"]:not(:disabled):active {
 .filter-field select:focus,
 .form-group input:focus,
 .form-group select:focus {
-  box-shadow: 0 0 0 3px rgba(0, 174, 239, .18);
+  box-shadow: 0 0 0 3px rgba(0, 174, 239, .2);
 }
 
-/* Tablas: fila resaltada */
+/* Tablas interactivas */
 .report-table tbody tr,
 .pre-wide-table tbody tr {
   transition: background-color .18s ease;
@@ -429,17 +425,18 @@ button[type="submit"]:not(:disabled):active {
   background-color: rgba(0, 174, 239, .08);
 }
 
-/* Ventanas (modales) aparecen con efecto pop */
+/* Modales 3D */
 .db-modal-backdrop:not([hidden]),
 .pre-modal-backdrop:not([hidden]) {
+  backdrop-filter: blur(6px);
   animation: clmFadeIn .22s ease backwards;
 }
 .db-modal-backdrop:not([hidden]) .db-modal,
 .pre-modal-backdrop:not([hidden]) .pre-modal {
-  animation: clmPop .32s var(--clm-ease-pop) backwards;
+  animation: clmPop3D .34s var(--clm-ease-pop) backwards;
 }
 
-/* Indicador "conectado" con latido */
+/* Indicador en línea con latido */
 .connection-status,
 .conn-pill,
 .connection-badge {
@@ -456,18 +453,48 @@ button[type="submit"]:not(:disabled):active {
   animation: clmLiveDot 1.8s ease-in-out infinite;
 }
 
-/* Valor que cambia en tiempo real */
 .clm-value-pulse {
   display: inline-block;
   animation: clmPulseValue .7s var(--clm-ease);
 }
 
-/* Texto "Cargando…" con brillo */
 .empty-cell {
   background: linear-gradient(90deg, transparent 0%, rgba(0, 174, 239, .06) 50%, transparent 100%);
   background-size: 200% 100%;
   animation: clmShimmer 2.2s linear infinite;
 }
+
+/* Barra flotante de contingencia Offline / Sincronización */
+.clm-offline-bar {
+  position: fixed;
+  bottom: 14px;
+  left: 14px;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, .94);
+  color: #f8fafc;
+  border: 1px solid rgba(0, 174, 239, .5);
+  box-shadow: 0 14px 32px -10px rgba(0, 0, 0, .45);
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+}
+.clm-offline-bar.is-offline { border-color: #f59e0b; background: rgba(120, 53, 15, .95); }
+.clm-offline-bar button {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #00AEEF;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.clm-offline-bar button:hover { filter: brightness(1.1); }
 
 /* ---------- Accesibilidad e impresión ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -482,9 +509,12 @@ button[type="submit"]:not(:disabled):active {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
+    transform: none !important;
+    backdrop-filter: none !important;
   }
   .clm-ripple,
   .clm-live-dot,
-  .clm-login-orbs { display: none !important; }
+  .clm-login-orbs,
+  .clm-offline-bar { display: none !important; }
   .empty-cell { background: none !important; }
 }

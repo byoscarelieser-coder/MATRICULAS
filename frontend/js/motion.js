@@ -1,13 +1,16 @@
 // ============================================================================
-// MATRÍCULA CLM 2027 — MOVIMIENTO E INTERACTIVIDAD (INATEC EDITION)
-// Solo agrega efectos visuales fluidos (orbes, spotlight, count-up, ripple).
+// MATRÍCULA CLM 2027 — MOVIMIENTO 3D E INTERACTIVIDAD 2026 (INATEC EDITION)
+// Efectos 3D (tilt + spotlight + parallax + orbes + count-up + ripple).
 // No modifica datos, textos ni comportamiento funcional.
 // ============================================================================
+import './smart-enhancements.js';
+
 (function () {
   if (window.__CLM_MOTION__) return;
   window.__CLM_MOTION__ = true;
 
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
   const REVEAL_SELECTOR = [
     '.module-card',
@@ -22,11 +25,11 @@
     '.official-sheet',
   ].join(',');
 
+  const TILT_3D_SELECTOR = '.module-card, .stat-card, .enrollment-sector-card, .enrollment-total-card, .guide-card';
   const RIPPLE_SELECTOR = '.action-btn, .panel-btn, .pre-action, .logout-button, .btn-refresh, .btn-release-session, .login-button, button[type="submit"], .nav-link';
-
   const PULSE_SELECTOR = '.stat-card strong, .enrollment-sector-card header strong, .enrollment-total-card > strong, [data-live-value]';
 
-  // Orbes luminosos + parallax sutil con el mouse en el Login
+  // Orbes luminosos + parallax 3D con el mouse en el Login
   function enhanceLoginPanel() {
     if (reduced) return;
     const panel = document.querySelector('.brand-panel');
@@ -41,16 +44,17 @@
       '<span class="clm-login-orb is-green"></span>';
     panel.insertBefore(orbs, panel.querySelector('.brand-content'));
 
+    if (isTouch) return;
     const content = panel.querySelector('.brand-content');
     panel.addEventListener('pointermove', e => {
       const r = panel.getBoundingClientRect();
       const nx = (e.clientX - r.left) / r.width - 0.5;
       const ny = (e.clientY - r.top) / r.height - 0.5;
       if (content) {
-        content.style.transform = `translate3d(${(nx * -8).toFixed(1)}px, ${(ny * -6).toFixed(1)}px, 0)`;
+        content.style.transform = `perspective(1000px) rotateY(${(nx * 5).toFixed(2)}deg) rotateX(${(ny * -4).toFixed(2)}deg) translate3d(${(nx * -8).toFixed(1)}px, ${(ny * -6).toFixed(1)}px, 0)`;
         content.style.transition = 'transform 140ms ease-out';
       }
-      orbs.style.transform = `translate3d(${(nx * 18).toFixed(1)}px, ${(ny * 14).toFixed(1)}px, 0)`;
+      orbs.style.transform = `translate3d(${(nx * 22).toFixed(1)}px, ${(ny * 16).toFixed(1)}px, 0)`;
       orbs.style.transition = 'transform 220ms ease-out';
     }, { passive: true });
 
@@ -60,15 +64,37 @@
     }, { passive: true });
   }
 
-  // Luz interactiva (spotlight) siguiendo el cursor sobre tarjetas del panel
-  function initCardSpotlight() {
-    if (reduced) return;
+  // Efecto 3D Tilt + Luz Spotlight siguiendo el cursor sobre tarjetas
+  function init3DCards() {
+    if (reduced || isTouch) return;
+    let activeCard = null;
+
     document.addEventListener('pointermove', e => {
-      const card = e.target.closest?.('.module-card, .stat-card');
+      const card = e.target.closest?.(TILT_3D_SELECTOR);
+      if (activeCard && activeCard !== card) {
+        activeCard.style.transform = '';
+        activeCard = null;
+      }
       if (!card) return;
+      activeCard = card;
       const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      const px = e.clientX - r.left;
+      const py = e.clientY - r.top;
+      card.style.setProperty('--mx', `${px}px`);
+      card.style.setProperty('--my', `${py}px`);
+
+      const nx = (px / r.width) - 0.5;
+      const ny = (py / r.height) - 0.5;
+      const rx = (-ny * 7).toFixed(2);
+      const ry = (nx * 8).toFixed(2);
+      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-5px) scale3d(1.01, 1.01, 1.01)`;
+    }, { passive: true });
+
+    document.addEventListener('pointerout', e => {
+      if (activeCard && (!e.relatedTarget || !activeCard.contains(e.relatedTarget))) {
+        activeCard.style.transform = '';
+        activeCard = null;
+      }
     }, { passive: true });
   }
 
@@ -150,7 +176,6 @@
         void el.offsetWidth;
         el.classList.add('clm-value-pulse');
 
-        // Si pasó de "—" o "0" a un número real positivo, animar el conteo
         const cleanDigits = now.replace(/[.,\s]/g, '');
         if ((prev === '—' || prev === '0' || !prev) && /^\d+$/.test(cleanDigits)) {
           const num = Number(cleanDigits);
@@ -160,7 +185,6 @@
     });
   }
 
-  // Punto verde con latido cuando la conexión está activa
   function liveDot() {
     document.querySelectorAll('.connection-status, .conn-pill, #connectionPill').forEach(el => {
       const update = () => {
@@ -186,7 +210,7 @@
 
   function init() {
     enhanceLoginPanel();
-    initCardSpotlight();
+    init3DCards();
     stagger(document);
     watchValues(document);
     liveDot();

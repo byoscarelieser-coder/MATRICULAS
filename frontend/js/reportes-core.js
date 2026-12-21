@@ -538,6 +538,37 @@
         }
       }
 
+      // Productividad por colaborador (Hoy vs Acumulado)
+      const prodBody = byId('staffProductivityBody');
+      if (prodBody) {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const allActive = state.enrollments.filter(item => (item.status || 'ACTIVA') === 'ACTIVA');
+        const map = new Map();
+        for (const item of allActive) {
+          const staff = String(item.attending_staff_name || item.registered_by_email || 'Sin asignar').trim();
+          const cur = map.get(staff) || { staff, today: 0, total: 0 };
+          cur.total += 1;
+          const d = String(item.enrollment_date || item.registered_at || '').slice(0, 10);
+          if (d === todayIso) cur.today += 1;
+          map.set(staff, cur);
+        }
+        const list = [...map.values()].sort((a, b) => b.total - a.total || b.today - a.today);
+        prodBody.replaceChildren();
+        if (!list.length) {
+          prodBody.innerHTML = '<tr><td colspan="4" class="empty-cell">Sin matrículas activas registradas todavía.</td></tr>';
+        } else {
+          for (const row of list) {
+            const tr = document.createElement('tr');
+            const td1 = document.createElement('td'); td1.textContent = row.staff;
+            const td2 = document.createElement('td'); td2.className = 'num-col'; td2.textContent = formatIntEs(row.today);
+            const td3 = document.createElement('td'); td3.className = 'num-col'; td3.textContent = formatIntEs(row.total);
+            const td4 = document.createElement('td'); td4.className = 'num-col'; td4.textContent = formatPercentEs(row.total, allActive.length);
+            tr.append(td1, td2, td3, td4);
+            prodBody.append(tr);
+          }
+        }
+      }
+
       updateAuditFooter();
       window.CLMAuth?.renderGlobalQuotaAlert({ enrollments: state.enrollments });
     }
