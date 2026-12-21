@@ -1232,7 +1232,7 @@
       } else {
         window.CLMAuth?.clearLocalSession();
       }
-      window.location.replace('login.html');
+      window.location.replace('index.html');
     });
 
     function applyProfile(profile) {

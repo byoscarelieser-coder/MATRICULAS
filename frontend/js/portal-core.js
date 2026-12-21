@@ -5,7 +5,7 @@
  * Configuración central de acceso:
  * Modifique LOGIN_URL para apuntar a la ruta o dominio de inicio de sesión.
  */
-export const LOGIN_URL = '/login';
+export const LOGIN_URL = 'login.html';
 
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

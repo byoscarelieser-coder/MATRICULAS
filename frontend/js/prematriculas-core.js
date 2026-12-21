@@ -1599,7 +1599,7 @@
       }
       try { if (state.mode === 'supabase') await state.bridge.supabase.auth.signOut(); } catch {}
       window.CLMAuth?.clearLocalSession?.();
-      window.location.replace('login.html');
+      window.location.replace('index.html');
     });
 
     byId('technical_sector')?.addEventListener('change', () => renderSpecialties());

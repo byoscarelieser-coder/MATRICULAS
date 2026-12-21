@@ -49,7 +49,7 @@
           try { await supabaseClient.auth.signOut(); } catch {}
         }
         auth.clearLocalSession?.();
-        window.location.replace('login.html');
+        window.location.replace('index.html');
       });
     }
   }

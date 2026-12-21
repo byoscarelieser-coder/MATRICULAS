@@ -1785,7 +1785,7 @@
       } catch {}
       clearLocalSession();
       try { sessionStorage.clear(); } catch {}
-      window.location.replace('login.html?timeout=1');
+      window.location.replace('index.html');
     }
 
     window.setInterval(() => {
