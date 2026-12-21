@@ -182,7 +182,7 @@
   const LOCAL_ENROLLMENT_PERMS_KEY = 'clm2027_enrollment_permissions_v1';
 
   const MODULE_CATALOG = [
-    { key: 'inicio', label: 'Panel principal', file: 'index.html', desc: 'Resumen e indicadores generales' },
+    { key: 'inicio', label: 'Panel principal', file: 'panel.html', desc: 'Resumen e indicadores generales' },
     { key: 'matriculas', label: 'Matrículas (Ficha Oficial)', file: 'matriculas.html', desc: 'Captura, edición, impresión y anulación' },
     { key: 'prematriculas', label: 'Prematrícula Técnica', file: 'prematriculas.html', desc: 'Registro independiente de aspirantes a carreras técnicas' },
     { key: 'estudiantes', label: 'Estudiantes (Base 56 cols)', file: 'estudiantes.html', desc: 'Base de datos completa y exportación Excel' },
@@ -957,7 +957,7 @@
     const preLink = sidebar.querySelector('a.nav-link[href="prematriculas.html"]');
     if (!preLink) return;
 
-    const currentPage = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const currentPage = (window.location.pathname.split('/').pop() || 'panel.html').toLowerCase();
     const existingSub = [...sidebar.querySelectorAll('a.nav-link.pre-subnav')];
     let subLinks = existingSub;
 

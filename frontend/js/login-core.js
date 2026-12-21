@@ -23,7 +23,7 @@
     const message = document.getElementById('loginMessage');
     const forgotPassword = document.getElementById('forgotPassword');
     const loginButton = document.getElementById('loginButton');
-    const postLoginTarget = 'index.html';
+    const postLoginTarget = 'panel.html';
     const resolveLandingPage = profile => {
       const perms = window.CLMAuth?.getPermissionsForUser?.(profile);
       const nav = Array.isArray(perms?.nav) ? perms.nav : ['inicio', 'matriculas'];
@@ -251,7 +251,7 @@
             .eq('id', session.user.id)
             .maybeSingle();
           if (prof?.active) {
-            window.location.replace('index.html');
+            window.location.replace('panel.html');
           } else {
             await state.supabase.auth.signOut();
             window.CLMAuth?.clearLocalSession?.();
@@ -267,7 +267,7 @@
       state.mode = 'local';
       const activeLocal = window.CLMAuth?.readLocalSession();
       if (activeLocal) {
-        window.location.replace('index.html');
+        window.location.replace('panel.html');
       }
     };
 

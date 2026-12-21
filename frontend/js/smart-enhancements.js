@@ -557,7 +557,7 @@ import { generateQrSvg } from './qr-mini.js';
           email: (prof?.email || session.user.email || '').toLowerCase(),
           full_name: prof?.full_name || session.user.email || 'Usuario',
           role: prof?.role || '',
-          page: (window.location.pathname.split('/').pop() || 'index.html').replace('.html', ''),
+          page: (window.location.pathname.split('/').pop() || 'panel.html').replace('.html', ''),
           online_at: new Date().toISOString(),
         };
 

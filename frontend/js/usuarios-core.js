@@ -738,7 +738,7 @@
         }
         const perms = window.CLMAuth?.getPermissions(actor);
         if (actorError || !actor?.active || !perms?.manageUsers || !perms?.nav?.includes('usuarios')) {
-          window.location.replace('index.html');
+          window.location.replace('panel.html');
           return;
         }
 
@@ -759,7 +759,7 @@
 
       const perms = window.CLMAuth.getPermissions(activeLocal);
       if (!perms.manageUsers || !perms.nav?.includes('usuarios')) {
-        window.location.replace('index.html');
+        window.location.replace('panel.html');
         return;
       }
 

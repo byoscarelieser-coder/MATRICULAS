@@ -18,9 +18,11 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
+        portal: resolve(process.cwd(), 'frontend/index.html'),
+        dashboard: resolve(process.cwd(), 'frontend/panel.html'),
+        notFound: resolve(process.cwd(), 'frontend/404.html'),
         login: resolve(process.cwd(), 'frontend/login.html'),
         recovery: resolve(process.cwd(), 'frontend/recuperar.html'),
-        dashboard: resolve(process.cwd(), 'frontend/index.html'),
         students: resolve(process.cwd(), 'frontend/estudiantes.html'),
         matriculas: resolve(process.cwd(), 'frontend/matriculas.html'),
         prematriculas: resolve(process.cwd(), 'frontend/prematriculas.html'),

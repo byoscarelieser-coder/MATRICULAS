@@ -15,7 +15,7 @@
     const allowed = new Set(permissions?.nav || []);
 
     if (!allowed.has('documentos')) {
-      window.location.replace('index.html');
+      window.location.replace('panel.html');
       return;
     }
 

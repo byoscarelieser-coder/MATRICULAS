@@ -1,5 +1,5 @@
 // Service Worker — Contingencia Offline MATRÍCULA CLM 2027
-const CACHE_NAME = 'clm-2027-shell-v1';
+const CACHE_NAME = 'clm-2027-shell-v2';
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -8,6 +8,7 @@ self.addEventListener('install', event => {
       cache.addAll([
         '/',
         '/index.html',
+        '/panel.html',
         '/login.html',
         '/matriculas.html',
         '/prematriculas.html',

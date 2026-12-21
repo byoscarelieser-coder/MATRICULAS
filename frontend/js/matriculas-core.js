@@ -2457,7 +2457,7 @@
           };
 
       if (Array.isArray(perms.nav) && !perms.nav.includes('matriculas')) {
-        window.location.replace('index.html');
+        window.location.replace('panel.html');
         return;
       }
 

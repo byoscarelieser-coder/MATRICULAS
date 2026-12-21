@@ -945,7 +945,7 @@
         }
         const perms = window.CLMAuth?.getPermissions(profile);
         if (profileError || !profile?.active || !perms?.generateReports || !perms?.nav?.includes('reportes')) {
-          window.location.replace('index.html');
+          window.location.replace('panel.html');
           return;
         }
 
@@ -967,7 +967,7 @@
 
       const perms = window.CLMAuth.getPermissions(activeLocal);
       if (!perms.generateReports || !perms.nav?.includes('reportes')) {
-        window.location.replace('index.html');
+        window.location.replace('panel.html');
         return;
       }
 

@@ -961,7 +961,7 @@
         }
         const perms = window.CLMAuth?.getPermissions(profile);
         if (error || !profile?.active || !perms?.viewAudit || !perms?.nav?.includes('auditoria')) {
-          window.location.replace('index.html');
+          window.location.replace('panel.html');
           return;
         }
 
@@ -1008,7 +1008,7 @@
 
       const perms = window.CLMAuth.getPermissions(activeLocal);
       if (!perms.viewAudit || !perms.nav?.includes('auditoria')) {
-        window.location.replace('index.html');
+        window.location.replace('panel.html');
         return;
       }
 

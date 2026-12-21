@@ -672,7 +672,7 @@
 
         const perms = window.CLMAuth?.getPermissionsForUser(profile);
         if (error || !profile?.active || !perms?.manageUsers) {
-          window.location.replace('index.html');
+          window.location.replace('panel.html');
           return;
         }
 
@@ -693,7 +693,7 @@
 
       const perms = window.CLMAuth.getPermissionsForUser(activeLocal);
       if (!perms.manageUsers) {
-        window.location.replace('index.html');
+        window.location.replace('panel.html');
         return;
       }
 
