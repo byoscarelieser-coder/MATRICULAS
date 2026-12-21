@@ -127,13 +127,13 @@
     dock.innerHTML =
       '<div class="clm-dock-panel" id="clmAiPanel" hidden>' +
         '<div class="clm-dock-head is-ai">' +
-          '<div><strong>🤖 Asistente Inteligente CLM</strong><small>Monitoreo en tiempo real</small></div>' +
+          '<div><strong>🤖 Alertas Inteligentes CLM</strong><small>Avisos operativos en tiempo real</small></div>' +
           '<div class="clm-dock-head-actions">' +
-            '<button type="button" id="clmAiRefreshBtn" title="Analizar ahora">↻</button>' +
-            '<button type="button" id="clmAiCloseBtn" aria-label="Cerrar asistente">×</button>' +
+            '<button type="button" id="clmAiRefreshBtn" title="Actualizar alertas">↻</button>' +
+            '<button type="button" id="clmAiCloseBtn" aria-label="Cerrar alertas">×</button>' +
           '</div>' +
         '</div>' +
-        '<div class="clm-dock-body" id="clmAiBody"><p class="clm-dock-muted">Analizando cursos y metas en vivo…</p></div>' +
+        '<div class="clm-dock-body" id="clmAiBody"><p class="clm-dock-muted">Revisando alertas de cursos en vivo…</p></div>' +
       '</div>' +
 
       '<div class="clm-dock-panel" id="clmChatPanel" hidden>' +
@@ -359,6 +359,7 @@
         }
 
         // Celebrar "¡Misión cumplida!" solo la primera vez que cada curso+turno llega al 100%
+        const canSeeGlobal = isAdminRole();
         const celebrated = readJson(CELEBRATED_KEY, {});
         let celChanged = false;
         for (const done of completedList) {
@@ -366,9 +367,10 @@
             celebrated[done.id] = new Date().toISOString();
             celChanged = true;
             if (celebrateNew) {
+              const detailText = canSeeGlobal ? ` (${done.enr}/${done.meta})` : '';
               showMissionToast(
                 '🏆 ¡Misión cumplida!',
-                `${done.course} (${done.shift}) alcanzó el 100% de su meta (${done.enr}/${done.meta}). ¡Excelente trabajo equipo!`
+                `${done.course} (${done.shift}) completó su meta${detailText}. ¡Excelente trabajo equipo!`
               );
               const hist = readJson(BELL_HISTORY_KEY, []);
               const bellId = `MISSION||${done.id}`;
@@ -377,7 +379,7 @@
                   id: bellId,
                   kind: 'welcome',
                   title: `🏆 ¡Misión cumplida! · ${done.course}`,
-                  message: `Turno ${done.shift} completó el 100% de su meta (${done.enr}/${done.meta}).`,
+                  message: `Turno ${done.shift} completó su meta${detailText}.`,
                   at: new Date().toISOString(),
                 });
                 writeJson(BELL_HISTORY_KEY, hist.slice(0, 30));
@@ -387,42 +389,79 @@
         }
         if (celChanged) writeJson(CELEBRATED_KEY, celebrated);
 
+        // Alerta flotante periódica (1 vez cada 20 min) recordando un curso sin matrículas
+        if (zeroCourses.length) {
+          try {
+            const lastZeroAlert = Number(sessionStorage.getItem('clm2027_last_zero_alert_ts') || '0');
+            if (Date.now() - lastZeroAlert > 20 * 60 * 1000) {
+              sessionStorage.setItem('clm2027_last_zero_alert_ts', String(Date.now()));
+              const pick = zeroCourses[Math.floor(Math.random() * zeroCourses.length)];
+              showMissionToast(
+                '📢 Alerta: Curso sin matrículas',
+                `«${pick.course}» aún no registra matrículas. ¡Prioriza ofrecerlo a los próximos aspirantes!`,
+                '📢'
+              );
+            }
+          } catch {}
+        }
+
         const globalPct = totalBecas > 0 ? Math.min(100, (totalEnrolled / totalBecas) * 100) : 0;
-        const badgeNum = completedList.length || almostFullList.length;
+        const badgeNum = completedList.length + almostFullList.length + (zeroCourses.length ? 1 : 0);
         if (aiBadge) {
           aiBadge.textContent = String(badgeNum);
           aiBadge.hidden = badgeNum === 0;
         }
 
         if (aiBody) {
-          const missionHtml = completedList.length
-            ? completedList.slice(0, 6).map(d =>
-                `<li class="clm-ai-item is-win"><strong>🏆 ${esc(d.course)}</strong><span>${esc(d.shift)} · ¡Misión cumplida! (${d.enr}/${d.meta})</span></li>`
-              ).join('')
-            : '<li class="clm-ai-empty">Aún ningún turno ha llegado al 100%. ¡Vamos con todo!</li>';
+          // Resumen global EXCLUSIVO para Dirección (SUPERADMINISTRADOR / ADMINISTRADOR)
+          const adminSummaryHtml = canSeeGlobal
+            ? `<div class="clm-ai-dir-tag">📊 Resumen exclusivo de Dirección</div>` +
+              `<div class="clm-ai-summary">` +
+                `<div><span>Avance general</span><strong>${globalPct.toFixed(1).replace('.', ',')}%</strong></div>` +
+                `<div><span>Metas cumplidas</span><strong>${completedList.length}</strong></div>` +
+                `<div><span>En 0 matrículas</span><strong>${zeroCourses.length}</strong></div>` +
+              `</div>`
+            : '';
 
-          const almostHtml = almostFullList.length
-            ? almostFullList.slice(0, 5).map(a =>
-                `<li class="clm-ai-item is-hot"><strong>🔥 ${esc(a.course)}</strong><span>${esc(a.shift)} · Faltan solo ${a.rem} cupo(s) (${a.enr}/${a.meta})</span></li>`
-              ).join('')
-            : '<li class="clm-ai-empty">Sin cursos en últimos 3 cupos por el momento.</li>';
+          const alerts = [];
 
-          const zeroHtml = zeroCourses.length
-            ? `<p class="clm-ai-tip">📢 Hay <strong>${zeroCourses.length}</strong> curso(s) con becas activas y <strong>0 matrículas</strong>. Prioriza ofrecer:</p>` +
-              `<ul class="clm-ai-list">${zeroCourses.slice(0, 6).map(z =>
-                `<li class="clm-ai-item is-zero"><strong>${esc(z.course)}</strong><span>${esc(z.sector)} · ${z.becas} becas disponibles</span></li>`
-              ).join('')}</ul>`
-            : '<p class="clm-ai-tip">✅ ¡Excelente! Todos los cursos con becas activas ya tienen al menos 1 matrícula.</p>';
+          for (const d of completedList.slice(0, 5)) {
+            const detail = canSeeGlobal ? ` (${d.enr}/${d.meta})` : '';
+            alerts.push(
+              `<div class="clm-ai-alert is-win">` +
+                `<div class="clm-ai-alert-tag">🏆 MISIÓN CUMPLIDA</div>` +
+                `<strong>${esc(d.course)}</strong>` +
+                `<p>Turno ${esc(d.shift)} completó su meta${detail}. ¡Excelente trabajo equipo!</p>` +
+              `</div>`
+            );
+          }
 
-          aiBody.innerHTML =
-            `<div class="clm-ai-summary">` +
-              `<div><span>Avance general</span><strong>${globalPct.toFixed(1).replace('.', ',')}%</strong></div>` +
-              `<div><span>Metas cumplidas</span><strong>${completedList.length}</strong></div>` +
-              `<div><span>En 0 matrículas</span><strong>${zeroCourses.length}</strong></div>` +
-            `</div>` +
-            `<h4 class="clm-ai-heading">🏆 Misión cumplida (100%)</h4><ul class="clm-ai-list">${missionHtml}</ul>` +
-            `<h4 class="clm-ai-heading">🔥 A punto de completarse</h4><ul class="clm-ai-list">${almostHtml}</ul>` +
-            `<h4 class="clm-ai-heading">📢 Atención: cursos sin matrículas</h4>${zeroHtml}`;
+          for (const a of almostFullList.slice(0, 5)) {
+            const detail = canSeeGlobal ? ` (${a.enr}/${a.meta})` : '';
+            alerts.push(
+              `<div class="clm-ai-alert is-hot">` +
+                `<div class="clm-ai-alert-tag">🔥 ÚLTIMOS CUPOS</div>` +
+                `<strong>${esc(a.course)}</strong>` +
+                `<p>Turno ${esc(a.shift)} · Faltan solo ${a.rem} cupo(s)${detail}.</p>` +
+              `</div>`
+            );
+          }
+
+          for (const z of zeroCourses.slice(0, 8)) {
+            alerts.push(
+              `<div class="clm-ai-alert is-zero">` +
+                `<div class="clm-ai-alert-tag">📢 ALERTA · SIN MATRÍCULAS</div>` +
+                `<strong>${esc(z.course)}</strong>` +
+                `<p>Este curso aún no tiene matrículas registradas. ¡Prioriza ofrecerlo!</p>` +
+              `</div>`
+            );
+          }
+
+          const alertsHtml = alerts.length
+            ? `<div class="clm-ai-alerts-feed">${alerts.join('')}</div>`
+            : '<p class="clm-dock-muted">✅ Sin alertas pendientes. ¡Todos los cursos están activos y avanzando!</p>';
+
+          aiBody.innerHTML = adminSummaryHtml + alertsHtml;
         }
       } catch {}
     }
