@@ -122,40 +122,26 @@ a {
 }
 
 .hero__brand {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.45rem 1.05rem;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 26px rgba(3, 12, 26, 0.32);
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .hero__logo {
-  height: clamp(32px, 3.8vh, 42px);
+  height: clamp(42px, 5.8vh, 62px);
   width: auto;
   object-fit: contain;
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.22)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.38));
 }
 
 .hero__logo--gov {
-  height: clamp(34px, 4.2vh, 46px);
-}
-
-.hero__brand-divider {
-  width: 1px;
-  height: 28px;
-  background: rgba(13, 49, 85, 0.2);
-}
-
-.hero__brand-text {
-  font-family: var(--font-accent);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--blue-inst);
-  line-height: 1.25;
+  height: clamp(46px, 6.4vh, 68px);
 }
 
 .hero__body {
@@ -964,15 +950,19 @@ a {
 .footer__logos {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.96);
+  gap: 1rem;
+  padding: 0;
+  background: transparent;
   margin-bottom: 0.7rem;
 }
 
-.footer__logo { height: 32px; width: auto; object-fit: contain; }
-.footer__logo--gov { height: 36px; }
+.footer__logo {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
+}
+.footer__logo--gov { height: 40px; }
 
 .footer__title {
   font-family: var(--font-display);
