@@ -134,7 +134,7 @@ a {
 }
 
 .hero__logo {
-  height: clamp(76px, 10.5vh, 102px);
+  height: clamp(96px, 10.5vh, 122px);
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.24)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
@@ -949,11 +949,15 @@ a {
   border-bottom: 1px solid var(--border-dark);
 }
 
+.footer__grid > div:first-child {
+  text-align: center;
+}
+
 .footer__logo {
   height: 88px;
   width: auto;
   object-fit: contain;
-  margin-bottom: 0.75rem;
+  margin: 0 auto 0.75rem;
   filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.22));
 }
 
