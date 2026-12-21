@@ -563,7 +563,7 @@
         return;
       }
 
-      statusBadge.textContent = 'Sincronizando base…';
+      if (!statusBadge.textContent.includes('En tiempo real')) statusBadge.textContent = 'Sincronizando base…';
       const { data, error } = await state.supabase
         .from('enrollment_sheets_view')
         .select('*')

@@ -579,7 +579,7 @@
         return;
       }
 
-      statusBadge.textContent = 'Sincronizando permisos…';
+      if (!statusBadge.textContent.includes('En tiempo real')) statusBadge.textContent = 'Sincronizando permisos…';
       let usersRes = await state.supabase
         .from('profiles')
         .select('id,email,username,full_name,role,active')

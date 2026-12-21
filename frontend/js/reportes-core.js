@@ -763,7 +763,7 @@
         return;
       }
 
-      statusBadge.textContent = 'Sincronizando matrículas…';
+      if (!statusBadge.textContent.includes('En tiempo real')) statusBadge.textContent = 'Sincronizando matrículas…';
 
       const [offeringsRes, enrollmentsRes, clmOfferingsRes] = await Promise.all([
         state.supabase

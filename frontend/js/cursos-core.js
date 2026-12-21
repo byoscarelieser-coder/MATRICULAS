@@ -1137,7 +1137,7 @@
         return;
       }
 
-      statusBadge.textContent = 'Sincronizando oferta…';
+      if (!statusBadge.textContent.includes('En tiempo real')) statusBadge.textContent = 'Sincronizando oferta…';
       const [enrRes, catRes] = await Promise.all([
         state.supabase.from('enrollment_sheets_view').select('*'),
         state.supabase.from('clm_catalog_offerings').select('*').order('indicador').order('curso'),

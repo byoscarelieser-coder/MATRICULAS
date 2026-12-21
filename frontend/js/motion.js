@@ -186,12 +186,12 @@ import './smart-enhancements.js';
   }
 
   function liveDot() {
-    document.querySelectorAll('.connection-status, .conn-pill, #connectionPill').forEach(el => {
+    document.querySelectorAll('.conn-pill, #connectionPill').forEach(el => {
       const update = () => {
-        const txt = (el.textContent || '').toLowerCase();
+        const txt = (el.textContent || '').trim().toLowerCase();
         const online = /conectad|tiempo real|en l[ií]nea|supabase/.test(txt) && !/conectando|sin conexi|local/.test(txt);
         const dot = el.querySelector('.clm-live-dot');
-        if (online && !dot) {
+        if (online && !dot && !txt.startsWith('●')) {
           const d = document.createElement('span');
           d.className = 'clm-live-dot';
           d.setAttribute('aria-hidden', 'true');

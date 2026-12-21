@@ -281,7 +281,7 @@
         return;
       }
 
-      statusBadge.textContent = 'Sincronizando auditoría…';
+      if (!statusBadge.textContent.includes('En tiempo real')) statusBadge.textContent = 'Sincronizando auditoría…';
       try { await state.supabase.rpc('cleanup_expired_sessions'); } catch {}
 
       const [cancelsRes, auditRes, sessionsRes, profilesRes] = await Promise.all([
