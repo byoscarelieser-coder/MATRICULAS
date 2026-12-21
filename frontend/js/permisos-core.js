@@ -620,7 +620,7 @@
         state.specialPerms = window.CLMAuth.readEnrollmentPermissions();
       }
 
-      statusBadge.textContent = 'En tiempo real (Supabase)';
+      statusBadge.textContent = 'En tiempo real';
       populateSpecialUserSelect();
       renderUserPermissionCards();
       renderSpecialPermissions();

@@ -166,7 +166,7 @@
             const el = document.getElementById(id);
             if (el) el.textContent = val;
           }
-          document.querySelectorAll('.stat-card small').forEach(label => { label.textContent = 'En tiempo real (Supabase)'; });
+          document.querySelectorAll('.stat-card small').forEach(label => { label.textContent = 'En tiempo real'; });
           return true;
         };
 
@@ -187,7 +187,7 @@
         } catch {}
         window.addEventListener('focus', scheduleRefresh);
 
-        if (badge) badge.textContent = '● Conectado a Supabase';
+        if (badge) badge.textContent = '● Conectado';
         status.querySelector('strong').textContent = 'Sesión verificada';
         status.querySelector('p').textContent = `Sesión activa como ${profile.full_name} (${profile.role}). Los módulos visibles responden a su matriz de permisos.`;
         return;

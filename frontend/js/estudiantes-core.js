@@ -576,7 +576,7 @@
       }
 
       state.enrollments = data || [];
-      statusBadge.textContent = 'En tiempo real (Supabase)';
+      statusBadge.textContent = 'En tiempo real';
       populateStaffFilter();
       renderTable();
       window.CLMAuth?.renderGlobalQuotaAlert({ enrollments: state.enrollments });

@@ -820,7 +820,7 @@
 
       if (!enrollmentsRes.error && Array.isArray(enrollmentsRes.data)) {
         state.enrollments = enrollmentsRes.data;
-        statusBadge.textContent = 'En tiempo real (Supabase)';
+        statusBadge.textContent = 'En tiempo real';
       } else {
         state.enrollments = [];
         statusBadge.textContent = 'Sin datos de matrícula';

@@ -321,7 +321,7 @@
         ? sessionsRes.data
         : window.CLMAuth.readActiveSessions();
 
-      statusBadge.textContent = 'En tiempo real (Supabase)';
+      statusBadge.textContent = 'En tiempo real';
       renderAll();
     }
 

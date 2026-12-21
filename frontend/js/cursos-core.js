@@ -1185,7 +1185,7 @@
         return { ...row, indicador: catalogItem?.indicador || row.indicador || '', sector_name: row.sector_name || catalogItem?.sector || '' };
       });
 
-      statusBadge.textContent = 'En tiempo real (Supabase)';
+      statusBadge.textContent = 'En tiempo real';
       renderTable();
     }
 

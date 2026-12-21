@@ -2511,7 +2511,7 @@
         }
 
         await window.CLMAuth?.syncUserPermissionsFromSupabase?.(state.supabase, profile);
-        applyAuthenticatedProfile(profile, '● Conectado a Supabase', true);
+        applyAuthenticatedProfile(profile, '● Conectado', true);
 
         state.supabase.auth.onAuthStateChange(event => {
           if (event === 'SIGNED_OUT') {

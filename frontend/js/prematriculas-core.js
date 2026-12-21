@@ -1381,7 +1381,7 @@
 
     const status = byId('preConnectionStatus');
     if (status) {
-      status.textContent = state.mode === 'supabase' ? '● Conectado a Supabase' : 'Modo local · Prematrícula Técnica';
+      status.textContent = state.mode === 'supabase' ? '● Conectado' : 'Modo local · Prematrícula Técnica';
       status.classList.toggle('is-online', state.mode === 'supabase');
       status.classList.toggle('online', state.mode === 'supabase');
     }

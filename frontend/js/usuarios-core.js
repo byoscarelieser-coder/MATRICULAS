@@ -646,7 +646,7 @@
       countEl.textContent = String(count);
       if (detailEl) {
         if (!count) {
-          detailEl.textContent = state.mode === 'supabase' ? 'En tiempo real (Supabase)' : 'Sesión local activa';
+          detailEl.textContent = state.mode === 'supabase' ? 'En tiempo real' : 'Sesión local activa';
         } else {
           const names = list.slice(0, 2).map(u => String(u.full_name || u.email).split(' ')[0]);
           const extra = count > 2 ? ` +${count - 2}` : '';
@@ -684,7 +684,7 @@
         return;
       }
       state.users = res.data ?? [];
-      status.textContent = 'Conectado a Supabase';
+      status.textContent = 'Conectado';
       render();
     }
 
