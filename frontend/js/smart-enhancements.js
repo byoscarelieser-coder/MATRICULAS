@@ -218,7 +218,7 @@ import { generateQrSvg } from './qr-mini.js';
       const wrap = document.createElement('div');
       wrap.id = 'clmQrWrap';
       wrap.style.cssText =
-        'display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;';
+        'display:flex;align-items:center;justify-content:center;gap:14px;width:100%;margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;font-style:normal;text-align:center;';
       wrap.innerHTML =
         '<div style="font-size:8.5px;color:#334155;line-height:1.35;">' +
           '<strong>VERIFICACIÓN OFICIAL INATEC · JCU 2027</strong><br>' +

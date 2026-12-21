@@ -1723,7 +1723,8 @@ textarea.sheet-followup-area {
   #clmQrWrap {
     width: 100% !important;
     justify-content: center !important;
-    text-align: left !important;
+    text-align: center !important;
+    font-style: normal !important;
     margin-top: 4px !important;
     padding-top: 4px !important;
   }
