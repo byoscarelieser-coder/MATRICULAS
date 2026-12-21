@@ -41,6 +41,24 @@
     return d.toLocaleTimeString('es-NI', { hour: '2-digit', minute: '2-digit' });
   }
 
+  function fmtDateLabel(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return 'HOY';
+    const now = new Date();
+    const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    if (sameDay(d, now)) return 'HOY';
+    const yest = new Date(now);
+    yest.setDate(now.getDate() - 1);
+    if (sameDay(d, yest)) return 'AYER';
+    return d.toLocaleDateString('es-NI', { day: '2-digit', month: 'short' }).toUpperCase();
+  }
+
+  function getInitials(name) {
+    const parts = String(name || 'CL').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return (parts[0] || 'CL').slice(0, 2).toUpperCase();
+  }
+
   function normalizeShiftBucket(shiftName) {
     const u = String(shiftName || '')
       .normalize('NFD')
@@ -138,29 +156,33 @@
         '<div class="clm-dock-body" id="clmAiBody"><p class="clm-dock-muted">Revisando alertas de cursos en vivo…</p></div>' +
       '</div>' +
 
-      '<div class="clm-dock-panel" id="clmChatPanel" hidden>' +
-        '<div class="clm-dock-head is-chat" id="clmChatHead">' +
-          '<div><strong id="clmChatTitle">💬 Mensajería del Equipo</strong><small id="clmChatStatus">🔒 Privado · Solo entre ustedes dos</small></div>' +
+      '<div class="clm-dock-panel is-wa" id="clmChatPanel" hidden>' +
+        '<div class="clm-dock-head is-wa-head" id="clmChatHead">' +
+          '<div class="clm-wa-head-left">' +
+            '<button type="button" class="clm-wa-back" id="clmChatBackBtn" title="Volver a chats" aria-label="Volver a chats" hidden>←</button>' +
+            '<div class="clm-wa-avatar" id="clmChatAvatar">💬</div>' +
+            '<div class="clm-wa-head-info">' +
+              '<strong id="clmChatTitle">Chat CLM</strong>' +
+              '<small id="clmChatStatus">Mensajería privada en tiempo real</small>' +
+            '</div>' +
+          '</div>' +
           '<div class="clm-dock-head-actions">' +
             '<button type="button" id="clmChatClearBtn" title="Vaciar chat" hidden>🧹</button>' +
             '<button type="button" id="clmChatMinBtn" title="Minimizar" aria-label="Minimizar chat">—</button>' +
             '<button type="button" id="clmChatCloseBtn" aria-label="Cerrar chat">×</button>' +
           '</div>' +
         '</div>' +
-        '<div class="clm-chat-tabs" role="tablist">' +
-          '<button type="button" class="clm-chat-tab is-active" id="clmTabPrivate" role="tab" aria-selected="true">🔒 Privado <span class="clm-tab-dot" id="clmTabPrivateBadge" hidden>0</span></button>' +
-          '<button type="button" class="clm-chat-tab" id="clmTabBroadcast" role="tab" aria-selected="false">📢 Comunicados <span class="clm-tab-dot is-gold" id="clmTabBroadcastBadge" hidden>0</span></button>' +
+        '<div class="clm-wa-tabs" id="clmChatTabs" role="tablist">' +
+          '<button type="button" class="clm-wa-tab is-active" id="clmTabPrivate" role="tab" aria-selected="true">💬 Chats <span class="clm-tab-dot" id="clmTabPrivateBadge" hidden>0</span></button>' +
+          '<button type="button" class="clm-wa-tab" id="clmTabBroadcast" role="tab" aria-selected="false">📢 Comunicados <span class="clm-tab-dot is-gold" id="clmTabBroadcastBadge" hidden>0</span></button>' +
         '</div>' +
-        '<div class="clm-chat-peerbar" id="clmChatPeerBar">' +
-          '<button type="button" class="clm-chat-back-btn" id="clmChatBackBtn" title="Volver a conversaciones" hidden>←</button>' +
-          '<select id="clmChatPeerSelect" aria-label="Seleccionar compañero para chat privado">' +
-            '<option value="">Seleccionar compañero…</option>' +
-          '</select>' +
+        '<div class="clm-wa-searchbar" id="clmChatPeerBar">' +
+          '<input type="search" id="clmChatSearchInput" autocomplete="off" placeholder="🔍 Buscar compañero…" aria-label="Buscar compañero" />' +
         '</div>' +
-        '<div class="clm-chat-broadcast-note" id="clmChatBroadcastNote" hidden>📢 Aviso importante visible para todo el equipo. Para saludos o charlas personales usa <strong>🔒 Privado</strong>.</div>' +
-        '<div class="clm-chat-messages" id="clmChatMessages"><p class="clm-dock-muted">Cargando mensajes…</p></div>' +
-        '<form class="clm-chat-form" id="clmChatForm">' +
-          '<input type="text" id="clmChatInput" maxlength="500" autocomplete="off" placeholder="Selecciona un compañero para chatear…" />' +
+        '<div class="clm-chat-broadcast-note" id="clmChatBroadcastNote" hidden>📢 Aviso oficial visible para todo el equipo. Para saludos o charlas personales usa <strong>💬 Chats</strong>.</div>' +
+        '<div class="clm-chat-messages" id="clmChatMessages"><p class="clm-dock-muted">Cargando chats…</p></div>' +
+        '<form class="clm-wa-form" id="clmChatForm" hidden>' +
+          '<input type="text" id="clmChatInput" maxlength="500" autocomplete="off" placeholder="Escribe un mensaje…" />' +
           '<button type="submit" id="clmChatSendBtn" aria-label="Enviar">➤</button>' +
         '</form>' +
         '<div class="clm-chat-readonly" id="clmChatReadOnly" hidden>Solo Administradores pueden publicar comunicados oficiales.</div>' +
@@ -187,6 +209,8 @@
     const chatBadge = document.getElementById('clmChatBadge');
     const chatTitle = document.getElementById('clmChatTitle');
     const chatStatus = document.getElementById('clmChatStatus');
+    const chatAvatar = document.getElementById('clmChatAvatar');
+    const chatTabs = document.getElementById('clmChatTabs');
     const chatInput = document.getElementById('clmChatInput');
     const chatSendBtn = document.getElementById('clmChatSendBtn');
     const chatForm = document.getElementById('clmChatForm');
@@ -194,13 +218,14 @@
     const chatClearBtn = document.getElementById('clmChatClearBtn');
     const chatMinBtn = document.getElementById('clmChatMinBtn');
     const aiMinBtn = document.getElementById('clmAiMinBtn');
+    const aiRefreshBtn = document.getElementById('clmAiRefreshBtn');
     const chatBackBtn = document.getElementById('clmChatBackBtn');
     const tabPrivateBtn = document.getElementById('clmTabPrivate');
     const tabBroadcastBtn = document.getElementById('clmTabBroadcast');
     const tabPrivateBadge = document.getElementById('clmTabPrivateBadge');
     const tabBroadcastBadge = document.getElementById('clmTabBroadcastBadge');
     const chatPeerBar = document.getElementById('clmChatPeerBar');
-    const chatPeerSelect = document.getElementById('clmChatPeerSelect');
+    const chatSearchInput = document.getElementById('clmChatSearchInput');
     const chatBroadcastNote = document.getElementById('clmChatBroadcastNote');
 
     let ctx = null;
@@ -208,6 +233,7 @@
     let allMessages = [];
     let activeTab = 'private'; // 'private' | 'broadcast'
     let selectedPeerId = '';
+    let searchTerm = '';
     let unreadPrivate = 0;
     let unreadBroadcast = 0;
     let realtimeBound = false;
@@ -258,9 +284,9 @@
         setPanelMinimized(aiPanel, aiMinBtn, false);
       }
     });
-    chatBackBtn?.addEventListener('click', () => {
+    chatBackBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
       selectedPeerId = '';
-      if (chatPeerSelect) chatPeerSelect.value = '';
       switchChatTab('private');
     });
 
@@ -310,17 +336,21 @@
 
     function switchChatTab(tab) {
       activeTab = tab;
+      const inPrivateThread = tab === 'private' && Boolean(selectedPeerId);
       tabPrivateBtn?.classList.toggle('is-active', tab === 'private');
       tabBroadcastBtn?.classList.toggle('is-active', tab === 'broadcast');
       tabPrivateBtn?.setAttribute('aria-selected', String(tab === 'private'));
       tabBroadcastBtn?.setAttribute('aria-selected', String(tab === 'broadcast'));
-      if (chatPeerBar) chatPeerBar.hidden = tab !== 'private';
-      if (chatBackBtn) chatBackBtn.hidden = !(tab === 'private' && selectedPeerId);
+
+      if (chatTabs) chatTabs.hidden = inPrivateThread;
+      if (chatPeerBar) chatPeerBar.hidden = !(tab === 'private' && !inPrivateThread);
+      if (chatBackBtn) chatBackBtn.hidden = !inPrivateThread;
       if (chatBroadcastNote) chatBroadcastNote.hidden = !(tab === 'broadcast' && isAdminRole());
+      chatMessagesEl?.classList.toggle('is-wa-room', inPrivateThread);
 
       const isSuperAdmin = String(ctx?.user?.role || '').toUpperCase() === 'SUPERADMINISTRADOR';
       if (chatClearBtn) {
-        if (tab === 'private' && selectedPeerId) {
+        if (inPrivateThread) {
           chatClearBtn.hidden = false;
           chatClearBtn.title = 'Vaciar este chat para mí (como WhatsApp)';
         } else if (tab === 'broadcast' && isSuperAdmin) {
@@ -331,54 +361,75 @@
         }
       }
 
-      const peer = tab === 'private' ? contacts.find(c => c.id === selectedPeerId) : null;
+      const peer = inPrivateThread ? contacts.find(c => c.id === selectedPeerId) : null;
+      if (chatAvatar) {
+        chatAvatar.textContent = peer ? getInitials(peer.full_name) : (tab === 'broadcast' ? '📢' : '💬');
+        chatAvatar.classList.toggle('is-online', Boolean(peer && isPeerOnline(peer.id)));
+      }
       if (chatTitle) {
-        chatTitle.textContent = peer ? `💬 ${peer.full_name}` : '💬 Mensajería del Equipo';
+        chatTitle.textContent = peer ? peer.full_name : (tab === 'broadcast' ? 'Comunicados Oficiales' : 'Chat CLM');
       }
       if (chatStatus) {
         if (tab === 'broadcast') {
-          chatStatus.textContent = '📢 Comunicados Oficiales · Todo el equipo';
+          chatStatus.textContent = 'Avisos importantes · Todo el equipo';
         } else if (peer) {
           chatStatus.textContent = isPeerOnline(peer.id)
-            ? '🟢 En línea · 🔒 Privado'
-            : `🔒 Privado · ${peer.role || 'Solo entre ustedes dos'}`;
+            ? 'en línea'
+            : `${peer.role || 'Colaborador'} · 🔒 Privado`;
         } else {
-          chatStatus.textContent = '🔒 Privado · Solo entre ustedes dos';
+          chatStatus.textContent = '🔒 Conversaciones privadas 1 a 1';
         }
       }
 
-      const canWrite = tab === 'private' ? Boolean(selectedPeerId) : isAdminRole();
-      if (chatForm) chatForm.hidden = (tab === 'broadcast' && !isAdminRole());
+      const showForm = inPrivateThread || (tab === 'broadcast' && isAdminRole());
+      if (chatForm) chatForm.hidden = !showForm;
       if (chatReadOnly) chatReadOnly.hidden = !(tab === 'broadcast' && !isAdminRole());
       if (chatInput) {
-        chatInput.disabled = !canWrite;
-        if (tab === 'broadcast') {
-          chatInput.placeholder = 'Escribir comunicado importante para todo el equipo…';
-        } else {
-          const peer = contacts.find(c => c.id === selectedPeerId);
-          chatInput.placeholder = peer ? `Mensaje privado para ${peer.full_name}…` : 'Selecciona un compañero arriba…';
-        }
+        chatInput.disabled = !showForm;
+        chatInput.placeholder = tab === 'broadcast'
+          ? 'Escribir comunicado oficial para todos…'
+          : 'Escribe un mensaje…';
       }
-      if (chatSendBtn) chatSendBtn.disabled = !canWrite;
+      if (chatSendBtn) chatSendBtn.disabled = !showForm;
 
-      if (!chatPanel.hidden) markActiveTabRead();
+      if (!chatPanel.hidden && !chatPanel.classList.contains('is-minimized')) markActiveTabRead();
       renderChat();
       scrollChatBottom();
     }
 
-    tabPrivateBtn?.addEventListener('click', () => switchChatTab('private'));
-    tabBroadcastBtn?.addEventListener('click', () => switchChatTab('broadcast'));
-    chatPeerSelect?.addEventListener('change', () => {
-      selectedPeerId = chatPeerSelect.value || '';
+    tabPrivateBtn?.addEventListener('click', () => {
+      selectedPeerId = '';
       switchChatTab('private');
-      if (selectedPeerId) chatInput?.focus();
+    });
+    tabBroadcastBtn?.addEventListener('click', () => switchChatTab('broadcast'));
+    chatSearchInput?.addEventListener('input', () => {
+      searchTerm = (chatSearchInput.value || '').trim().toLowerCase();
+      renderChat();
     });
 
     document.getElementById('clmAiFab')?.addEventListener('click', () => togglePanel('ai'));
     document.getElementById('clmChatFab')?.addEventListener('click', () => togglePanel('chat'));
-    document.getElementById('clmAiCloseBtn')?.addEventListener('click', () => { aiPanel.hidden = true; });
-    document.getElementById('clmChatCloseBtn')?.addEventListener('click', () => { chatPanel.hidden = true; });
-    document.getElementById('clmAiRefreshBtn')?.addEventListener('click', () => runAiAnalysis(false));
+    document.getElementById('clmAiCloseBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setPanelMinimized(aiPanel, aiMinBtn, false);
+      aiPanel.hidden = true;
+    });
+    document.getElementById('clmChatCloseBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setPanelMinimized(chatPanel, chatMinBtn, false);
+      chatPanel.hidden = true;
+    });
+    aiRefreshBtn?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      aiRefreshBtn.classList.add('is-spinning');
+      await runAiAnalysis(false);
+      setTimeout(() => {
+        aiRefreshBtn.classList.remove('is-spinning');
+        const prev = aiRefreshBtn.textContent;
+        aiRefreshBtn.textContent = '✓';
+        setTimeout(() => { aiRefreshBtn.textContent = prev || '↻'; }, 900);
+      }, 350);
+    });
 
     // ======================================================================
     // 1. ASISTENTE INTELIGENTE (0 MATRÍCULAS · ÚLTIMOS CUPOS · MISIÓN CUMPLIDA)
@@ -581,21 +632,7 @@
     }
 
     function renderPeerOptions() {
-      if (!chatPeerSelect) return;
-      const myId = ctx?.user?.id || '';
-      const lastRead = readJson(getChatReadKey(myId), { private: '', broadcast: '' });
-      const prevVal = selectedPeerId;
-      chatPeerSelect.innerHTML = '<option value="">Seleccionar compañero para chat privado…</option>' +
-        contacts.map(c => {
-          const unreadFromPeer = allMessages.filter(
-            m => !m.is_broadcast && m.sender_id === c.id && m.recipient_id === myId && (!lastRead.private || m.created_at > lastRead.private)
-          ).length;
-          const suffix = unreadFromPeer > 0 ? ` (${unreadFromPeer} nuevo)` : '';
-          return `<option value="${esc(c.id)}">${esc(c.full_name)} · ${esc(c.role)}${suffix}</option>`;
-        }).join('');
-      if (prevVal && contacts.some(c => c.id === prevVal)) {
-        chatPeerSelect.value = prevVal;
-      }
+      // Mantenido como hook compatible: la lista de contactos se dibuja directamente estilo WhatsApp en renderChat()
     }
 
     function renderChat() {
@@ -619,45 +656,84 @@
         return;
       }
 
-      // Pestaña Privado 1-a-1
+      // Pestaña Chats Privados (estilo WhatsApp)
       const clearedMap = readJson(getChatClearedKey(myId), {});
+      const lastRead = readJson(getChatReadKey(myId), { private: '', broadcast: '' });
 
       if (!selectedPeerId) {
-        const recentPeers = [];
-        const seen = new Set();
-        for (let i = allMessages.length - 1; i >= 0; i--) {
-          const m = allMessages[i];
-          if (m.is_broadcast) continue;
-          const otherId = m.sender_id === myId ? m.recipient_id : m.sender_id;
-          if (!otherId || seen.has(otherId)) continue;
-          const clearedAt = clearedMap[otherId] || '';
-          if (clearedAt && m.created_at <= clearedAt) continue;
-          seen.add(otherId);
-          const peer = contacts.find(c => c.id === otherId);
-          recentPeers.push({
-            id: otherId,
-            name: peer?.full_name || (m.sender_id === myId ? m.recipient_name : m.sender_name) || 'Compañero',
-            online: isPeerOnline(otherId),
-            preview: m.message,
-            at: m.created_at,
-          });
-        }
-        if (!recentPeers.length) {
-          chatMessagesEl.innerHTML = '<p class="clm-dock-muted">🔒 Selecciona un compañero arriba para iniciar una conversación privada (solo visible entre ustedes dos).</p>';
+        const filtered = contacts.filter(c => {
+          if (!searchTerm) return true;
+          return `${c.full_name} ${c.role}`.toLowerCase().includes(searchTerm);
+        });
+
+        // Enriquecer cada contacto con último mensaje y conteo de no leídos
+        const rows = filtered.map(c => {
+          const clearedAt = clearedMap[c.id] || '';
+          let lastMsg = null;
+          let unread = 0;
+          for (let i = 0; i < allMessages.length; i++) {
+            const m = allMessages[i];
+            if (m.is_broadcast) continue;
+            if (clearedAt && m.created_at <= clearedAt) continue;
+            const belongs = (m.sender_id === myId && m.recipient_id === c.id) || (m.sender_id === c.id && m.recipient_id === myId);
+            if (!belongs) continue;
+            lastMsg = m;
+            if (m.sender_id === c.id && m.recipient_id === myId && (!lastRead.private || m.created_at > lastRead.private)) {
+              unread += 1;
+            }
+          }
+          return {
+            id: c.id,
+            name: c.full_name,
+            role: c.role,
+            online: isPeerOnline(c.id),
+            lastMsg,
+            unread,
+          };
+        });
+
+        // Ordenar: chats con mensajes recientes primero, luego en línea, luego alfabético
+        rows.sort((a, b) => {
+          const ta = a.lastMsg?.created_at || '';
+          const tb = b.lastMsg?.created_at || '';
+          if (ta !== tb) return tb.localeCompare(ta);
+          if (a.online !== b.online) return a.online ? -1 : 1;
+          return a.name.localeCompare(b.name);
+        });
+
+        if (!rows.length) {
+          chatMessagesEl.innerHTML = '<p class="clm-dock-muted">No se encontraron compañeros con ese nombre.</p>';
           return;
         }
+
         chatMessagesEl.innerHTML =
-          '<p class="clm-chat-sublabel">Conversaciones privadas recientes:</p>' +
-          recentPeers.map(p => (
-            `<button type="button" class="clm-chat-recent" data-peer-id="${esc(p.id)}">` +
-              `<div><strong>${p.online ? '🟢 ' : ''}${esc(p.name)}</strong><span>${fmtTime(p.at)}</span></div>` +
-              `<p>${esc(p.preview)}</p>` +
-            `</button>`
-          )).join('');
-        chatMessagesEl.querySelectorAll('.clm-chat-recent').forEach(btn => {
+          '<div class="clm-wa-list">' +
+          rows.map(p => {
+            const preview = p.lastMsg
+              ? `${p.lastMsg.sender_id === myId ? '✓✓ ' : ''}${p.lastMsg.message}`
+              : `${p.role || 'Colaborador'} · Toca para chatear`;
+            const timeStr = p.lastMsg ? fmtTime(p.lastMsg.created_at) : (p.online ? 'en línea' : '');
+            return (
+              `<button type="button" class="clm-wa-contact" data-peer-id="${esc(p.id)}">` +
+                `<div class="clm-wa-contact-avatar ${p.online ? 'is-online' : ''}">${esc(getInitials(p.name))}</div>` +
+                `<div class="clm-wa-contact-body">` +
+                  `<div class="clm-wa-contact-top">` +
+                    `<strong>${esc(p.name)}</strong>` +
+                    `<span class="${p.unread ? 'is-unread-time' : ''}">${esc(timeStr)}</span>` +
+                  `</div>` +
+                  `<div class="clm-wa-contact-bottom">` +
+                    `<p>${esc(preview)}</p>` +
+                    (p.unread ? `<span class="clm-wa-unread">${p.unread}</span>` : '') +
+                  `</div>` +
+                `</div>` +
+              `</button>`
+            );
+          }).join('') +
+          '</div>';
+
+        chatMessagesEl.querySelectorAll('.clm-wa-contact').forEach(btn => {
           btn.addEventListener('click', () => {
             selectedPeerId = btn.dataset.peerId || '';
-            if (chatPeerSelect) chatPeerSelect.value = selectedPeerId;
             switchChatTab('private');
             chatInput?.focus();
           });
@@ -665,6 +741,7 @@
         return;
       }
 
+      // Sala de conversación 1-a-1 estilo WhatsApp
       const clearedAt = clearedMap[selectedPeerId] || '';
       const thread = allMessages.filter(
         m => !m.is_broadcast &&
@@ -673,25 +750,35 @@
           (m.sender_id === selectedPeerId && m.recipient_id === myId)
         )
       );
+
+      let html = '<div class="clm-wa-privacy-pill">🔒 Los mensajes son privados entre ustedes dos. Nadie más puede leerlos.</div>';
       if (!thread.length) {
         const peer = contacts.find(c => c.id === selectedPeerId);
-        chatMessagesEl.innerHTML = `<p class="clm-dock-muted">🔒 Conversación privada con <strong>${esc(peer?.full_name || 'tu compañero')}</strong>. Nadie más puede leer estos mensajes.</p>`;
+        html += `<p class="clm-wa-empty-room">Envía el primer mensaje a <strong>${esc(peer?.full_name || 'tu compañero')}</strong>.</p>`;
+        chatMessagesEl.innerHTML = html;
         return;
       }
-      chatMessagesEl.innerHTML = thread.map(m => {
+
+      let lastDay = '';
+      for (const m of thread) {
+        const day = fmtDateLabel(m.created_at);
+        if (day !== lastDay) {
+          html += `<div class="clm-wa-date-pill">${esc(day)}</div>`;
+          lastDay = day;
+        }
         const mine = m.sender_id === myId;
-        return (
-          `<div class="clm-chat-msg ${mine ? 'is-mine' : ''}">` +
-            `<div class="clm-chat-meta">` +
-              `<strong>${mine ? 'Tú' : esc(m.sender_name)}</strong>` +
-              `<span class="clm-chat-meta-right">${fmtTime(m.created_at)}${mine ? ' <em class="clm-chat-ticks">✓✓</em>' : ''}` +
-                (mine ? ` <button type="button" class="clm-msg-del" data-del-id="${esc(m.id)}" title="Eliminar mensaje">🗑</button>` : '') +
-              `</span>` +
-            `</div>` +
+        html +=
+          `<div class="clm-wa-bubble ${mine ? 'is-mine' : 'is-theirs'}">` +
             `<p>${esc(m.message)}</p>` +
-          `</div>`
-        );
-      }).join('');
+            `<div class="clm-wa-bubble-foot">` +
+              `<span>${fmtTime(m.created_at)}</span>` +
+              (mine ? '<em class="clm-wa-ticks">✓✓</em>' : '') +
+              (mine ? `<button type="button" class="clm-msg-del" data-del-id="${esc(m.id)}" title="Eliminar mensaje">🗑</button>` : '') +
+            `</div>` +
+          `</div>`;
+      }
+      chatMessagesEl.innerHTML = html;
+
       chatMessagesEl.querySelectorAll('.clm-msg-del').forEach(btn => {
         btn.addEventListener('click', async () => {
           const msgId = btn.dataset.delId;
