@@ -620,13 +620,35 @@ import { generateQrSvg } from './qr-mini.js';
       document.querySelector('nav.app-topbar .topbar-right');
     if (!anchor) return;
 
-    const HISTORY_KEY = 'clm2027_bell_alerts_history_v1';
-    const READ_KEY = 'clm2027_bell_alerts_read_v1';
+    const LEGACY_HISTORY_KEY = 'clm2027_bell_alerts_history_v1';
+    let activeUserKey = '';
+
+    const resolveSyncUserKey = () => {
+      if (activeUserKey) return activeUserKey;
+      const local = window.CLMAuth?.readLocalSession?.();
+      if (local?.id || local?.email) {
+        return String(local.id || local.email).trim().toLowerCase();
+      }
+      return '';
+    };
+
+    const getHistoryKey = () => {
+      const k = resolveSyncUserKey();
+      return k ? `clm2027_bell_alerts_history_v2_${k}` : '';
+    };
+    const getReadKey = () => {
+      const k = resolveSyncUserKey();
+      return k ? `clm2027_bell_alerts_read_v2_${k}` : '';
+    };
+
+    try { localStorage.removeItem(LEGACY_HISTORY_KEY); } catch {}
 
     const readJson = (k, fb) => {
+      if (!k) return fb;
       try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? fb; } catch { return fb; }
     };
     const writeJson = (k, v) => {
+      if (!k) return;
       try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
     };
 
@@ -735,12 +757,17 @@ import { generateQrSvg } from './qr-mini.js';
     }
 
     function refreshBell(notifyNew = false) {
+      const hKey = getHistoryKey();
+      const rKey = getReadKey();
       const live = getLiveAlerts();
-      const history = readJson(HISTORY_KEY, []);
-      const readSet = new Set(readJson(READ_KEY, []));
+      const rawHistory = readJson(hKey, []);
+      // Garantizar que jamás se muestren bienvenidas de otro usuario
+      const myKey = resolveSyncUserKey();
+      const history = rawHistory.filter(h => !String(h.id || '').startsWith('WELCOME||') || h.id === `WELCOME||${myKey}`);
+      const readSet = new Set(readJson(rKey, []));
       const histById = new Map(history.map(h => [h.id, h]));
 
-      let changed = false;
+      let changed = history.length !== rawHistory.length;
       for (const item of live) {
         if (!histById.has(item.id)) {
           const entry = { ...item, at: new Date().toISOString() };
@@ -760,7 +787,7 @@ import { generateQrSvg } from './qr-mini.js';
 
       // Mantener las últimas 30 alertas guardadas
       const trimmed = history.slice(0, 30);
-      if (changed) writeJson(HISTORY_KEY, trimmed);
+      if (changed) writeJson(hKey, trimmed);
 
       const unreadCount = trimmed.filter(h => !readSet.has(h.id)).length;
       badge.textContent = String(unreadCount > 0 ? unreadCount : live.length);
@@ -780,11 +807,16 @@ import { generateQrSvg } from './qr-mini.js';
         const row = document.createElement('div');
         row.className = `clm-bell-item ${isWelcome ? 'is-welcome' : (item.exhausted ? 'is-full' : 'is-extra')}${isUnread ? ' is-unread' : ''}`;
         if (isWelcome) {
+          const tagLabel = String(item.id || '').startsWith('BCAST||')
+            ? '📢 COMUNICADO'
+            : String(item.id || '').startsWith('MISSION||')
+              ? '🏆 MISIÓN CUMPLIDA'
+              : '👋 BIENVENIDA';
           row.innerHTML =
-            `<div class="clm-bell-item-row"><span class="clm-bell-item-tag">👋 BIENVENIDA</span><span class="clm-bell-time">${formatTimeShort(item.at)}</span></div>` +
-            '<strong></strong><span></span>';
-          row.querySelector('strong').textContent = item.title || '¡Bienvenido(a) al Sistema CLM 2027!';
-          row.querySelector('span:last-child').textContent = item.message || '';
+            `<div class="clm-bell-item-row"><span class="clm-bell-item-tag">${tagLabel}</span><span class="clm-bell-time">${formatTimeShort(item.at)}</span></div>` +
+            '<strong class="clm-bell-title"></strong><span class="clm-bell-msg"></span>';
+          row.querySelector('.clm-bell-title').textContent = item.title || '¡Bienvenido(a) al Sistema CLM 2027!';
+          row.querySelector('.clm-bell-msg').textContent = item.message || '';
         } else {
           row.innerHTML =
             `<div class="clm-bell-item-row"><span class="clm-bell-item-tag">${item.exhausted ? '⛔ CUPO AGOTADO' : '⚠️ CUPOS ADICIONALES'}</span><span class="clm-bell-time">${formatTimeShort(item.at)}</span></div>` +
@@ -806,8 +838,8 @@ import { generateQrSvg } from './qr-mini.js';
     });
 
     byId('clmNotifMarkReadBtn')?.addEventListener('click', () => {
-      const history = readJson(HISTORY_KEY, []);
-      writeJson(READ_KEY, history.map(h => h.id));
+      const history = readJson(getHistoryKey(), []);
+      writeJson(getReadKey(), history.map(h => h.id));
       refreshBell(false);
     });
 
@@ -855,9 +887,12 @@ import { generateQrSvg } from './qr-mini.js';
         }
 
         if (!userKey) return;
+        activeUserKey = String(userKey).trim().toLowerCase();
+        window.__CLM_CURRENT_USER_KEY__ = activeUserKey;
         welcomeChecked = true;
+        refreshBell(false);
 
-        const seenKey = `clm2027_welcome_seen_${userKey}`;
+        const seenKey = `clm2027_welcome_seen_${activeUserKey}`;
         let alreadySeenLocal = false;
         try { alreadySeenLocal = localStorage.getItem(seenKey) === '1'; } catch {}
 
@@ -876,17 +911,18 @@ import { generateQrSvg } from './qr-mini.js';
 
         const displayName = fullName || 'colaborador(a)';
         const welcomeEntry = {
-          id: `WELCOME||${userKey}`,
+          id: `WELCOME||${activeUserKey}`,
           kind: 'welcome',
           title: `¡Bienvenido(a), ${displayName}!`,
           message: 'Te damos la bienvenida al Sistema de Matrícula CLM 2027 del Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!». Puedes consultar la Guía de uso en el menú cuando lo necesites.',
           at: new Date().toISOString(),
         };
 
-        const history = readJson(HISTORY_KEY, []);
+        const hKey = getHistoryKey();
+        const history = readJson(hKey, []);
         if (!history.some(h => h.id === welcomeEntry.id)) {
           history.unshift(welcomeEntry);
-          writeJson(HISTORY_KEY, history.slice(0, 30));
+          writeJson(hKey, history.slice(0, 30));
         }
 
         showPhoneNotification(welcomeEntry);

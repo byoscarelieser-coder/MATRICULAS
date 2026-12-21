@@ -15,9 +15,9 @@
       .replace(/"/g, '&quot;');
 
   const CELEBRATED_KEY = 'clm2027_ai_mission_celebrated_v1';
-  const CHAT_LAST_READ_KEY = 'clm2027_chat_last_read_v1';
   const LOCAL_CHAT_KEY = 'clm2027_local_team_messages_v1';
-  const BELL_HISTORY_KEY = 'clm2027_bell_alerts_history_v1';
+  const getChatReadKey = (uid) => `clm2027_chat_last_read_v2_${String(uid || '').trim().toLowerCase()}`;
+  const getUserBellKey = (uid) => `clm2027_bell_alerts_history_v2_${String(uid || '').trim().toLowerCase()}`;
 
   function readJson(key, fallback) {
     try {
@@ -210,7 +210,8 @@
     };
 
     function markActiveTabRead() {
-      const lastRead = readJson(CHAT_LAST_READ_KEY, { private: '', broadcast: '' });
+      const rKey = getChatReadKey(ctx?.user?.id);
+      const lastRead = readJson(rKey, { private: '', broadcast: '' });
       const nowIso = new Date().toISOString();
       if (activeTab === 'private') {
         unreadPrivate = 0;
@@ -219,7 +220,7 @@
         unreadBroadcast = 0;
         lastRead.broadcast = nowIso;
       }
-      writeJson(CHAT_LAST_READ_KEY, lastRead);
+      writeJson(rKey, lastRead);
       updateChatBadges();
     }
 
@@ -372,7 +373,8 @@
                 '🏆 ¡Misión cumplida!',
                 `${done.course} (${done.shift}) completó su meta${detailText}. ¡Excelente trabajo equipo!`
               );
-              const hist = readJson(BELL_HISTORY_KEY, []);
+              const bKey = getUserBellKey(ctx?.user?.id);
+              const hist = readJson(bKey, []);
               const bellId = `MISSION||${done.id}`;
               if (!hist.some(h => h.id === bellId)) {
                 hist.unshift({
@@ -382,7 +384,7 @@
                   message: `Turno ${done.shift} completó su meta${detailText}.`,
                   at: new Date().toISOString(),
                 });
-                writeJson(BELL_HISTORY_KEY, hist.slice(0, 30));
+                writeJson(bKey, hist.slice(0, 30));
               }
             }
           }
@@ -492,7 +494,7 @@
     function renderPeerOptions() {
       if (!chatPeerSelect) return;
       const myId = ctx?.user?.id || '';
-      const lastRead = readJson(CHAT_LAST_READ_KEY, { private: '', broadcast: '' });
+      const lastRead = readJson(getChatReadKey(myId), { private: '', broadcast: '' });
       const prevVal = selectedPeerId;
       chatPeerSelect.innerHTML = '<option value="">Seleccionar compañero para chat privado…</option>' +
         contacts.map(c => {
@@ -614,8 +616,9 @@
         allMessages = readJson(LOCAL_CHAT_KEY, []);
       }
 
-      const lastRead = readJson(CHAT_LAST_READ_KEY, { private: '', broadcast: '' });
       const myId = ctx?.user?.id || '';
+      const rKey = getChatReadKey(myId);
+      const lastRead = readJson(rKey, { private: '', broadcast: '' });
       if (chatPanel.hidden) {
         unreadPrivate = lastRead.private
           ? allMessages.filter(m => !m.is_broadcast && m.recipient_id === myId && m.created_at > lastRead.private).length
@@ -625,7 +628,7 @@
           : 0;
         if (!lastRead.private && !lastRead.broadcast) {
           const nowIso = new Date().toISOString();
-          writeJson(CHAT_LAST_READ_KEY, { private: nowIso, broadcast: nowIso });
+          writeJson(rKey, { private: nowIso, broadcast: nowIso });
         }
       }
       renderPeerOptions();
@@ -735,7 +738,8 @@
                     markActiveTabRead();
                   }
                   showMissionToast(`📢 Comunicado de ${row.sender_name}`, row.message, '📢');
-                  const hist = readJson(BELL_HISTORY_KEY, []);
+                  const bKey = getUserBellKey(myId);
+                  const hist = readJson(bKey, []);
                   const bellId = `BCAST||${row.id}`;
                   if (!hist.some(h => h.id === bellId)) {
                     hist.unshift({
@@ -745,7 +749,7 @@
                       message: row.message,
                       at: row.created_at || new Date().toISOString(),
                     });
-                    writeJson(BELL_HISTORY_KEY, hist.slice(0, 30));
+                    writeJson(bKey, hist.slice(0, 30));
                   }
                 } else if (row.recipient_id === myId) {
                   // Mensaje privado 1-a-1 → solo para el destinatario
