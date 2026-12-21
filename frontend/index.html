@@ -60,12 +60,37 @@
 
           <div class="hero-anim hero-anim--6">
             <div class="hero__photo-card" data-tilt>
-              <div class="hero__photo-inner">
+              <div class="hero__photo-inner" id="heroPhotoSlider">
                 <img
                   src="assets/portal/hero-fachada.jpg"
                   alt="Comunidad educativa frente al rótulo oficial del Centro Cultural y Politécnico José Coronel Urtecho"
+                  class="hero__card-slide is-active"
                   fetchpriority="high"
                 />
+                <img
+                  src="assets/portal/arte-puertas-abiertas.jpg"
+                  alt="Exhibición de Artes a Puertas Abiertas en el Centro Cultural y Politécnico José Coronel Urtecho"
+                  class="hero__card-slide"
+                  loading="lazy"
+                />
+                <img
+                  src="assets/portal/arte-laboratorio.jpg"
+                  alt="Estudiantes en laboratorio artístico del centro"
+                  class="hero__card-slide"
+                  loading="lazy"
+                />
+                <img
+                  src="assets/portal/centro-fachada-2.jpg"
+                  alt="Actividades académicas y culturales del Centro Cultural y Politécnico José Coronel Urtecho"
+                  class="hero__card-slide"
+                  loading="lazy"
+                />
+                <div class="hero__slider-dots" id="heroSliderDots" aria-label="Indicador de fotografías">
+                  <button type="button" class="hero__dot is-active" data-slide="0" aria-label="Fotografía 1"></button>
+                  <button type="button" class="hero__dot" data-slide="1" aria-label="Fotografía 2"></button>
+                  <button type="button" class="hero__dot" data-slide="2" aria-label="Fotografía 3"></button>
+                  <button type="button" class="hero__dot" data-slide="3" aria-label="Fotografía 4"></button>
+                </div>
               </div>
               <span class="hero__float-badge hero__float-badge--top">
                 <span class="badge-dot" aria-hidden="true"></span>

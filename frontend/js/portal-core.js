@@ -81,7 +81,37 @@ document.addEventListener('DOMContentLoaded', () => {
     revealEls.forEach((el) => revealObs.observe(el));
   }
 
-  // 4. Tilt 3D suave en la foto del Hero
+  // 4. Carrusel automático de fotos reales en la tarjeta principal del Hero
+  const heroSlider = document.getElementById('heroPhotoSlider');
+  const cardSlides = Array.from(document.querySelectorAll('.hero__card-slide'));
+  const cardDots = Array.from(document.querySelectorAll('.hero__dot'));
+  if (cardSlides.length > 1) {
+    let slideIndex = 0;
+    let paused = false;
+
+    const showHeroSlide = (idx) => {
+      slideIndex = (idx + cardSlides.length) % cardSlides.length;
+      cardSlides.forEach((img, i) => img.classList.toggle('is-active', i === slideIndex));
+      cardDots.forEach((dot, i) => dot.classList.toggle('is-active', i === slideIndex));
+    };
+
+    cardDots.forEach((dot) => {
+      dot.addEventListener('click', () => showHeroSlide(Number(dot.dataset.slide || 0)));
+    });
+
+    if (heroSlider) {
+      heroSlider.addEventListener('mouseenter', () => { paused = true; });
+      heroSlider.addEventListener('mouseleave', () => { paused = false; });
+    }
+
+    if (!prefersReducedMotion) {
+      window.setInterval(() => {
+        if (!paused) showHeroSlide(slideIndex + 1);
+      }, 4500);
+    }
+  }
+
+  // 5. Tilt 3D suave en la foto del Hero
   if (finePointer && !prefersReducedMotion) {
     document.querySelectorAll('[data-tilt]').forEach((card) => {
       card.addEventListener('mousemove', (e) => {
