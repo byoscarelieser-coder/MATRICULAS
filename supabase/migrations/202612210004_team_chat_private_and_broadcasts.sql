@@ -31,6 +31,7 @@ CREATE INDEX IF NOT EXISTS idx_team_messages_broadcast
 
 DROP POLICY IF EXISTS team_messages_select_active ON public.team_messages;
 DROP POLICY IF EXISTS team_messages_insert_active ON public.team_messages;
+DROP POLICY IF EXISTS team_messages_insert_own ON public.team_messages;
 DROP POLICY IF EXISTS team_messages_delete_superadmin ON public.team_messages;
 DROP POLICY IF EXISTS team_messages_select_private_or_broadcast ON public.team_messages;
 DROP POLICY IF EXISTS team_messages_insert_private_or_admin_broadcast ON public.team_messages;
