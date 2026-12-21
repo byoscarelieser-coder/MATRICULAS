@@ -948,6 +948,52 @@
       if (e.target.closest('a.nav-link, button')) return;
       applyState(true, true);
     });
+
+    // Asegurar submenú de Prematrícula Técnica en TODAS las páginas con barra lateral
+    ensurePrematriculaSubmenu(sidebar);
+  }
+
+  function ensurePrematriculaSubmenu(sidebar) {
+    const preLink = sidebar.querySelector('a.nav-link[href="prematriculas.html"]');
+    if (!preLink) return;
+
+    const currentPage = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const existingSub = [...sidebar.querySelectorAll('a.nav-link.pre-subnav')];
+    let subLinks = existingSub;
+
+    if (!subLinks.length) {
+      const items = [
+        { href: 'prematricula-dashboard.html', id: 'preDashboardNav', icon: '▦', label: 'Dashboard de Prematrícula' },
+        { href: 'prematricula-registro.html', id: 'preRegistryNav', icon: '▤', label: 'Registro general' },
+        { href: 'prematricula-anulaciones.html', id: 'preCancellationsNav', icon: '⊘', label: 'Anulaciones' },
+      ];
+      const useNavIcon = Boolean(preLink.querySelector('.nav-icon'));
+      let anchor = preLink;
+      subLinks = items.map(item => {
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.id = item.id;
+        a.className = `nav-link pre-subnav${currentPage === item.href ? ' active' : ''}`;
+        a.setAttribute('data-module', 'prematriculas');
+        a.hidden = preLink.hidden;
+        if (useNavIcon) {
+          a.innerHTML = `<span class="nav-icon">${item.icon}</span><span>${item.label}</span>`;
+        } else {
+          a.innerHTML = `${item.icon} <span>${item.label}</span>`;
+        }
+        anchor.insertAdjacentElement('afterend', a);
+        anchor = a;
+        return a;
+      });
+    } else {
+      subLinks.forEach(a => a.setAttribute('data-module', 'prematriculas'));
+    }
+
+    const syncSubVisibility = () => {
+      subLinks.forEach(a => { a.hidden = preLink.hidden; });
+    };
+    syncSubVisibility();
+    new MutationObserver(syncSubVisibility).observe(preLink, { attributes: true, attributeFilter: ['hidden'] });
   }
 
   // ==========================================================================

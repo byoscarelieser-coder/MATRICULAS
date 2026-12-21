@@ -579,3 +579,21 @@ footer {
         flex-direction: column;
     }
 }
+
+
+/* Submenú de Prematrícula Técnica en el panel lateral */
+.sidebar a.nav-link.pre-subnav {
+  margin-left: 16px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  padding-left: 12px;
+  font-size: 12.5px;
+  opacity: 0.92;
+  border-left: 2px solid rgba(0, 174, 239, 0.42);
+  border-radius: 0 8px 8px 0;
+}
+.sidebar a.nav-link.pre-subnav:hover,
+.sidebar a.nav-link.pre-subnav.active {
+  opacity: 1;
+  border-left-color: #00AEEF;
+}
