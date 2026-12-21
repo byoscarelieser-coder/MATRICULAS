@@ -9,9 +9,14 @@ const ALLOWED_ORIGINS = new Set([
   'http://localhost:5500',
 ]);
 
+function isAllowedOrigin(origin: string) {
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  return /^https:\/\/matriculas[a-z0-9-]*\.vercel\.app$/i.test(origin);
+}
+
 function buildCors(request: Request) {
   const origin = request.headers.get('Origin') || '';
-  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://matriculas.matriculasccypjcu-pages-dev.workers.dev';
+  const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://matriculas.matriculasccypjcu-pages-dev.workers.dev';
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
