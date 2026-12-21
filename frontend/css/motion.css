@@ -700,6 +700,10 @@ nav.app-topbar .clm-bell-btn {
   border-color: #fca5a5;
   background: #fef2f2;
 }
+.clm-bell-item.is-welcome {
+  border-color: #7dd3fc;
+  background: #f0f9ff;
+}
 .clm-bell-item-tag {
   font-size: 10px;
   font-weight: 800;
@@ -707,6 +711,9 @@ nav.app-topbar .clm-bell-btn {
 }
 .clm-bell-item.is-full .clm-bell-item-tag {
   color: #991b1b;
+}
+.clm-bell-item.is-welcome .clm-bell-item-tag {
+  color: #0369a1;
 }
 .clm-bell-item strong {
   color: #0f172a;
@@ -800,6 +807,9 @@ nav.app-topbar .clm-bell-btn {
 .clm-phone-toast.is-full {
   border-color: rgba(239, 68, 68, .55);
 }
+.clm-phone-toast.is-welcome {
+  border-color: rgba(0, 174, 239, .62);
+}
 .clm-phone-toast.is-leaving {
   opacity: 0;
   transform: translate3d(24px, -6px, 0) scale(.96);
@@ -816,6 +826,9 @@ nav.app-topbar .clm-bell-btn {
 }
 .clm-phone-toast.is-full .clm-pt-icon {
   background: #fee2e2;
+}
+.clm-phone-toast.is-welcome .clm-pt-icon {
+  background: #e0f2fe;
 }
 .clm-pt-content {
   flex: 1;

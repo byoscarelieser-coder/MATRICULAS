@@ -671,20 +671,33 @@ import { generateQrSvg } from './qr-mini.js';
         document.body.append(stack);
       }
 
+      const isWelcome = alertItem.kind === 'welcome';
       const toast = document.createElement('article');
-      toast.className = `clm-phone-toast ${alertItem.exhausted ? 'is-full' : 'is-extra'}`;
+      toast.className = `clm-phone-toast ${isWelcome ? 'is-welcome' : (alertItem.exhausted ? 'is-full' : 'is-extra')}`;
       toast.setAttribute('role', 'alert');
+
+      const iconChar = isWelcome ? '👋' : (alertItem.exhausted ? '⛔' : '⚠️');
+      const titleText = isWelcome
+        ? (alertItem.title || '¡Bienvenido(a) al Sistema CLM 2027!')
+        : (alertItem.exhausted ? 'Cupo agotado' : 'Meta cumplida · Cupos adicionales');
+      const bodyText = isWelcome
+        ? (alertItem.message || 'Te damos la bienvenida al sistema institucional de Matrículas CLM 2027.')
+        : `${alertItem.course} (${alertItem.shift}) · Meta ${alertItem.regular}/${alertItem.meta} · Adic. ${alertItem.extra}/${alertItem.extraLimit}`;
+
       toast.innerHTML =
-        '<div class="clm-pt-icon" aria-hidden="true">' + (alertItem.exhausted ? '⛔' : '⚠️') + '</div>' +
+        '<div class="clm-pt-icon" aria-hidden="true">' + iconChar + '</div>' +
         '<div class="clm-pt-content">' +
           '<div class="clm-pt-top">' +
             '<span class="clm-pt-app">MATRÍCULA CLM 2027</span>' +
             '<span class="clm-pt-time">Ahora</span>' +
           '</div>' +
-          `<strong class="clm-pt-title">${alertItem.exhausted ? 'Cupo agotado' : 'Meta cumplida · Cupos adicionales'}</strong>` +
-          `<p class="clm-pt-body">${alertItem.course} (${alertItem.shift}) · Meta ${alertItem.regular}/${alertItem.meta} · Adic. ${alertItem.extra}/${alertItem.extraLimit}</p>` +
+          '<strong class="clm-pt-title"></strong>' +
+          '<p class="clm-pt-body"></p>' +
         '</div>' +
         '<button type="button" class="clm-pt-close" aria-label="Cerrar">×</button>';
+
+      toast.querySelector('.clm-pt-title').textContent = titleText;
+      toast.querySelector('.clm-pt-body').textContent = bodyText;
 
       toast.querySelector('.clm-pt-close')?.addEventListener('click', () => toast.remove());
       stack.prepend(toast);
@@ -694,11 +707,11 @@ import { generateQrSvg } from './qr-mini.js';
       void btn.offsetWidth;
       btn.classList.add('is-ringing');
 
-      // Ocultar el banner flotante tras 9s (permanece guardado en la campanita)
+      // Ocultar el banner flotante tras 9-12s (permanece guardado en la campanita)
       setTimeout(() => {
         toast.classList.add('is-leaving');
         setTimeout(() => toast.remove(), 350);
-      }, 9000);
+      }, isWelcome ? 12000 : 9000);
     }
 
     function getLiveAlerts() {
@@ -763,12 +776,21 @@ import { generateQrSvg } from './qr-mini.js';
 
       for (const item of trimmed) {
         const isUnread = !readSet.has(item.id);
+        const isWelcome = item.kind === 'welcome';
         const row = document.createElement('div');
-        row.className = `clm-bell-item ${item.exhausted ? 'is-full' : 'is-extra'}${isUnread ? ' is-unread' : ''}`;
-        row.innerHTML =
-          `<div class="clm-bell-item-row"><span class="clm-bell-item-tag">${item.exhausted ? '⛔ CUPO AGOTADO' : '⚠️ CUPOS ADICIONALES'}</span><span class="clm-bell-time">${formatTimeShort(item.at)}</span></div>` +
-          `<strong>${item.course}</strong>` +
-          `<span>Turno: ${item.shift} · Meta: ${item.regular}/${item.meta} · Adicionales: ${item.extra}/${item.extraLimit}</span>`;
+        row.className = `clm-bell-item ${isWelcome ? 'is-welcome' : (item.exhausted ? 'is-full' : 'is-extra')}${isUnread ? ' is-unread' : ''}`;
+        if (isWelcome) {
+          row.innerHTML =
+            `<div class="clm-bell-item-row"><span class="clm-bell-item-tag">👋 BIENVENIDA</span><span class="clm-bell-time">${formatTimeShort(item.at)}</span></div>` +
+            '<strong></strong><span></span>';
+          row.querySelector('strong').textContent = item.title || '¡Bienvenido(a) al Sistema CLM 2027!';
+          row.querySelector('span:last-child').textContent = item.message || '';
+        } else {
+          row.innerHTML =
+            `<div class="clm-bell-item-row"><span class="clm-bell-item-tag">${item.exhausted ? '⛔ CUPO AGOTADO' : '⚠️ CUPOS ADICIONALES'}</span><span class="clm-bell-time">${formatTimeShort(item.at)}</span></div>` +
+            `<strong>${item.course}</strong>` +
+            `<span>Turno: ${item.shift} · Meta: ${item.regular}/${item.meta} · Adicionales: ${item.extra}/${item.extraLimit}</span>`;
+        }
         listEl.append(row);
       }
     }
@@ -796,8 +818,86 @@ import { generateQrSvg } from './qr-mini.js';
       refreshBell(false);
     });
 
+    // Alerta de bienvenida única para nuevos ingresos (1 sola vez por usuario + guardada en la campanita)
+    let welcomeChecked = false;
+    async function checkFirstTimeWelcome() {
+      if (welcomeChecked) return;
+      try {
+        let userKey = '';
+        let fullName = '';
+        let alreadySeenCloud = false;
+        let sbClient = window.__CLM_SUPABASE_CLIENT__ || window.__CLM_SUPABASE_BRIDGE__?.supabase || null;
+
+        if (sbClient) {
+          const { data: { session } } = await sbClient.auth.getSession();
+          if (session?.user) {
+            userKey = session.user.id || (session.user.email || '').toLowerCase();
+            alreadySeenCloud = Boolean(session.user.user_metadata?.clm_welcome_seen);
+            fullName = (
+              document.getElementById('currentUser')?.textContent ||
+              document.getElementById('reportUserName')?.textContent ||
+              session.user.user_metadata?.full_name ||
+              session.user.email ||
+              ''
+            ).trim();
+            if (/cargando/i.test(fullName)) {
+              fullName = (session.user.user_metadata?.full_name || session.user.email || '').trim();
+            }
+          }
+        }
+
+        if (!userKey) {
+          const local = window.CLMAuth?.readLocalSession?.();
+          if (local?.email) {
+            userKey = String(local.email).trim().toLowerCase();
+            fullName = String(local.full_name || local.email).trim();
+          }
+        }
+
+        if (!userKey) return;
+        welcomeChecked = true;
+
+        const seenKey = `clm2027_welcome_seen_${userKey}`;
+        let alreadySeenLocal = false;
+        try { alreadySeenLocal = localStorage.getItem(seenKey) === '1'; } catch {}
+
+        if (alreadySeenLocal || alreadySeenCloud) {
+          try { localStorage.setItem(seenKey, '1'); } catch {}
+          return;
+        }
+
+        // Marcar como vista de inmediato (local + nube) para que nunca vuelva a salir en el 2.º ingreso
+        try { localStorage.setItem(seenKey, '1'); } catch {}
+        if (sbClient) {
+          sbClient.auth.updateUser({
+            data: { clm_welcome_seen: true, clm_welcome_seen_at: new Date().toISOString() },
+          }).catch(() => {});
+        }
+
+        const displayName = fullName || 'colaborador(a)';
+        const welcomeEntry = {
+          id: `WELCOME||${userKey}`,
+          kind: 'welcome',
+          title: `¡Bienvenido(a), ${displayName}!`,
+          message: 'Te damos la bienvenida al Sistema de Matrícula CLM 2027 del Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!». Puedes consultar la Guía de uso en el menú cuando lo necesites.',
+          at: new Date().toISOString(),
+        };
+
+        const history = readJson(HISTORY_KEY, []);
+        if (!history.some(h => h.id === welcomeEntry.id)) {
+          history.unshift(welcomeEntry);
+          writeJson(HISTORY_KEY, history.slice(0, 30));
+        }
+
+        showPhoneNotification(welcomeEntry);
+        refreshBell(false);
+      } catch {}
+    }
+
     // Primera carga silenciosa, luego notifica estilo teléfono ante cualquier alerta nueva en vivo
     refreshBell(false);
+    setTimeout(checkFirstTimeWelcome, 950);
+    setTimeout(checkFirstTimeWelcome, 2500);
     setInterval(() => refreshBell(true), 6000);
     window.addEventListener('focus', () => refreshBell(true));
   }
