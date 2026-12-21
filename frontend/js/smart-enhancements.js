@@ -3,8 +3,7 @@
 // 1) Autocompletado por cédula + alerta de duplicados / choque de horario
 // 2) Código QR SVG en ficha impresa + Envío directo por WhatsApp
 // 3) Contingencia Offline (PWA + cola provisional + sincronización automática)
-// 4) Cambio de contraseña propia ("Mi clave") para cualquier usuario activo
-// 5) Respaldo automático diario silencioso (Superadministrador)
+// 4) Respaldo automático diario silencioso (Superadministrador)
 // ============================================================================
 import { generateQrSvg } from './qr-mini.js';
 
@@ -514,95 +513,7 @@ import { generateQrSvg } from './qr-mini.js';
   }
 
   // ==========================================================================
-  // 4. CAMBIO DE CONTRASEÑA PROPIA ("🔑 Mi clave") PARA CUALQUIER USUARIO
-  // ==========================================================================
-  function initSelfPasswordChange() {
-    const logoutBtn = byId('logoutButton') || byId('preLogout');
-    if (!logoutBtn || byId('btnSelfChangePass')) return;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'btnSelfChangePass';
-    btn.className = 'action-btn no-print';
-    btn.title = 'Cambiar mi contraseña personal';
-    btn.style.cssText =
-      'padding:7px 11px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#15578c;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;';
-    btn.textContent = '🔑 Mi clave';
-    logoutBtn.insertAdjacentElement('beforebegin', btn);
-
-    btn.addEventListener('click', () => {
-      let modal = byId('clmSelfPassModal');
-      if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'clmSelfPassModal';
-        modal.className = 'db-modal-backdrop no-print';
-        modal.style.cssText =
-          'position:fixed;inset:0;z-index:10050;display:grid;place-items:center;background:rgba(15,23,42,.55);padding:16px;';
-        modal.innerHTML =
-          '<div class="db-modal" role="dialog" aria-modal="true" style="width:min(410px,95vw);background:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.35);">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
-              '<h3 style="margin:0;font-size:16px;color:#0f172a;">🔑 Cambiar mi contraseña</h3>' +
-              '<button type="button" id="closeSelfPass" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:#64748b;">×</button>' +
-            '</div>' +
-            '<p style="margin:0 0 12px;font-size:12.5px;color:#475569;">Actualiza tu contraseña inicial por una clave personal segura (mínimo 8 caracteres).</p>' +
-            '<form id="selfPassForm" style="display:grid;gap:10px;">' +
-              '<label style="display:grid;gap:4px;font-size:12px;font-weight:700;color:#1e293b;">Nueva contraseña' +
-                '<input type="password" id="spNew1" required minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres" style="padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;">' +
-              '</label>' +
-              '<label style="display:grid;gap:4px;font-size:12px;font-weight:700;color:#1e293b;">Confirmar contraseña' +
-                '<input type="password" id="spNew2" required minlength="8" maxlength="128" placeholder="Repite tu nueva contraseña" style="padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;">' +
-              '</label>' +
-              '<div id="spMsg" hidden style="padding:8px 10px;border-radius:8px;font-size:12px;font-weight:600;"></div>' +
-              '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">' +
-                '<button type="button" id="cancelSelfPass" style="padding:8px 14px;border-radius:9px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;font-weight:700;">Cancelar</button>' +
-                '<button type="submit" id="submitSelfPass" style="padding:8px 16px;border-radius:9px;border:0;background:#00AEEF;color:#fff;cursor:pointer;font-weight:700;">Guardar contraseña</button>' +
-              '</div>' +
-            '</form>' +
-          '</div>';
-        document.body.append(modal);
-
-        const close = () => { modal.hidden = true; modal.style.display = 'none'; };
-        modal.querySelector('#closeSelfPass')?.addEventListener('click', close);
-        modal.querySelector('#cancelSelfPass')?.addEventListener('click', close);
-        modal.addEventListener('click', e => { if (e.target === modal) close(); });
-
-        modal.querySelector('#selfPassForm')?.addEventListener('submit', async e => {
-          e.preventDefault();
-          const p1 = modal.querySelector('#spNew1').value;
-          const p2 = modal.querySelector('#spNew2').value;
-          const msg = modal.querySelector('#spMsg');
-          const sub = modal.querySelector('#submitSelfPass');
-          const show = (text, ok) => {
-            msg.textContent = text;
-            msg.style.background = ok ? '#dcfce7' : '#fee2e2';
-            msg.style.color = ok ? '#166534' : '#991b1b';
-            msg.hidden = false;
-          };
-          if (p1.length < 8) return show('La contraseña debe tener al menos 8 caracteres.', false);
-          if (p1 !== p2) return show('Las contraseñas no coinciden.', false);
-          const sb = getSupabase();
-          if (!sb) return show('Requiere conexión activa a Supabase para actualizar tu contraseña.', false);
-
-          sub.disabled = true;
-          sub.textContent = 'Guardando…';
-          const { error } = await sb.auth.updateUser({ password: p1 });
-          sub.disabled = false;
-          sub.textContent = 'Guardar contraseña';
-          if (error) return show(`No se pudo actualizar: ${error.message}`, false);
-          show('✅ Contraseña actualizada correctamente.', true);
-          modal.querySelector('#selfPassForm').reset();
-          setTimeout(close, 1600);
-        });
-      }
-      modal.hidden = false;
-      modal.style.display = 'grid';
-      modal.querySelector('#spMsg').hidden = true;
-      modal.querySelector('#spNew1')?.focus();
-    });
-  }
-
-  // ==========================================================================
-  // 5. RESPALDO AUTOMÁTICO DIARIO SILENCIOSO (SOLO SUPERADMINISTRADOR)
+  // 4. RESPALDO AUTOMÁTICO DIARIO SILENCIOSO (SOLO SUPERADMINISTRADOR)
   // ==========================================================================
   function initDailyAutoBackup() {
     if (!byId('adminSummarySection')) return; // Solo en Panel Principal
@@ -650,7 +561,6 @@ import { generateQrSvg } from './qr-mini.js';
     initSmartStudentLookup();
     initQrAndWhatsApp();
     initOfflineContingency();
-    initSelfPasswordChange();
     initDailyAutoBackup();
   }
 
