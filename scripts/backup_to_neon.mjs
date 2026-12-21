@@ -9,9 +9,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const NEON_DATABASE_URL = process.env.NEON_DATABASE_URL || '';
+const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+const SUPABASE_SERVICE_ROLE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+const NEON_DATABASE_URL = (process.env.NEON_DATABASE_URL || '').trim();
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   console.error('❌ Faltan SUPABASE_URL y/o SUPABASE_SERVICE_ROLE_KEY.');
@@ -19,12 +19,15 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
 }
 
 async function fetchTable(table) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
-    headers: {
-      apikey: SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-    },
-  });
+  const headers = {
+    apikey: SUPABASE_SERVICE_ROLE_KEY,
+  };
+  // Solo enviar Authorization Bearer cuando la clave es JWT clásico (eyJ...);
+  // las claves nuevas sb_secret_... se autentican únicamente con header apikey.
+  if (SUPABASE_SERVICE_ROLE_KEY.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`;
+  }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, { headers });
   if (!res.ok) {
     throw new Error(`Error leyendo ${table}: ${res.status} ${await res.text()}`);
   }
@@ -75,7 +78,8 @@ async function main() {
 
   // Si está configurada la base secundaria (Neon Postgres u otro Postgres), guardar ahí también
   if (NEON_DATABASE_URL) {
-    const { Client } = await import('pg');
+    const pgMod = await import('pg');
+    const Client = pgMod.Client || pgMod.default?.Client;
     const client = new Client({
       connectionString: NEON_DATABASE_URL,
       ssl: { rejectUnauthorized: false },
