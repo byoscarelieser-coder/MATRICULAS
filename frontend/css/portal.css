@@ -947,22 +947,13 @@ a {
   border-bottom: 1px solid var(--border-dark);
 }
 
-.footer__logos {
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0;
-  background: transparent;
-  margin-bottom: 0.7rem;
-}
-
 .footer__logo {
-  height: 36px;
+  height: 64px;
   width: auto;
   object-fit: contain;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
+  margin-bottom: 0.75rem;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.22));
 }
-.footer__logo--gov { height: 40px; }
 
 .footer__title {
   font-family: var(--font-display);
