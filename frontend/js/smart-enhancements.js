@@ -243,7 +243,7 @@ import { generateQrSvg } from './qr-mini.js';
       const tur = byId('shift_name')?.value || 'SIN TURNO';
       const ini = (isClm ? byId('course_start_date')?.value : byId('tentative_start_date')?.value) || '2027';
       const payload = `${isClm ? 'CLM2027' : 'PRE2027'}|N:${num}|ID:${ced}|${nom}|${cur}|${tur}|${ini}`;
-      box.innerHTML = generateQrSvg(payload, 58);
+      box.innerHTML = generateQrSvg(payload, 46);
       const cap = byId('clmQrCaption');
       if (cap) {
         cap.textContent = `Matrícula N.° ${num} · ${nom} · ${cur} (${tur})`;
