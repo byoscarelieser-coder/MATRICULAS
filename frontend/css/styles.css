@@ -186,7 +186,8 @@ body.sidebar-collapsed .sidebar {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #f0b34a;
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
     margin-right: 7px;
 }
 
