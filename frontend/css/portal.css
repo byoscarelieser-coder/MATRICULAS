@@ -124,33 +124,37 @@ a {
 .hero__brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.4rem 0.95rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  gap: 0.85rem;
+  padding: 0.45rem 1.05rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 26px rgba(3, 12, 26, 0.32);
 }
 
 .hero__logo {
-  height: clamp(28px, 3.2vh, 38px);
+  height: clamp(32px, 3.8vh, 42px);
   width: auto;
   object-fit: contain;
 }
 
+.hero__logo--gov {
+  height: clamp(34px, 4.2vh, 46px);
+}
+
 .hero__brand-divider {
   width: 1px;
-  height: 22px;
-  background: rgba(200, 210, 223, 0.3);
+  height: 28px;
+  background: rgba(13, 49, 85, 0.2);
 }
 
 .hero__brand-text {
   font-family: var(--font-accent);
   font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.11em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--silver);
+  color: var(--blue-inst);
   line-height: 1.25;
 }
 
@@ -915,7 +919,18 @@ a {
   border-bottom: 1px solid var(--border-dark);
 }
 
-.footer__logo { height: 34px; width: auto; margin-bottom: 0.55rem; }
+.footer__logos {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  margin-bottom: 0.7rem;
+}
+
+.footer__logo { height: 32px; width: auto; object-fit: contain; }
+.footer__logo--gov { height: 36px; }
 
 .footer__title {
   font-family: var(--font-display);
@@ -1059,7 +1074,7 @@ a {
 
 @media (max-width: 680px) {
   .container { width: min(100% - 1.5rem, var(--container-max)); }
-  .hero__brand-divider, .hero__brand-text { display: none; }
+  .hero__brand-divider--text, .hero__brand-text { display: none; }
   .btn-login-hero { width: 100%; }
   .hero__float-badge { position: static; margin-top: 0.5rem; width: 100%; justify-content: center; }
   .stats-strip, .about-photos, .sectors-grid, .news-grid, .footer__grid { grid-template-columns: 1fr; }
