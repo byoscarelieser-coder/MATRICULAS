@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!» | INATEC</title>
-  <meta name="description" content="Portal institucional del Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!», Kilómetro 4.5 Carretera Norte, Managua, Nicaragua. Formación técnica, tecnológica, artística y cultural." />
+  <meta name="description" content="Portal institucional del Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!», Kilómetro 4.5 Carretera Norte, Managua, Nicaragua." />
   <meta name="theme-color" content="#071B33" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
@@ -19,7 +19,7 @@
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <!-- =====================================================================
-       1. PORTADA PRINCIPAL — AJUSTADA A PANTALLA (ESTILO EDTECH MODERNO)
+       1. PORTADA PRINCIPAL — 100% ENCUADRADA EN PANTALLA SIN CORTES
        ===================================================================== -->
   <header class="hero" id="inicio" aria-label="Portada institucional">
     <div class="hero__bg" id="heroParallax" aria-hidden="true">
@@ -27,13 +27,11 @@
     </div>
     <div class="hero__grid-pattern" aria-hidden="true"></div>
 
-    <div class="hero__topbar">
-      <div class="container">
-        <div class="hero__brand hero-anim hero-anim--1">
-          <img src="assets/img/logo-inatec.png" alt="Logotipo oficial del Tecnológico Nacional INATEC" class="hero__logo" />
-          <span class="hero__brand-divider" aria-hidden="true"></span>
-          <span class="hero__brand-text">Tecnológico Nacional · INATEC<br />Managua, Nicaragua</span>
-        </div>
+    <div class="container">
+      <div class="hero__brand hero-anim hero-anim--1">
+        <img src="assets/img/logo-inatec.png" alt="Logotipo oficial del Tecnológico Nacional INATEC" class="hero__logo" />
+        <span class="hero__brand-divider" aria-hidden="true"></span>
+        <span class="hero__brand-text">Tecnológico Nacional · INATEC<br />Managua, Nicaragua</span>
       </div>
     </div>
 
@@ -58,7 +56,7 @@
             </div>
           </div>
 
-          <div class="hero__visual hero-anim hero-anim--6">
+          <div class="hero-anim hero-anim--6">
             <div class="hero__photo-card" data-tilt>
               <div class="hero__photo-inner">
                 <img
@@ -80,35 +78,43 @@
         </div>
       </div>
     </div>
-  </header>
 
-  <!-- Barra flotante única con datos verificados de INATEC (sin repetición) -->
-  <section class="stats-bridge" aria-label="Cifras de infraestructura verificadas por INATEC">
-    <div class="container">
-      <div class="stats-strip reveal">
-        <div class="stat-item">
-          <p class="stat-item__num" data-count="49">49</p>
-          <p class="stat-item__label">Espacios Didácticos</p>
-          <p class="stat-item__sub">Infraestructura equipada y gratuita</p>
-        </div>
-        <div class="stat-item">
-          <p class="stat-item__num" data-count="32">32</p>
-          <p class="stat-item__label">Aulas y Salones</p>
-          <p class="stat-item__sub">Teoría, arte, danza, teatro y audio</p>
-        </div>
-        <div class="stat-item">
-          <p class="stat-item__num" data-count="14">14</p>
-          <p class="stat-item__label">Laboratorios y Talleres</p>
-          <p class="stat-item__sub">7 de computación y 7 técnicos</p>
-        </div>
-        <div class="stat-item">
-          <p class="stat-item__num" data-count="3">3</p>
-          <p class="stat-item__label">Salas Multiusos</p>
-          <p class="stat-item__sub">Auditorio Azul y plazoletas culturales</p>
+    <!-- Cifras verificadas de INATEC integradas en la primera pantalla (sin cortes ni duplicados) -->
+    <div class="hero__stats hero-anim hero-anim--6">
+      <div class="container">
+        <div class="stats-strip" aria-label="Infraestructura verificada por INATEC">
+          <div class="stat-item">
+            <p class="stat-item__num" data-count="49">49</p>
+            <div>
+              <p class="stat-item__label">Espacios Didácticos</p>
+              <p class="stat-item__sub">Infraestructura equipada</p>
+            </div>
+          </div>
+          <div class="stat-item">
+            <p class="stat-item__num" data-count="32">32</p>
+            <div>
+              <p class="stat-item__label">Aulas y Salones</p>
+              <p class="stat-item__sub">Teoría, arte, danza y audio</p>
+            </div>
+          </div>
+          <div class="stat-item">
+            <p class="stat-item__num" data-count="14">14</p>
+            <div>
+              <p class="stat-item__label">Laboratorios y Talleres</p>
+              <p class="stat-item__sub">7 cómputo y 7 técnicos</p>
+            </div>
+          </div>
+          <div class="stat-item">
+            <p class="stat-item__num" data-count="3">3</p>
+            <div>
+              <p class="stat-item__label">Salas Multiusos</p>
+              <p class="stat-item__sub">Auditorio Azul y plazoletas</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-  </section>
+  </header>
 
   <main>
     <!-- ===================================================================
@@ -123,10 +129,10 @@
               UN ESPACIO DONDE EL CONOCIMIENTO SE TRANSFORMA EN OPORTUNIDADES
             </h2>
             <p>
-              El <strong>Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!»</strong> forma parte de la red nacional del Tecnológico Nacional (INATEC), integrando en un mismo campus moderno la formación técnica, tecnológica, artística y cultural de calidad.
+              El <strong>Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!»</strong> forma parte de la red del Tecnológico Nacional (INATEC), integrando en un mismo campus moderno la formación técnica, tecnológica, artística y cultural gratuita.
             </p>
             <p>
-              Su modelo pedagógico de <em>aprender haciendo</em> (70% práctica y 30% teoría) brinda a jóvenes y adultos un entorno profesional equipado con tecnología, talleres especializados y salones artísticos para impulsar su desarrollo personal y laboral.
+              Su modelo pedagógico de <em>aprender haciendo</em> (70% práctica y 30% teoría) brinda a jóvenes y adultos un entorno profesional equipado con laboratorios, talleres especializados y salones artísticos.
             </p>
             <a
               href="https://www.tecnacional.edu.ni/noticias/monumental-centro-cultural-y-politecnico-jose-coronel-urtecho-en-fotografia/"
@@ -153,7 +159,7 @@
     </section>
 
     <!-- ===================================================================
-         3. FORMACIÓN Y CONOCIMIENTO (3 SECTORES OFICIALES)
+         3. FORMACIÓN Y CONOCIMIENTO (3 SECTORES — ENCAJA 100% EN PANTALLA)
          =================================================================== -->
     <section class="section section--light" id="formacion" aria-labelledby="title-formacion">
       <div class="container">
@@ -174,7 +180,7 @@
             <div class="sector-card__body">
               <h3 class="sector-card__title">COMERCIO Y SERVICIOS</h3>
               <p class="sector-card__text">
-                Desarrollo de competencias profesionales en tecnología informática, gestión empresarial, administración, finanzas, idiomas y servicios modernos en laboratorios equipados.
+                Desarrollo de competencias en tecnología informática, gestión empresarial, administración, finanzas, idiomas y servicios modernos en laboratorios equipados.
               </p>
             </div>
           </article>
@@ -187,7 +193,7 @@
             <div class="sector-card__body">
               <h3 class="sector-card__title">INDUSTRIA Y CONSTRUCCIÓN</h3>
               <p class="sector-card__text">
-                Aprendizaje práctico en talleres especializados de electricidad industrial, soldadura, mecánica, construcción civil, topografía, dibujo arquitectónico y textil vestuario.
+                Aprendizaje práctico en talleres de electricidad industrial, soldadura, mecánica, construcción civil, topografía, dibujo arquitectónico y textil vestuario.
               </p>
             </div>
           </article>
@@ -200,7 +206,7 @@
             <div class="sector-card__body">
               <h3 class="sector-card__title">ARTE Y CULTURA</h3>
               <p class="sector-card__text">
-                Fortalecimiento del talento creativo y la identidad cultural mediante artes plásticas, música, canto, danza, teatro, títeres, cerámica, literatura y producción de audio.
+                Fortalecimiento del talento creativo y la identidad cultural mediante artes plásticas, música, canto, danza, teatro, títeres, cerámica y producción de audio.
               </p>
             </div>
           </article>
@@ -209,245 +215,185 @@
     </section>
 
     <!-- ===================================================================
-         4. NUESTRA INFRAESTRUCTURA (GALERÍA CON 10 FOTOS ÚNICAS, SIN REPETIR)
+         4. NUESTRA INFRAESTRUCTURA (5×2 = TODAS LAS 10 FOTOS EN 1 PANTALLA)
          =================================================================== -->
     <section class="section section--dark" id="infraestructura" aria-labelledby="title-infra">
       <div class="container">
-        <header class="section__header reveal">
-          <p class="section__eyebrow">Nuestra infraestructura</p>
-          <h2 class="section__title" id="title-infra">Recorrido fotográfico por nuestras instalaciones</h2>
-          <p class="section__subtitle">
-            Fotografías reales verificadas en el portal oficial de INATEC. Haz clic en cualquier espacio para ampliarlo.
-          </p>
+        <header class="section__header section__header--row reveal">
+          <div>
+            <p class="section__eyebrow">Nuestra infraestructura</p>
+            <h2 class="section__title" id="title-infra">Instalaciones verificadas del centro</h2>
+            <p class="section__subtitle">Haz clic en cualquier fotografía para abrirla en pantalla completa.</p>
+          </div>
+          <div class="gallery-filters" role="group" aria-label="Filtrar espacios">
+            <button type="button" class="gallery-filter is-active" data-filter="todos" aria-pressed="true">Todos (10)</button>
+            <button type="button" class="gallery-filter" data-filter="arquitectura" aria-pressed="false">Arquitectura</button>
+            <button type="button" class="gallery-filter" data-filter="talleres" aria-pressed="false">Talleres y Aulas</button>
+            <button type="button" class="gallery-filter" data-filter="arte" aria-pressed="false">Arte y Cultura</button>
+          </div>
         </header>
 
-        <div class="gallery-filters reveal" role="group" aria-label="Filtrar espacios">
-          <button type="button" class="gallery-filter is-active" data-filter="todos" aria-pressed="true">Todos (10)</button>
-          <button type="button" class="gallery-filter" data-filter="arquitectura" aria-pressed="false">Arquitectura</button>
-          <button type="button" class="gallery-filter" data-filter="talleres" aria-pressed="false">Talleres y Aulas</button>
-          <button type="button" class="gallery-filter" data-filter="arte" aria-pressed="false">Arte y Cultura</button>
-        </div>
-
         <div class="gallery-grid reveal">
-          <button type="button" class="gallery-card gallery-card--wide" data-category="arquitectura" data-title="Fachada Nocturna y Mural Cultural" data-caption="Acceso principal iluminado con muralismo e identidad cultural nicaragüense">
+          <button type="button" class="gallery-card" data-category="arquitectura" data-title="Fachada Nocturna y Mural Cultural" data-caption="Acceso principal iluminado con muralismo e identidad cultural nicaragüense">
             <img src="assets/portal/infra-espacios-7.png" alt="Fachada nocturna y mural cultural del centro" loading="lazy" />
-            <span class="gallery-card__zoom" aria-hidden="true">+</span>
-            <span class="gallery-card__caption">
-              <span class="gallery-card__tag">Arquitectura</span>
-              <span class="gallery-card__title">Fachada Nocturna y Mural Cultural</span>
-            </span>
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Arquitectura</span><span class="gallery-card__title">Fachada Nocturna</span></span>
           </button>
 
-          <button type="button" class="gallery-card gallery-card--wide" data-category="arquitectura" data-title="Pabellón de Aulas y Talleres" data-caption="Edificio institucional de dos niveles con amplios accesos y áreas verdes">
+          <button type="button" class="gallery-card" data-category="arquitectura" data-title="Pabellón de Aulas y Talleres" data-caption="Edificio institucional de dos niveles con amplios accesos y áreas verdes">
             <img src="assets/portal/infra-extra-b.png" alt="Pabellón de dos plantas con escaleras exteriores" loading="lazy" />
-            <span class="gallery-card__zoom" aria-hidden="true">+</span>
-            <span class="gallery-card__caption">
-              <span class="gallery-card__tag">Arquitectura</span>
-              <span class="gallery-card__title">Pabellón de Aulas y Talleres</span>
-            </span>
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Arquitectura</span><span class="gallery-card__title">Pabellón 2 Niveles</span></span>
           </button>
 
           <button type="button" class="gallery-card" data-category="arte" data-title="Estudio de Grabación y Audio" data-caption="Consola digital y monitores de estudio para producción sonora">
             <img src="assets/portal/infra-espacios-6.png" alt="Estudio de grabación y consola de audio digital" loading="lazy" />
-            <span class="gallery-card__zoom" aria-hidden="true">+</span>
-            <span class="gallery-card__caption">
-              <span class="gallery-card__tag">Arte y Cultura</span>
-              <span class="gallery-card__title">Estudio de Grabación y Audio</span>
-            </span>
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Arte y Cultura</span><span class="gallery-card__title">Estudio de Audio</span></span>
           </button>
 
           <button type="button" class="gallery-card" data-category="talleres" data-title="Taller de Textil y Vestuario" data-caption="Estaciones individuales equipadas con máquinas de coser">
             <img src="assets/portal/infra-espacios-8.png" alt="Taller de textil vestuario equipado con máquinas de coser" loading="lazy" />
-            <span class="gallery-card__zoom" aria-hidden="true">+</span>
-            <span class="gallery-card__caption">
-              <span class="gallery-card__tag">Talleres</span>
-              <span class="gallery-card__title">Taller de Textil y Vestuario</span>
-            </span>
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Talleres</span><span class="gallery-card__title">Textil y Vestuario</span></span>
           </button>
 
           <button type="button" class="gallery-card" data-category="talleres" data-title="Confección Industrial" data-caption="Maquinaria industrial SIRUBA para prácticas de confección">
             <img src="assets/portal/infra-extra-d.png" alt="Maquinaria de costura industrial del taller textil" loading="lazy" />
-            <span class="gallery-card__zoom" aria-hidden="true">+</span>
-            <span class="gallery-card__caption">
-              <span class="gallery-card__tag">Talleres</span>
-              <span class="gallery-card__title">Confección Industrial</span>
-            </span>
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Talleres</span><span class="gallery-card__title">Confección Industrial</span></span>
           </button>
 
           <button type="button" class="gallery-card" data-category="arte" data-title="Salón de Música y Canto" data-caption="Espacio equipado con atriles para formación vocal e instrumental">
             <img src="assets/portal/infra-espacios-1.png" alt="Salón de música y canto con atriles" loading="lazy" />
-            <span class="gallery-card__zoom" aria-hidden="true">+</span>
-            <span class="gallery-card__caption">
-              <span class="gallery-card__tag">Arte y Cultura</span>
-              <span class="gallery-card__title">Salón de Música y Canto</span>
-            </span>
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Arte y Cultura</span><span class="gallery-card__title">Música y Canto</span></span>
           </button>
 
           <button type="button" class="gallery-card" data-category="arte" data-title="Salón de Teatro y Títeres" data-caption="Escenario de títeres y expresión escénica">
             <img src="assets/portal/infra-espacios-2.png" alt="Salón de teatro y títeres" loading="lazy" />
-            <span class="gallery-card__zoom" aria-hidden="true">+</span>
-            <span class="gallery-card__caption">
-              <span class="gallery-card__tag">Arte y Cultura</span>
-              <span class="gallery-card__title">Salón de Teatro y Títeres</span>
-            </span>
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Arte y Cultura</span><span class="gallery-card__title">Teatro y Títeres</span></span>
           </button>
 
           <button type="button" class="gallery-card" data-category="talleres" data-title="Aulas Teóricas y Literarias" data-caption="Aulas climatizadas ambientadas con versos de Rubén Darío">
             <img src="assets/portal/infra-espacios-3.png" alt="Aula teórica ambientada con cita literaria de Rubén Darío" loading="lazy" />
-            <span class="gallery-card__zoom" aria-hidden="true">+</span>
-            <span class="gallery-card__caption">
-              <span class="gallery-card__tag">Aulas</span>
-              <span class="gallery-card__title">Aulas Teóricas y Literarias</span>
-            </span>
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Aulas</span><span class="gallery-card__title">Aulas Literarias</span></span>
           </button>
 
-          <button type="button" class="gallery-card gallery-card--wide" data-category="arte" data-title="Taller de Cerámica y Barro" data-caption="Mesas de trabajo y tornos para modelado artesanal">
+          <button type="button" class="gallery-card" data-category="arte" data-title="Taller de Cerámica y Barro" data-caption="Mesas de trabajo y tornos para modelado artesanal">
             <img src="assets/portal/infra-espacios-9.png" alt="Taller de cerámica y modelado en barro" loading="lazy" />
-            <span class="gallery-card__zoom" aria-hidden="true">+</span>
-            <span class="gallery-card__caption">
-              <span class="gallery-card__tag">Arte y Cultura</span>
-              <span class="gallery-card__title">Taller de Cerámica y Barro</span>
-            </span>
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Arte y Cultura</span><span class="gallery-card__title">Cerámica y Barro</span></span>
           </button>
 
-          <button type="button" class="gallery-card gallery-card--wide" data-category="arquitectura" data-title="Lobby y Murales Institucionales" data-caption="Áreas comunes de encuentro y exposiciones culturales">
+          <button type="button" class="gallery-card" data-category="arquitectura" data-title="Lobby y Murales Institucionales" data-caption="Áreas comunes de encuentro y exposiciones culturales">
             <img src="assets/portal/taller-extra-5.png" alt="Lobby interior con mural artístico de colores" loading="lazy" />
-            <span class="gallery-card__zoom" aria-hidden="true">+</span>
-            <span class="gallery-card__caption">
-              <span class="gallery-card__tag">Áreas Comunes</span>
-              <span class="gallery-card__title">Lobby y Murales Institucionales</span>
-            </span>
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Áreas Comunes</span><span class="gallery-card__title">Lobby y Murales</span></span>
           </button>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         5. VIDA INSTITUCIONAL (6 PUBLICACIONES REALES VERIFICADAS)
+         5. VIDA INSTITUCIONAL (CARRUSEL 3 EN 3 — 6 PUBLICACIONES VERIFICADAS)
          =================================================================== -->
     <section class="section section--light" id="vida-institucional" aria-labelledby="title-vida">
       <div class="container">
-        <header class="section__header reveal">
-          <p class="section__eyebrow">Vida institucional</p>
-          <h2 class="section__title" id="title-vida">Actividades educativas, culturales y comunitarias</h2>
-          <p class="section__subtitle">
-            Publicaciones reales verificadas en el portal oficial del Tecnológico Nacional (INATEC).
-          </p>
+        <header class="section__header section__header--row reveal">
+          <div>
+            <p class="section__eyebrow">Vida institucional</p>
+            <h2 class="section__title" id="title-vida">Actividades educativas, culturales y comunitarias</h2>
+            <p class="section__subtitle">Publicaciones reales verificadas en el portal oficial del Tecnológico Nacional (INATEC).</p>
+          </div>
+          <div class="news-controls" aria-label="Cambiar página de noticias">
+            <button type="button" class="news-nav-btn" id="newsPrev" aria-label="Noticias anteriores">‹</button>
+            <span class="news-page-label" id="newsPageLabel">1 / 2</span>
+            <button type="button" class="news-nav-btn" id="newsNext" aria-label="Más noticias">›</button>
+          </div>
         </header>
 
-        <div class="news-grid">
-          <article class="news-card reveal">
+        <div class="news-grid reveal" id="newsGrid">
+          <article class="news-card" data-news-page="0">
             <div class="news-card__media">
               <img src="assets/portal/news-3713.jpg" alt="Cuarta graduación del Centro Cultural y Politécnico José Coronel Urtecho" loading="lazy" />
             </div>
             <div class="news-card__body">
               <p class="news-card__meta">Graduación · INATEC</p>
               <h3 class="news-card__title">Cuarta graduación del Centro Cultural y Politécnico José Coronel Urtecho</h3>
-              <p class="news-card__desc">
-                Con un lleno total cargado de alegría y orgullo familiar, la comunidad educativa celebró el logro de nuevos protagonistas egresados.
-              </p>
-              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3713" target="_blank" rel="noopener noreferrer">
-                Ver publicación oficial →
-              </a>
+              <p class="news-card__desc">La comunidad educativa celebró con alegría y orgullo familiar el logro de nuevos protagonistas egresados.</p>
+              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3713" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
 
-          <article class="news-card reveal">
+          <article class="news-card" data-news-page="0">
             <div class="news-card__media">
               <img src="assets/portal/news-3705.jpg" alt="IV Noche de Artes Escénicas Los gajes del artista" loading="lazy" />
             </div>
             <div class="news-card__body">
               <p class="news-card__meta">Artes Escénicas · INATEC</p>
               <h3 class="news-card__title">IV Noche de Artes Escénicas «Los gajes del artista»</h3>
-              <p class="news-card__desc">
-                Más de 135 protagonistas demostraron en escena las habilidades artísticas y humanas adquiridas en los talleres del centro.
-              </p>
-              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3705" target="_blank" rel="noopener noreferrer">
-                Ver publicación oficial →
-              </a>
+              <p class="news-card__desc">Más de 135 protagonistas demostraron en escena las habilidades artísticas adquiridas en los talleres del centro.</p>
+              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3705" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
 
-          <article class="news-card reveal">
+          <article class="news-card" data-news-page="0">
             <div class="news-card__media">
               <img src="assets/portal/news-3671.jpg" alt="Conferencia magistral del Maestro Ronald Abud Vivas" loading="lazy" />
             </div>
             <div class="news-card__body">
               <p class="news-card__meta">Conferencia Cultural · INATEC</p>
-              <h3 class="news-card__title">Maestro Ronald Abud Vivas imparte conferencia sobre el Ballet Folclórico Nicaragüense</h3>
-              <p class="news-card__desc">
-                Encuentro dedicado al arte, la identidad y la historia de la danza tradicional junto a la comunidad educativa.
-              </p>
-              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3671" target="_blank" rel="noopener noreferrer">
-                Ver publicación oficial →
-              </a>
+              <h3 class="news-card__title">Maestro Ronald Abud Vivas imparte conferencia sobre el Ballet Folclórico</h3>
+              <p class="news-card__desc">Encuentro dedicado al arte, la identidad y la historia de la danza tradicional junto a la comunidad educativa.</p>
+              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3671" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
 
-          <article class="news-card reveal">
+          <article class="news-card is-hidden" data-news-page="1">
             <div class="news-card__media">
               <img src="assets/portal/news-3637.jpg" alt="Entrega de 690 certificados a egresados de cursos técnicos" loading="lazy" />
             </div>
             <div class="news-card__body">
               <p class="news-card__meta">Certificación · INATEC</p>
               <h3 class="news-card__title">Entrega de 690 certificados a egresados de cursos técnicos</h3>
-              <p class="news-card__desc">
-                Protagonistas culminaron satisfactoriamente su proceso de capacitación gratuita en un acto lleno de orgullo institucional.
-              </p>
-              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3637" target="_blank" rel="noopener noreferrer">
-                Ver publicación oficial →
-              </a>
+              <p class="news-card__desc">Protagonistas culminaron satisfactoriamente su proceso de capacitación gratuita en un acto lleno de orgullo institucional.</p>
+              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3637" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
 
-          <article class="news-card reveal">
+          <article class="news-card is-hidden" data-news-page="1">
             <div class="news-card__media">
               <img src="assets/portal/news-3604.jpg" alt="Estudiantes en concierto de trova e identidad latinoamericana" loading="lazy" />
             </div>
             <div class="news-card__body">
               <p class="news-card__meta">Música · INATEC</p>
               <h3 class="news-card__title">Concierto de trova en homenaje a la identidad latinoamericana</h3>
-              <p class="news-card__desc">
-                Estudiantes de los cursos musicales compartieron su aprendizaje y repertorio ante la comunidad educativa.
-              </p>
-              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3604" target="_blank" rel="noopener noreferrer">
-                Ver publicación oficial →
-              </a>
+              <p class="news-card__desc">Estudiantes de los cursos musicales compartieron su aprendizaje y repertorio ante la comunidad educativa.</p>
+              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3604" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
 
-          <article class="news-card reveal">
+          <article class="news-card is-hidden" data-news-page="1">
             <div class="news-card__media">
               <img src="assets/portal/news-3483.png" alt="Reconocimiento a maestros del Centro Cultural y Politécnico José Coronel Urtecho" loading="lazy" />
             </div>
             <div class="news-card__body">
               <p class="news-card__meta">Docencia · INATEC</p>
               <h3 class="news-card__title">Maestros del centro reciben reconocimiento por su trayectoria artística</h3>
-              <p class="news-card__desc">
-                Integrantes del Teatro de Títeres Guachipilín, docentes del centro, fueron distinguidos por su aporte cultural.
-              </p>
-              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3483" target="_blank" rel="noopener noreferrer">
-                Ver publicación oficial →
-              </a>
+              <p class="news-card__desc">Integrantes del Teatro de Títeres Guachipilín, docentes del centro, fueron distinguidos por su aporte cultural.</p>
+              <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3483" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
         </div>
 
         <div class="social-strip reveal">
-          <p class="social-strip__text">
-            Sigue las exposiciones, eventos culturales y actividades del centro en su página oficial.
-          </p>
+          <p class="social-strip__text">Sigue las exposiciones, eventos culturales y actividades diarias del centro.</p>
           <a href="https://www.facebook.com/CentroCulturalJCU" target="_blank" rel="noopener noreferrer" class="social-strip__link">
             Facebook Oficial: CentroCulturalJCU →
           </a>
         </div>
       </div>
     </section>
+  </main>
 
-    <!-- ===================================================================
-         6. NUESTRA IDENTIDAD
-         =================================================================== -->
-    <section class="section identity" id="identidad" aria-labelledby="title-identidad">
+  <!-- =====================================================================
+       6. IDENTIDAD + PIE DE PÁGINA (1 SOLA PANTALLA FINAL SIN CORTES)
+       ===================================================================== -->
+  <div class="closing-band">
+    <section class="identity" id="identidad" aria-labelledby="title-identidad">
       <div class="container">
         <div class="identity__inner reveal">
           <h2 class="identity__motto" id="title-identidad">«¡NO VOLVERÁ EL PASADO!»</h2>
@@ -467,41 +413,36 @@
         </div>
       </div>
     </section>
-  </main>
 
-  <!-- =====================================================================
-       7. PIE DE PÁGINA
-       ===================================================================== -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer__grid">
-        <div>
-          <img src="assets/img/logo-inatec.png" alt="Logotipo oficial INATEC" class="footer__logo" loading="lazy" />
-          <p class="footer__title">CENTRO CULTURAL Y POLITÉCNICO<br />JOSÉ CORONEL URTECHO</p>
-          <p class="footer__motto">«¡NO VOLVERÁ EL PASADO!»</p>
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__grid">
+          <div>
+            <img src="assets/img/logo-inatec.png" alt="Logotipo oficial INATEC" class="footer__logo" loading="lazy" />
+            <p class="footer__title">CENTRO CULTURAL Y POLITÉCNICO JOSÉ CORONEL URTECHO</p>
+            <p class="footer__motto">«¡NO VOLVERÁ EL PASADO!»</p>
+          </div>
+          <div>
+            <h2 class="footer__heading">Ubicación</h2>
+            <p class="footer__text">Kilómetro 4.5, Carretera Norte,<br />Managua, Nicaragua.</p>
+          </div>
+          <div>
+            <h2 class="footer__heading">Enlaces oficiales</h2>
+            <ul class="footer__links">
+              <li><a href="https://www.facebook.com/CentroCulturalJCU" target="_blank" rel="noopener noreferrer">Facebook Oficial — CentroCulturalJCU</a></li>
+              <li><a href="https://www.tecnacional.edu.ni/" target="_blank" rel="noopener noreferrer">Portal Institucional INATEC</a></li>
+              <li><a href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/" target="_blank" rel="noopener noreferrer">Ficha Oficial del Centro</a></li>
+            </ul>
+          </div>
         </div>
 
-        <div>
-          <h2 class="footer__heading">Ubicación</h2>
-          <p class="footer__text">Kilómetro 4.5, Carretera Norte,<br />Managua, Nicaragua.</p>
-        </div>
-
-        <div>
-          <h2 class="footer__heading">Enlaces oficiales</h2>
-          <ul class="footer__links">
-            <li><a href="https://www.facebook.com/CentroCulturalJCU" target="_blank" rel="noopener noreferrer">Facebook Oficial — CentroCulturalJCU</a></li>
-            <li><a href="https://www.tecnacional.edu.ni/" target="_blank" rel="noopener noreferrer">Portal Institucional INATEC</a></li>
-            <li><a href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/" target="_blank" rel="noopener noreferrer">Ficha Oficial del Centro</a></li>
-          </ul>
+        <div class="footer__bottom">
+          <span>© <span id="portalYear">2026</span> Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!». Todos los derechos reservados.</span>
+          <a href="#inicio" class="back-top">Volver arriba ↑</a>
         </div>
       </div>
-
-      <div class="footer__bottom">
-        <span>© <span id="portalYear">2026</span> Centro Cultural y Politécnico José Coronel Urtecho «¡No Volverá el Pasado!». Todos los derechos reservados.</span>
-        <a href="#inicio" class="back-top">Volver arriba ↑</a>
-      </div>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
   <!-- LIGHTBOX INTERACTIVO -->
   <div class="lightbox" id="portalLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lbTitle">

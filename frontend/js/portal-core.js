@@ -21,23 +21,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 2. Barra de progreso de lectura + Parallax sutil
+  // 2. Barra de progreso de lectura
   const progressBar = document.getElementById('scrollProgress');
-  const heroBg = document.getElementById('heroParallax');
   let ticking = false;
-
   const onScrollFrame = () => {
     const scrollTop = window.scrollY || 0;
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     if (progressBar && docHeight > 0) {
       progressBar.style.width = `${Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)).toFixed(2)}%`;
     }
-    if (heroBg && !prefersReducedMotion && scrollTop <= window.innerHeight) {
-      heroBg.style.transform = `translate3d(0, ${(scrollTop * 0.14).toFixed(1)}px, 0)`;
-    }
     ticking = false;
   };
-
   window.addEventListener('scroll', () => {
     if (!ticking) {
       window.requestAnimationFrame(onScrollFrame);
@@ -46,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
   onScrollFrame();
 
-  // 3. Reveal progresivo + conteo animado único
+  // 3. Reveal progresivo + conteo animado
   const animateCounter = (el) => {
     const target = Number(el.dataset.count || 0);
     if (!target || el.dataset.counted === '1') return;
@@ -57,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const start = performance.now();
     const step = (now) => {
-      const p = Math.min(1, (now - start) / 850);
+      const p = Math.min(1, (now - start) / 750);
       const eased = 1 - Math.pow(1 - p, 3);
       el.textContent = String(Math.max(1, Math.round(target * eased)));
       if (p < 1) requestAnimationFrame(step);
@@ -68,10 +62,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const revealEls = document.querySelectorAll('.reveal');
   const counterEls = document.querySelectorAll('[data-count]');
+  counterEls.forEach(animateCounter);
 
   if (prefersReducedMotion || !('IntersectionObserver' in window)) {
     revealEls.forEach((el) => el.classList.add('is-visible'));
-    counterEls.forEach(animateCounter);
   } else {
     const revealObs = new IntersectionObserver(
       (entries) => {
@@ -82,40 +76,44 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.08 }
     );
     revealEls.forEach((el) => revealObs.observe(el));
-
-    const counterObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            animateCounter(entry.target);
-            counterObs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.3 }
-    );
-    counterEls.forEach((el) => counterObs.observe(el));
   }
 
-  // 4. Tilt 3D suave en la tarjeta fotográfica del Hero
+  // 4. Tilt 3D suave en la foto del Hero
   if (finePointer && !prefersReducedMotion) {
     document.querySelectorAll('[data-tilt]').forEach((card) => {
       card.addEventListener('mousemove', (e) => {
         const r = card.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5;
         const y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `perspective(1000px) rotateX(${(-y * 4.5).toFixed(2)}deg) rotateY(${(x * 4.5).toFixed(2)}deg)`;
+        card.style.transform = `perspective(1000px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg)`;
       });
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = '';
-      });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
     });
   }
 
-  // 5. Filtros y Lightbox interactivo
+  // 5. Paginación de noticias (3 por vista para evitar exceso de scroll)
+  const newsCards = Array.from(document.querySelectorAll('[data-news-page]'));
+  const newsPrev = document.getElementById('newsPrev');
+  const newsNext = document.getElementById('newsNext');
+  const newsPageLabel = document.getElementById('newsPageLabel');
+  let newsPage = 0;
+  const totalNewsPages = 2;
+
+  const renderNewsPage = (page) => {
+    newsPage = (page + totalNewsPages) % totalNewsPages;
+    newsCards.forEach((c) => {
+      c.classList.toggle('is-hidden', Number(c.dataset.newsPage) !== newsPage);
+    });
+    if (newsPageLabel) newsPageLabel.textContent = `${newsPage + 1} / ${totalNewsPages}`;
+  };
+
+  if (newsPrev) newsPrev.addEventListener('click', () => renderNewsPage(newsPage - 1));
+  if (newsNext) newsNext.addEventListener('click', () => renderNewsPage(newsPage + 1));
+
+  // 6. Filtros y Lightbox de infraestructura
   const filterBtns = Array.from(document.querySelectorAll('.gallery-filter'));
   const galleryCards = Array.from(document.querySelectorAll('.gallery-card'));
   const lightbox = document.getElementById('portalLightbox');
