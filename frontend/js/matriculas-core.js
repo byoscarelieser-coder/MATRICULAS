@@ -2395,11 +2395,22 @@
       syncSheetAuditFooter(false);
     });
 
-    btnPrintSheet.addEventListener('click', () => {
+    btnPrintSheet.addEventListener('click', async () => {
+      // Si es una ficha nueva sin guardar, guardarla primero automáticamente en su registro CLM
+      if (!state.currentEnrollment) {
+        btnPrintSheet.disabled = true;
+        setLog('Guardando matrícula antes de imprimir…');
+        try {
+          await saveNewEnrollment();
+        } finally {
+          btnPrintSheet.disabled = false;
+        }
+        if (!state.currentEnrollment) return; // Si falló validación o cupo, no imprimir
+      }
       syncSheetDecorations();
       syncSheetAuditFooter(true);
       setLog('Preparando impresión tamaño Carta…');
-      window.print();
+      setTimeout(() => window.print(), 120);
     });
 
     // 7. FINALIZAR MI SESIÓN

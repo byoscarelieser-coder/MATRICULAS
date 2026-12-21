@@ -1555,10 +1555,25 @@
     byId('preCloseAuditDetail')?.addEventListener('click', () => { byId('preAuditDetailModal').hidden = true; });
     byId('preAuditDetailModal')?.addEventListener('click', e => { if (e.target === byId('preAuditDetailModal')) byId('preAuditDetailModal').hidden = true; });
 
-    byId('prePrint')?.addEventListener('click', () => {
-      if (!state.current && byId('preForm') && !byId('preForm').reportValidity()) return;
+    byId('prePrint')?.addEventListener('click', async () => {
+      // Si es una pre-matrícula nueva sin guardar, guardarla primero automáticamente en su registro
+      if (!state.current) {
+        if (!canRegister()) return feedback('Su rol no permite crear pre-matrículas.', 'error');
+        if (byId('preForm') && !byId('preForm').reportValidity()) return;
+        const printBtn = byId('prePrint');
+        if (printBtn) printBtn.disabled = true;
+        try {
+          const payload = collectForm();
+          await afterWrite(await createRecord(payload), 'Pre-matrícula guardada para impresión');
+        } catch (error) {
+          feedback(`No se pudo guardar antes de imprimir: ${error.message || error}`, 'error');
+          if (printBtn) printBtn.disabled = false;
+          return;
+        }
+        if (printBtn) printBtn.disabled = false;
+      }
       syncPrintMirrors();
-      window.print();
+      window.setTimeout(() => window.print(), 120);
     });
     window.addEventListener('beforeprint', () => {
       syncPrintMirrors();
