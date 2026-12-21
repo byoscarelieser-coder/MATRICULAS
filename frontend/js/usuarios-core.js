@@ -634,7 +634,31 @@
       byId('adminUsers').textContent = String(
         state.users.filter(u => ['ADMINISTRADOR', 'SUPERADMINISTRADOR'].includes(u.role)).length
       );
+      updateOnlineUsersCard(window.__CLM_ONLINE_USERS__ || []);
     }
+
+    function updateOnlineUsersCard(onlineList) {
+      const countEl = byId('onlineUsers');
+      const detailEl = byId('onlineUsersDetail');
+      if (!countEl) return;
+      const list = Array.isArray(onlineList) ? onlineList : [];
+      const count = list.length;
+      countEl.textContent = String(count);
+      if (detailEl) {
+        if (!count) {
+          detailEl.textContent = state.mode === 'supabase' ? 'En tiempo real (Supabase)' : 'Sesión local activa';
+        } else {
+          const names = list.slice(0, 2).map(u => String(u.full_name || u.email).split(' ')[0]);
+          const extra = count > 2 ? ` +${count - 2}` : '';
+          detailEl.textContent = `En línea: ${names.join(', ')}${extra}`;
+          detailEl.title = list.map(u => `${u.full_name} (${u.page || 'sistema'})`).join(' · ');
+        }
+      }
+    }
+
+    window.addEventListener('clm-presence-sync', e => {
+      updateOnlineUsersCard(e.detail || []);
+    });
 
     async function loadUsers() {
       if (state.mode !== 'supabase' || !state.supabase) {

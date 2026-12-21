@@ -556,12 +556,86 @@ import { generateQrSvg } from './qr-mini.js';
     }, 3500);
   }
 
+  // ==========================================================================
+  // 5. PRESENCIA EN TIEMPO REAL (USUARIOS CONECTADOS EN VIVO EN SUPABASE)
+  // ==========================================================================
+  function initGlobalOnlinePresence() {
+    if (window.__CLM_PRESENCE_CHANNEL__) return;
+    const isAuthPage = Boolean(byId('loginForm') || byId('recoveryForm'));
+    if (isAuthPage) return;
+
+    const start = async () => {
+      const sb = getSupabase();
+      if (!sb || !navigator.onLine) return;
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session?.user?.id) return;
+
+        const { data: prof } = await sb
+          .from('profiles')
+          .select('id,email,full_name,role')
+          .eq('id', session.user.id)
+          .maybeSingle();
+
+        const me = {
+          user_id: session.user.id,
+          email: (prof?.email || session.user.email || '').toLowerCase(),
+          full_name: prof?.full_name || session.user.email || 'Usuario',
+          role: prof?.role || '',
+          page: (window.location.pathname.split('/').pop() || 'index.html').replace('.html', ''),
+          online_at: new Date().toISOString(),
+        };
+
+        const channel = sb.channel('clm2027-online-presence', {
+          config: { presence: { key: me.user_id } },
+        });
+        window.__CLM_PRESENCE_CHANNEL__ = channel;
+
+        const emitState = () => {
+          const raw = channel.presenceState() || {};
+          const users = [];
+          for (const [uid, metas] of Object.entries(raw)) {
+            const first = Array.isArray(metas) && metas[0] ? metas[0] : {};
+            users.push({
+              user_id: uid,
+              email: String(first.email || '').toLowerCase(),
+              full_name: first.full_name || first.email || 'Usuario',
+              role: first.role || '',
+              page: first.page || '',
+            });
+          }
+          window.__CLM_ONLINE_USERS__ = users;
+          window.dispatchEvent(new CustomEvent('clm-presence-sync', { detail: users }));
+        };
+
+        channel
+          .on('presence', { event: 'sync' }, emitState)
+          .on('presence', { event: 'join' }, emitState)
+          .on('presence', { event: 'leave' }, emitState)
+          .subscribe(async status => {
+            if (status === 'SUBSCRIBED') {
+              await channel.track(me);
+              emitState();
+            }
+          });
+
+        window.addEventListener('beforeunload', () => {
+          try { channel.untrack(); } catch {}
+        });
+      } catch {}
+    };
+
+    // Esperar brevemente a que el puente de Supabase inicialice la sesión
+    setTimeout(start, 600);
+  }
+
   function bootAll() {
     registerPwa();
     initSmartStudentLookup();
     initQrAndWhatsApp();
     initOfflineContingency();
     initDailyAutoBackup();
+    initGlobalOnlinePresence();
   }
 
   if (document.readyState === 'loading') {
