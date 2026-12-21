@@ -349,13 +349,132 @@ code, pre, kbd, .import-paste-textarea {
   transform: translateZ(18px) scale(1.14) rotate(-5deg);
 }
 
-/* Menú lateral */
+/* Menú lateral profesional 2026 (sin superposiciones y con barra fina) */
+aside.sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .22) transparent;
+}
+aside.sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+aside.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+aside.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .20);
+  border-radius: 999px;
+}
+aside.sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 174, 239, .65);
+}
+
+aside.sidebar .sidebar-brand,
+aside.sidebar .brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px 12px 14px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+}
+
+aside.sidebar .brand-mark,
+aside.sidebar .brand-icon {
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  border-radius: 11px !important;
+  display: grid !important;
+  place-items: center !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  letter-spacing: .4px;
+  background: linear-gradient(135deg, #00AEEF, #15578C) !important;
+  box-shadow: 0 6px 16px -4px rgba(0, 174, 239, .55);
+}
+
+aside.sidebar .brand-info,
+aside.sidebar .brand > div:not(.brand-icon) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding-right: 2px;
+}
+
+aside.sidebar .brand-info strong,
+aside.sidebar .brand h2 {
+  display: block;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  letter-spacing: .25px;
+  color: #ffffff !important;
+  white-space: normal !important;
+  word-break: break-word;
+}
+
+aside.sidebar .brand-info span,
+aside.sidebar .brand span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  color: rgba(219, 234, 254, .78) !important;
+}
+
+aside.sidebar .sidebar-close-btn {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  height: 30px !important;
+  margin-left: auto !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 9px !important;
+  background: rgba(255, 255, 255, .09) !important;
+  border: 1px solid rgba(255, 255, 255, .16) !important;
+  color: #e2e8f0 !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease, color .2s ease !important;
+}
+aside.sidebar .sidebar-close-btn:hover {
+  background: rgba(0, 174, 239, .24) !important;
+  border-color: rgba(0, 174, 239, .65) !important;
+  color: #ffffff !important;
+  transform: scale(1.06);
+}
+
 .nav-link {
+  border-radius: 10px !important;
   transition: background-color .2s ease, color .2s ease, padding-left .25s var(--clm-ease), transform .2s ease;
 }
-.nav-link:hover { transform: translateX(4px); }
+.nav-link:hover {
+  transform: translateX(4px);
+  background: rgba(255, 255, 255, .08);
+}
+.nav-link.active {
+  background: linear-gradient(90deg, rgba(0, 174, 239, .28), rgba(0, 174, 239, .08)) !important;
+  box-shadow: inset 3px 0 0 #00AEEF;
+}
 .nav-link .nav-icon { transition: transform .25s var(--clm-ease-pop); }
 .nav-link:hover .nav-icon { transform: translateX(3px) scale(1.12); }
+
+aside.sidebar a.nav-link.pre-subnav {
+  margin: 2px 6px 2px 18px !important;
+  padding: 7px 10px 7px 12px !important;
+  font-size: 12.2px !important;
+  line-height: 1.25 !important;
+  border-left: 2px solid rgba(0, 174, 239, .38) !important;
+  border-radius: 0 9px 9px 0 !important;
+}
+aside.sidebar a.nav-link.pre-subnav.active {
+  border-left-color: #00AEEF !important;
+  background: linear-gradient(90deg, rgba(0, 174, 239, .28), rgba(0, 174, 239, .06)) !important;
+  box-shadow: none !important;
+}
 
 /* Botones 3D */
 .action-btn,
