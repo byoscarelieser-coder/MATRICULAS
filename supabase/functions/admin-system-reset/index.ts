@@ -258,14 +258,15 @@ Deno.serve(async request => {
     }
 
     // 1. Respaldar TODO antes del restablecimiento de fábrica (incluyendo perfiles de usuarios)
-    const [studentsRes, enrollmentsRes, preRes, profilesRes] = await Promise.all([
+    const [studentsRes, enrollmentsRes, preRes, profilesRes, catalogRes] = await Promise.all([
       admin.from('students').select('*'),
       admin.from('enrollments').select('*'),
       admin.from('technical_pre_enrollments').select('*'),
       admin.from('profiles').select('id,email,full_name,username,role,active,created_at'),
+      admin.from('clm_catalog_offerings').select('*'),
     ]);
 
-    if (studentsRes.error || enrollmentsRes.error || preRes.error || profilesRes.error) {
+    if (studentsRes.error || enrollmentsRes.error || preRes.error || profilesRes.error || catalogRes.error) {
       return Response.json({ error: 'No se pudo generar el respaldo previo; el restablecimiento fue cancelado.' }, { status: 500, headers: cors });
     }
 
@@ -274,6 +275,7 @@ Deno.serve(async request => {
     const enrollments = enrollmentsRes.data || [];
     const preRows = preRes.data || [];
     const allProfiles = profilesRes.data || [];
+    const catalogRows = catalogRes.data || [];
 
     const snapshotPayload = {
       format: 'CLM_2027_SYSTEM_BACKUP_V1',
@@ -288,11 +290,13 @@ Deno.serve(async request => {
         enrollments: enrollments.length,
         technical_pre_enrollments: preRows.length,
         profiles: allProfiles.length,
+        clm_catalog_offerings: catalogRows.length,
       },
       students,
       enrollments,
       technical_pre_enrollments: preRows,
       profiles: allProfiles,
+      clm_catalog_offerings: catalogRows,
     };
 
     const { data: backupRow, error: backupError } = await admin

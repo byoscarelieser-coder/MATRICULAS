@@ -738,10 +738,10 @@
           ? downloadBackupJson(data.payload, 'FABRICA', data.backup?.created_at || new Date().toISOString())
           : 'respaldo_fabrica.json';
 
-        // Limpiar cachés locales de navegador (alertas, bienvenidas, cola local)
+        // Limpiar cachés locales de navegador (alertas, bienvenidas, metas, catálogo, cola local)
         try {
           Object.keys(localStorage).forEach(k => {
-            if (/^clm2027_(bell_alerts|welcome_seen|local_enrollments|local_prematriculas|offline_queue)/i.test(k)) {
+            if (/^clm2027_(bell_alerts|welcome_seen|local_enrollments|local_prematriculas|offline_queue|course_metas|shift_metas|catalog_offerings)/i.test(k)) {
               localStorage.removeItem(k);
             }
           });
@@ -756,7 +756,7 @@
         const fr = data?.factoryReset || {};
         showResetFeedback(
           fb,
-          `✅ Restablecimiento de fábrica completado. Respaldo descargado (${filename}). Matrículas, Prematrículas, Estudiantes, Reportes, Auditoría, Sesiones y ${fr.users_deleted ?? 0} usuarios fueron reiniciados a CERO (tu cuenta de Superadministrador se conservó intacta).`,
+          `✅ Restablecimiento de fábrica completado. Respaldo descargado (${filename}). Todo el sistema (Matrículas, Prematrículas, Estudiantes, ${fr.catalog_zeroed ?? 0} metas/cupos de cursos, Dashboard, Reportes, Auditoría, Sesiones y ${fr.users_deleted ?? 0} usuarios) quedó en CERO.`,
           'success'
         );
         return true;
@@ -809,7 +809,7 @@
           : 'Confirmar reinicio de datos en cero';
       }
       byId('systemResetScopeDesc').textContent = isFactory
-        ? 'Se respaldará y descargará TODO primero. Luego se borrarán Matrículas, Prematrículas, Estudiantes, Auditoría, Sesiones, Permisos y los demás usuarios (conservando tu cuenta de Superadministrador).'
+        ? 'Se respaldará y descargará TODO primero. Luego quedarán en CERO Matrículas, Prematrículas, Estudiantes, Metas, Cupos adicionales, Dashboard de Cursos, Auditoría, Sesiones, Permisos y los demás usuarios (conservando tu cuenta de Superadministrador).'
         : `Módulo seleccionado: ${scopeLabel(scope)}. Se creará un respaldo fechado antes de borrar.`;
       if (confirmLabel) {
         confirmLabel.innerHTML = isFactory
