@@ -4,6 +4,7 @@
 // No modifica datos, textos ni comportamiento funcional.
 // ============================================================================
 import './smart-enhancements.js';
+import './team-assistant.js';
 
 (function () {
   if (window.__CLM_MOTION__) return;
