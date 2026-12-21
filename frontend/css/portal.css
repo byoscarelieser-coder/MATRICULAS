@@ -132,18 +132,18 @@ a {
   border: none;
   box-shadow: none;
 }
-
+/* logo del gobierno */
 .hero__logo {
-  height: clamp(96px, 10.5vh, 122px);
+  height: clamp(106px, 10.5vh, 132px);
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.24)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
 }
 
 .hero__logo--gov {
-  height: clamp(84px, 11.8vh, 114px);
+  height: clamp(104px, 11.8vh, 124px);
 }
-
+/* finaliza logo*/
 .hero__body {
   flex: 1;
   display: flex;
