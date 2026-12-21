@@ -54,7 +54,7 @@ Deno.serve(async request => {
   }
 
   let body: {
-    action?: 'backup_only' | 'backup_and_reset' | 'restore_backup';
+    action?: 'backup_only' | 'backup_and_reset' | 'restore_backup' | 'delete_backup';
     scope?: string;
     reason?: string;
     backupId?: string;
@@ -217,6 +217,33 @@ Deno.serve(async request => {
     });
 
     return Response.json({ ok: true, restored: restoreData }, { headers: cors });
+  }
+
+  if (action === 'delete_backup') {
+    const backupId = body.backupId?.trim();
+    if (!backupId) {
+      return Response.json({ error: 'Falta el identificador del respaldo a eliminar' }, { status: 400, headers: cors });
+    }
+    const { data: existing, error: findErr } = await admin
+      .from('system_backups')
+      .select('id,scope,reason,clm_count,pre_count,created_at')
+      .eq('id', backupId)
+      .maybeSingle();
+    if (findErr || !existing) {
+      return Response.json({ error: 'Respaldo no encontrado' }, { status: 404, headers: cors });
+    }
+    const { error: delErr } = await admin.from('system_backups').delete().eq('id', backupId);
+    if (delErr) {
+      return Response.json({ error: `No se pudo eliminar el respaldo: ${delErr.message}` }, { status: 500, headers: cors });
+    }
+    await admin.from('audit_log').insert({
+      actor_id: caller.id,
+      operation: 'SYSTEM_BACKUP_DELETED',
+      table_name: 'system_backups',
+      record_id: backupId,
+      old_values: existing,
+    });
+    return Response.json({ ok: true, deletedId: backupId }, { headers: cors });
   }
 
   return Response.json({ error: 'Unsupported action' }, { status: 400, headers: cors });

@@ -861,6 +861,16 @@ nav.app-topbar .clm-bell-btn {
   padding: 0 2px;
 }
 .clm-pt-close:hover { color: #0f172a; }
+
+.backup-action-btn.is-delete {
+  border-color: #fca5a5 !important;
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+}
+.backup-action-btn.is-delete:hover {
+  background: #fee2e2 !important;
+  border-color: #f87171 !important;
+}
 .clm-live-dot {
   display: inline-block;
   width: 7px;

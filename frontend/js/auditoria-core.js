@@ -518,7 +518,47 @@
           await executeRestore({ backupId: b.id, scope: b.scope, payload: b.payload || null });
         });
 
-        wrap.append(dlBtn, restoreBtn);
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'backup-action-btn is-delete';
+        delBtn.textContent = '🗑 Eliminar';
+        delBtn.addEventListener('click', async () => {
+          const ok = window.confirm(
+            `¿Desea ELIMINAR permanentemente el respaldo del ${formatDateTimeEs(b.created_at)} (${scopeLabel(b.scope)})?\n\n` +
+            'Esta acción elimina solo este punto de respaldo del historial.'
+          );
+          if (!ok) return;
+          delBtn.disabled = true;
+          delBtn.textContent = 'Eliminando…';
+          try {
+            if (state.mode === 'supabase' && state.supabase) {
+              const { data, error } = await state.supabase.functions.invoke('admin-system-reset', {
+                body: { action: 'delete_backup', scope: b.scope || 'AMBOS', backupId: b.id },
+              });
+              if (error || data?.error) {
+                let detail = data?.error || error?.message || 'No se pudo eliminar el respaldo.';
+                try { const bodyErr = await error?.context?.json?.(); if (bodyErr?.error) detail = bodyErr.error; } catch {}
+                throw new Error(detail);
+              }
+            } else {
+              const list = readLocalBackups().filter(x => x.id !== b.id);
+              writeLocalBackups(list);
+              window.CLMAuth?.logAuditEvent?.({
+                actor: state.profile,
+                action: 'ELIMINAR RESPALDO',
+                detail: `Respaldo eliminado (${formatDateTimeEs(b.created_at)} · ${scopeLabel(b.scope)})`,
+              });
+            }
+            await loadBackups();
+            showResetFeedback(byId('resetFeedback'), 'Respaldo eliminado del historial.', 'success');
+          } catch (err) {
+            showResetFeedback(byId('resetFeedback'), err.message || 'No se pudo eliminar el respaldo.', 'error');
+            delBtn.disabled = false;
+            delBtn.textContent = '🗑 Eliminar';
+          }
+        });
+
+        wrap.append(dlBtn, restoreBtn, delBtn);
         tdAct.append(wrap);
         tr.append(tdAct);
         tbody.append(tr);
