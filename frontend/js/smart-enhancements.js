@@ -206,9 +206,9 @@ import { generateQrSvg } from './qr-mini.js';
   }
 
   // ==========================================================================
-  // 2. CÓDIGO QR VECTORIAL EN FICHA IMPRESA + BOTÓN WHATSAPP
+  // 2. CÓDIGO QR VECTORIAL ÚNICO POR MATRÍCULA EN FICHA IMPRESA
   // ==========================================================================
-  function initQrAndWhatsApp() {
+  function initQrOnSheet() {
     const isClm = Boolean(byId('enrollmentForm'));
     const isPre = Boolean(byId('preForm'));
     if (!isClm && !isPre) return;
@@ -222,7 +222,7 @@ import { generateQrSvg } from './qr-mini.js';
       wrap.innerHTML =
         '<div style="font-size:8.5px;color:#334155;line-height:1.35;">' +
           '<strong>VERIFICACIÓN OFICIAL INATEC · JCU 2027</strong><br>' +
-          '<span id="clmQrCaption">Comprobante digital verificable mediante código QR institucional.</span>' +
+          '<span id="clmQrCaption">Código QR único de esta matrícula para verificación institucional.</span>' +
         '</div>' +
         '<div id="clmQrBox" style="flex:0 0 auto;border:1px solid #cbd5e1;padding:2px;background:#fff;border-radius:4px;"></div>';
       footer.append(wrap);
@@ -233,65 +233,40 @@ import { generateQrSvg } from './qr-mini.js';
       if (!box) return;
       const num = (isClm ? byId('enrollment_number_display')?.value : byId('prePrintCode')?.value) || 'PENDIENTE';
       const ced = byId('identity_number')?.value || 'S/C';
-      const nom = [byId('first_name')?.value, byId('last_name')?.value].filter(Boolean).join(' ') || 'PROTAGONISTA';
+      const nom = [
+        byId('first_name')?.value,
+        byId('second_name')?.value,
+        byId('last_name')?.value,
+        byId('second_last_name')?.value,
+      ].filter(Boolean).join(' ') || 'PROTAGONISTA';
       const cur = byId('specialty_course')?.value || 'SIN CURSO';
       const tur = byId('shift_name')?.value || 'SIN TURNO';
       const ini = (isClm ? byId('course_start_date')?.value : byId('tentative_start_date')?.value) || '2027';
       const payload = `${isClm ? 'CLM2027' : 'PRE2027'}|N:${num}|ID:${ced}|${nom}|${cur}|${tur}|${ini}`;
       box.innerHTML = generateQrSvg(payload, 58);
+      const cap = byId('clmQrCaption');
+      if (cap) {
+        cap.textContent = `Matrícula N.° ${num} · ${nom} · ${cur} (${tur})`;
+      }
     }
 
     updateQr();
     window.addEventListener('beforeprint', updateQr);
-    ['enrollment_number_display', 'prePrintCode', 'identity_number', 'first_name', 'last_name', 'specialty_course', 'shift_name'].forEach(id => {
+    ['enrollment_number_display', 'prePrintCode', 'identity_number', 'first_name', 'second_name', 'last_name', 'second_last_name', 'specialty_course', 'shift_name', 'course_start_date', 'tentative_start_date'].forEach(id => {
       byId(id)?.addEventListener('change', updateQr);
       byId(id)?.addEventListener('input', updateQr);
     });
-
-    // Botón WhatsApp en el panel lateral de la ficha
-    const panel = document.querySelector('.control-panel');
-    if (panel && !byId('btnSendWhatsApp')) {
-      const waBtn = document.createElement('button');
-      waBtn.type = 'button';
-      waBtn.id = 'btnSendWhatsApp';
-      waBtn.className = 'panel-btn no-print';
-      waBtn.style.cssText = 'background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;margin-top:6px;';
-      waBtn.innerHTML = '<span class="btn-ico">📱</span><span>ENVIAR WHATSAPP</span>';
-      waBtn.addEventListener('click', () => {
-        const rawPhone = String(byId('phone')?.value || byId('home_phone')?.value || '').replace(/\D/g, '');
-        if (rawPhone.length < 8) {
-          window.alert('Ingrese un número de teléfono celular válido (8 dígitos) para enviar el comprobante por WhatsApp.');
-          byId('phone')?.focus();
-          return;
+    // Actualizar también si el código o formulario se rellenan programáticamente (ej. al guardar o recuperar)
+    const numInput = byId(isClm ? 'enrollment_number_display' : 'prePrintCode');
+    if (numInput) {
+      let lastSig = '';
+      setInterval(() => {
+        const sig = `${numInput.value}|${byId('identity_number')?.value || ''}|${byId('specialty_course')?.value || ''}|${byId('shift_name')?.value || ''}`;
+        if (sig !== lastSig) {
+          lastSig = sig;
+          updateQr();
         }
-        const phone505 = rawPhone.length === 8 ? `505${rawPhone}` : rawPhone;
-        const nombre = [byId('first_name')?.value, byId('second_name')?.value, byId('last_name')?.value, byId('second_last_name')?.value]
-          .filter(Boolean).join(' ') || 'Protagonista';
-        const codigo = (isClm ? byId('enrollment_number_display')?.value : byId('prePrintCode')?.value) || 'En trámite';
-        const curso = byId('specialty_course')?.value || 'Por confirmar';
-        const turno = byId('shift_name')?.value || 'Por confirmar';
-        const dias = byId('class_days')?.value || '';
-        const horario = (isClm ? byId('schedule_time')?.value : byId('preferred_schedule')?.value) || '';
-        const inicio = (isClm ? byId('course_start_date')?.value : byId('tentative_start_date')?.value) || '';
-
-        const tipo = isClm ? 'MATRÍCULA CLM 2027' : 'PRE-MATRÍCULA TÉCNICA 2027';
-        const msg =
-          `✅ *COMPROBANTE OFICIAL — ${tipo}*\n` +
-          `🏛️ *Centro Cultural y Politécnico José Coronel Urtecho (INATEC)*\n\n` +
-          `👤 *Protagonista:* ${nombre}\n` +
-          `🔢 *N.° Registro:* ${codigo}\n` +
-          `📚 *Curso / Carrera:* ${curso}\n` +
-          `⏰ *Turno:* ${turno}${dias ? ` (${dias})` : ''}\n` +
-          (horario ? `🕒 *Horario:* ${horario}\n` : '') +
-          (inicio ? `📅 *Inicio de clases:* ${inicio}\n` : '') +
-          `\n¡Te esperamos puntualmente! Conserve este mensaje como comprobante.`;
-
-        window.open(`https://wa.me/${phone505}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
-      });
-
-      const printBtn = byId('printButton') || byId('prePrintBtn');
-      if (printBtn) printBtn.insertAdjacentElement('afterend', waBtn);
-      else panel.append(waBtn);
+      }, 900);
     }
   }
 
@@ -830,7 +805,7 @@ import { generateQrSvg } from './qr-mini.js';
   function bootAll() {
     registerPwa();
     initSmartStudentLookup();
-    initQrAndWhatsApp();
+    initQrOnSheet();
     initOfflineContingency();
     initDailyAutoBackup();
     initGlobalOnlinePresence();
