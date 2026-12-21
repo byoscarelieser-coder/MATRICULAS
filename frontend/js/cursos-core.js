@@ -942,14 +942,25 @@
           if (canManage) {
             const inp = document.createElement('input');
             inp.type = 'number';
+            inp.inputMode = 'numeric';
             inp.min = '0';
             inp.max = '9999';
             inp.className = 'shift-meta-inline';
             inp.value = String(currentVal);
-            inp.title = `Meta ${def.label} para ${row.curso} (se suma automáticamente al Total Becas)`;
+            inp.title = `Meta ${def.label} para ${row.curso} (clic para borrar o escribir cantidad manual; Enter guarda)`;
             inp.setAttribute('aria-label', `Meta ${def.label} de ${row.curso}`);
+            inp.addEventListener('focus', () => inp.select());
+            inp.addEventListener('keydown', e => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                inp.blur();
+              }
+            });
             inp.addEventListener('change', async () => {
-              const nextNum = Math.max(0, Math.round(Number(inp.value) || 0));
+              const raw = String(inp.value ?? '').trim();
+              const nextNum = raw === '' ? 0 : Math.max(0, Math.min(9999, Math.round(Number(raw) || 0)));
+              inp.value = String(nextNum);
+              if (nextNum === currentVal) return;
               const updatedList = state.catalog.map(it => {
                 if (it.id !== row.id) return it;
                 return window.CLMCatalog.sanitizeItem({
@@ -990,10 +1001,14 @@
         extraCell.append(extraCount);
         if (canManage) {
           const limitInput = document.createElement('input');
-          limitInput.type = 'number'; limitInput.min = '0'; limitInput.max = '9999';
+          limitInput.type = 'number'; limitInput.inputMode = 'numeric'; limitInput.min = '0'; limitInput.max = '9999';
           limitInput.className = 'extra-quota-limit-input'; limitInput.value = String(row.extra_limit);
-          limitInput.title = `Límite para ${row.curso}. Inicial: ${row.official_sector === 'ARTE Y CULTURA' ? 3 : 5}`;
+          limitInput.title = `Límite adicional para ${row.curso} (clic para borrar o escribir manual). Inicial: ${row.official_sector === 'ARTE Y CULTURA' ? 3 : 5}`;
           limitInput.setAttribute('aria-label', `Ajustar límite de cupos adicionales para ${row.curso}`);
+          limitInput.addEventListener('focus', () => limitInput.select());
+          limitInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); limitInput.blur(); }
+          });
           limitInput.addEventListener('change', async () => {
             const nextLimit = Math.max(0, Math.min(9999, Math.round(Number(limitInput.value) || 0)));
             const updatedList = state.catalog.map(item => item.id === row.id
@@ -1252,7 +1267,64 @@
       const canManage = Boolean(perms.manageCatalog);
       byId('btnAddCourse').hidden = !canManage;
       byId('btnOpenImportExcel').hidden = !canManage;
+      if (byId('btnZeroMetas')) byId('btnZeroMetas').hidden = !canManage;
     }
+
+    byId('btnZeroMetas')?.addEventListener('click', async () => {
+      if (!state.perms?.manageCatalog) return;
+      const visibleIds = new Set((state.lastRows || []).map(r => r.id));
+      const targets = visibleIds.size ? state.catalog.filter(it => visibleIds.has(it.id)) : state.catalog;
+      if (!targets.length) return;
+      const scopeText = visibleIds.size < state.catalog.length
+        ? `los ${targets.length} cursos visibles con los filtros actuales`
+        : `TODOS los ${targets.length} cursos del catálogo`;
+      const ok = window.confirm(
+        `¿Deseas poner en 0 las becas de TODOS los turnos y cupos adicionales para ${scopeText}?\n\n` +
+        `Después podrás ingresar manualmente la cantidad exacta de becas en cada turno.`
+      );
+      if (!ok) return;
+
+      const btn = byId('btnZeroMetas');
+      btn.disabled = true;
+      btn.textContent = 'Reiniciando…';
+      try {
+        const nowIso = new Date().toISOString();
+        const targetSet = new Set(targets.map(t => t.id));
+        const changedItems = [];
+        const updatedList = state.catalog.map(it => {
+          if (!targetSet.has(it.id)) return it;
+          const zeroed = window.CLMCatalog.sanitizeItem({
+            ...it,
+            meta_matutino: 0,
+            meta_vespertino: 0,
+            meta_sabatino: 0,
+            meta_dominical: 0,
+            meta_sab_matutino: 0,
+            meta_sab_vespertino: 0,
+            meta_sab_todo: 0,
+            meta_dom_matutino: 0,
+            meta_dom_vespertino: 0,
+            meta_dom_todo: 0,
+            extra_quota_limit: 0,
+            becas: 0,
+            updated_at: nowIso,
+          });
+          changedItems.push(zeroed);
+          return zeroed;
+        });
+
+        const syncRes = await syncCatalogToSupabase(changedItems);
+        if (!syncRes.ok) {
+          window.alert('No se pudieron guardar las metas en 0 en Supabase. Verifique su conexión y permisos.');
+          return;
+        }
+        state.catalog = window.CLMCatalog.writeCatalog(updatedList);
+        renderTable();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🧹 Metas en 0';
+      }
+    });
 
     bootFn = async function bootCursos() {
       const bridge = window.__CLM_SUPABASE_BRIDGE__;
