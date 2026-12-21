@@ -629,6 +629,153 @@ import { generateQrSvg } from './qr-mini.js';
     setTimeout(start, 600);
   }
 
+  // ==========================================================================
+  // 6. CAMPANITA DE ALERTAS CON CONTADOR EN TIEMPO REAL + VISTA DE PRUEBA
+  // ==========================================================================
+  function initNotificationBell() {
+    if (byId('clmNotifBellBtn')) return;
+    const isAuthPage = Boolean(byId('loginForm') || byId('recoveryForm'));
+    if (isAuthPage) return;
+
+    const anchor =
+      document.querySelector('.topbar-right') ||
+      document.querySelector('header.topbar .user-area') ||
+      document.querySelector('header.topbar .topbar-user') ||
+      document.querySelector('nav.app-topbar .topbar-right');
+    if (!anchor) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'clm-bell-wrap no-print';
+    wrap.innerHTML =
+      '<button type="button" id="clmNotifBellBtn" class="clm-bell-btn" aria-label="Alertas de cupos y metas" title="Alertas de cupos y metas en tiempo real">' +
+        '<span class="clm-bell-ico" aria-hidden="true">🔔</span>' +
+        '<span id="clmNotifBadge" class="clm-bell-badge" hidden>0</span>' +
+      '</button>' +
+      '<div id="clmNotifPanel" class="clm-bell-panel" hidden>' +
+        '<div class="clm-bell-head">' +
+          '<strong>🔔 Alertas en tiempo real</strong>' +
+          '<button type="button" id="clmNotifClose" aria-label="Cerrar">×</button>' +
+        '</div>' +
+        '<div id="clmNotifList" class="clm-bell-list"></div>' +
+        '<div class="clm-bell-foot">' +
+          '<button type="button" id="clmNotifTestBtn" class="clm-bell-test-btn">🧪 Probar alerta visual</button>' +
+          '<button type="button" id="clmNotifReopenBtn" class="clm-bell-reopen-btn">↻ Mostrar ventanas</button>' +
+        '</div>' +
+      '</div>';
+
+    anchor.prepend(wrap);
+
+    const btn = byId('clmNotifBellBtn');
+    const badge = byId('clmNotifBadge');
+    const panel = byId('clmNotifPanel');
+    const listEl = byId('clmNotifList');
+
+    function getLiveAlerts() {
+      try {
+        const res = window.CLMAuth?.evaluateCourseShiftQuotas?.();
+        if (!res) return [];
+        return [...(res.exhausted || []), ...(res.extraOpen || [])];
+      } catch {
+        return [];
+      }
+    }
+
+    function refreshBell() {
+      const items = getLiveAlerts();
+      badge.textContent = String(items.length);
+      badge.hidden = items.length === 0;
+      btn.classList.toggle('has-alerts', items.length > 0);
+
+      listEl.replaceChildren();
+      if (!items.length) {
+        listEl.innerHTML =
+          '<div class="clm-bell-empty">✅ Sin alertas activas por el momento.<br><small>Aquí aparecerán automáticamente cuando un curso complete su meta o habilite cupos adicionales.</small></div>';
+        return;
+      }
+
+      for (const item of items) {
+        const row = document.createElement('div');
+        row.className = `clm-bell-item ${item.exhausted ? 'is-full' : 'is-extra'}`;
+        row.innerHTML =
+          `<div class="clm-bell-item-tag">${item.exhausted ? '⛔ CUPO AGOTADO' : '⚠️ CUPOS ADICIONALES'}</div>` +
+          `<strong>${item.course || 'Curso'}</strong>` +
+          `<span>Turno: ${item.shift || 'General'} · Meta: ${item.regular}/${item.meta} · Adicionales: ${item.extra}/${item.extraLimit}</span>`;
+        listEl.append(row);
+      }
+    }
+
+    function spawnDemoAlertWindow() {
+      let stack = byId('clmGlobalAlertStack');
+      if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'clmGlobalAlertStack';
+        stack.className = 'clm-alert-stack no-print';
+        document.body.append(stack);
+      }
+      // Evitar duplicar demos abiertas
+      byId('clmDemoAlertExtra')?.remove();
+      byId('clmDemoAlertFull')?.remove();
+
+      const w1 = document.createElement('section');
+      w1.id = 'clmDemoAlertExtra';
+      w1.className = 'clm-alert-window is-extra';
+      w1.setAttribute('role', 'alert');
+      w1.innerHTML =
+        '<div class="clm-aw-header">' +
+          '<div class="clm-aw-title-wrap"><span class="clm-aw-title">⚠️ DEMO · META CUMPLIDA · CUPOS ADICIONALES</span></div>' +
+          '<button type="button" class="clm-aw-close" aria-label="Cerrar">×</button>' +
+        '</div>' +
+        '<div class="clm-aw-body">' +
+          '<strong class="clm-aw-course">EXCEL BÁSICO — Turno: MATUTINO</strong>' +
+          '<p class="clm-aw-desc">Meta oficial completada (20/20). Quedan <strong>5 cupos adicionales</strong> disponibles (fuera de sistema). Al guardar, se insertará el aviso automático en Observaciones.</p>' +
+        '</div>';
+      w1.querySelector('.clm-aw-close')?.addEventListener('click', () => w1.remove());
+
+      const w2 = document.createElement('section');
+      w2.id = 'clmDemoAlertFull';
+      w2.className = 'clm-alert-window is-full';
+      w2.setAttribute('role', 'alert');
+      w2.innerHTML =
+        '<div class="clm-aw-header">' +
+          '<div class="clm-aw-title-wrap"><span class="clm-aw-title">⛔ DEMO · CUPO AGOTADO (BLOQUEADO)</span></div>' +
+          '<button type="button" class="clm-aw-close" aria-label="Cerrar">×</button>' +
+        '</div>' +
+        '<div class="clm-aw-body">' +
+          '<strong class="clm-aw-course">COMPOSICIÓN MUSICAL — Turno: VESPERTINO</strong>' +
+          '<p class="clm-aw-desc">Se completó la meta oficial (20/20) y los 3 cupos adicionales (3/3). El sistema bloquea nuevas matrículas en este curso y turno.</p>' +
+        '</div>';
+      w2.querySelector('.clm-aw-close')?.addEventListener('click', () => w2.remove());
+
+      stack.prepend(w2, w1);
+    }
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      refreshBell();
+      panel.hidden = !panel.hidden;
+    });
+    byId('clmNotifClose')?.addEventListener('click', () => { panel.hidden = true; });
+    document.addEventListener('click', e => {
+      if (!panel.hidden && !wrap.contains(e.target)) panel.hidden = true;
+    });
+
+    byId('clmNotifTestBtn')?.addEventListener('click', () => {
+      panel.hidden = true;
+      spawnDemoAlertWindow();
+    });
+
+    byId('clmNotifReopenBtn')?.addEventListener('click', () => {
+      try { sessionStorage.removeItem('clm2027_dismissed_quota_alerts_v1'); } catch {}
+      panel.hidden = true;
+      window.CLMAuth?.renderGlobalQuotaAlert?.();
+      refreshBell();
+    });
+
+    refreshBell();
+    setInterval(refreshBell, 8000);
+    window.addEventListener('focus', refreshBell);
+  }
+
   function bootAll() {
     registerPwa();
     initSmartStudentLookup();
@@ -636,6 +783,7 @@ import { generateQrSvg } from './qr-mini.js';
     initOfflineContingency();
     initDailyAutoBackup();
     initGlobalOnlinePresence();
+    initNotificationBell();
   }
 
   if (document.readyState === 'loading') {

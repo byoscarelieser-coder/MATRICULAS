@@ -595,6 +595,152 @@ button[type="submit"]:not(:disabled):active {
   vertical-align: middle;
   animation: clmLiveDot 1.8s ease-in-out infinite;
 }
+
+/* Campanita de alertas en tiempo real (en todas las pantallas y Matrículas) */
+.clm-bell-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.clm-bell-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, .35);
+  background: rgba(255, 255, 255, .92);
+  color: #15578c;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform .2s var(--clm-ease), box-shadow .2s ease, border-color .2s ease;
+}
+nav.app-topbar .clm-bell-btn {
+  background: rgba(255, 255, 255, .14);
+  border-color: rgba(255, 255, 255, .28);
+  color: #ffffff;
+}
+.clm-bell-btn:hover {
+  transform: translateY(-1px) scale(1.05);
+  border-color: #00AEEF;
+  box-shadow: 0 8px 18px -8px rgba(0, 174, 239, .5);
+}
+.clm-bell-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #e6007e;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(230, 0, 126, .55);
+}
+.clm-bell-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(340px, 90vw);
+  z-index: 10040;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: 0 20px 44px -12px rgba(15, 23, 42, .32);
+  overflow: hidden;
+  animation: clmPop3D .24s var(--clm-ease-pop) backwards;
+}
+.clm-bell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  background: linear-gradient(90deg, #15578c, #00AEEF);
+  color: #ffffff;
+  font-size: 13px;
+}
+.clm-bell-head button {
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+}
+.clm-bell-list {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+.clm-bell-empty {
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.45;
+}
+.clm-bell-item {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  display: grid;
+  gap: 2px;
+  font-size: 11.5px;
+}
+.clm-bell-item.is-full {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+.clm-bell-item-tag {
+  font-size: 10px;
+  font-weight: 800;
+  color: #92400e;
+}
+.clm-bell-item.is-full .clm-bell-item-tag {
+  color: #991b1b;
+}
+.clm-bell-item strong {
+  color: #0f172a;
+  font-size: 12px;
+}
+.clm-bell-item span {
+  color: #475569;
+  font-size: 11px;
+}
+.clm-bell-foot {
+  display: flex;
+  gap: 6px;
+  padding: 9px 12px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+.clm-bell-foot button {
+  flex: 1;
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+}
+.clm-bell-test-btn {
+  background: #15578c;
+  color: #ffffff;
+  border-color: #15578c !important;
+}
+.clm-bell-reopen-btn {
+  background: #ffffff;
+  color: #15578c;
+}
 .clm-live-dot {
   display: inline-block;
   width: 7px;
