@@ -630,7 +630,8 @@ import { generateQrSvg } from './qr-mini.js';
   }
 
   // ==========================================================================
-  // 6. CAMPANITA DE ALERTAS CON CONTADOR EN TIEMPO REAL + VISTA DE PRUEBA
+  // 6. CAMPANITA DE ALERTAS EN TIEMPO REAL + NOTIFICACIONES ESTILO TELÉFONO
+  // Producción limpia (sin botones de prueba). Guarda historial por alerta.
   // ==========================================================================
   function initNotificationBell() {
     if (byId('clmNotifBellBtn')) return;
@@ -644,22 +645,32 @@ import { generateQrSvg } from './qr-mini.js';
       document.querySelector('nav.app-topbar .topbar-right');
     if (!anchor) return;
 
+    const HISTORY_KEY = 'clm2027_bell_alerts_history_v1';
+    const READ_KEY = 'clm2027_bell_alerts_read_v1';
+
+    const readJson = (k, fb) => {
+      try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? fb; } catch { return fb; }
+    };
+    const writeJson = (k, v) => {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    };
+
     const wrap = document.createElement('div');
     wrap.className = 'clm-bell-wrap no-print';
     wrap.innerHTML =
-      '<button type="button" id="clmNotifBellBtn" class="clm-bell-btn" aria-label="Alertas de cupos y metas" title="Alertas de cupos y metas en tiempo real">' +
+      '<button type="button" id="clmNotifBellBtn" class="clm-bell-btn" aria-label="Centro de alertas" title="Notificaciones y alertas en tiempo real">' +
         '<span class="clm-bell-ico" aria-hidden="true">🔔</span>' +
         '<span id="clmNotifBadge" class="clm-bell-badge" hidden>0</span>' +
       '</button>' +
       '<div id="clmNotifPanel" class="clm-bell-panel" hidden>' +
         '<div class="clm-bell-head">' +
-          '<strong>🔔 Alertas en tiempo real</strong>' +
+          '<strong>🔔 Notificaciones en tiempo real</strong>' +
           '<button type="button" id="clmNotifClose" aria-label="Cerrar">×</button>' +
         '</div>' +
         '<div id="clmNotifList" class="clm-bell-list"></div>' +
         '<div class="clm-bell-foot">' +
-          '<button type="button" id="clmNotifTestBtn" class="clm-bell-test-btn">🧪 Probar alerta visual</button>' +
-          '<button type="button" id="clmNotifReopenBtn" class="clm-bell-reopen-btn">↻ Mostrar ventanas</button>' +
+          '<button type="button" id="clmNotifMarkReadBtn" class="clm-bell-test-btn">✓ Marcar leídas</button>' +
+          '<button type="button" id="clmNotifReopenBtn" class="clm-bell-reopen-btn">↻ Mostrar alertas</button>' +
         '</div>' +
       '</div>';
 
@@ -670,88 +681,126 @@ import { generateQrSvg } from './qr-mini.js';
     const panel = byId('clmNotifPanel');
     const listEl = byId('clmNotifList');
 
+    function formatTimeShort(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return 'Ahora';
+      return d.toLocaleTimeString('es-NI', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showPhoneNotification(alertItem) {
+      let stack = byId('clmPhoneToastStack');
+      if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'clmPhoneToastStack';
+        stack.className = 'clm-phone-toast-stack no-print';
+        document.body.append(stack);
+      }
+
+      const toast = document.createElement('article');
+      toast.className = `clm-phone-toast ${alertItem.exhausted ? 'is-full' : 'is-extra'}`;
+      toast.setAttribute('role', 'alert');
+      toast.innerHTML =
+        '<div class="clm-pt-icon" aria-hidden="true">' + (alertItem.exhausted ? '⛔' : '⚠️') + '</div>' +
+        '<div class="clm-pt-content">' +
+          '<div class="clm-pt-top">' +
+            '<span class="clm-pt-app">MATRÍCULA CLM 2027</span>' +
+            '<span class="clm-pt-time">Ahora</span>' +
+          '</div>' +
+          `<strong class="clm-pt-title">${alertItem.exhausted ? 'Cupo agotado' : 'Meta cumplida · Cupos adicionales'}</strong>` +
+          `<p class="clm-pt-body">${alertItem.course} (${alertItem.shift}) · Meta ${alertItem.regular}/${alertItem.meta} · Adic. ${alertItem.extra}/${alertItem.extraLimit}</p>` +
+        '</div>' +
+        '<button type="button" class="clm-pt-close" aria-label="Cerrar">×</button>';
+
+      toast.querySelector('.clm-pt-close')?.addEventListener('click', () => toast.remove());
+      stack.prepend(toast);
+
+      // Vibración visual en la campanita
+      btn.classList.remove('is-ringing');
+      void btn.offsetWidth;
+      btn.classList.add('is-ringing');
+
+      // Ocultar el banner flotante tras 9s (permanece guardado en la campanita)
+      setTimeout(() => {
+        toast.classList.add('is-leaving');
+        setTimeout(() => toast.remove(), 350);
+      }, 9000);
+    }
+
     function getLiveAlerts() {
       try {
         const res = window.CLMAuth?.evaluateCourseShiftQuotas?.();
         if (!res) return [];
-        return [...(res.exhausted || []), ...(res.extraOpen || [])];
+        const all = [...(res.exhausted || []), ...(res.extraOpen || [])];
+        return all.map(it => ({
+          id: `${it.course}||${it.shift}||${it.exhausted ? 'FULL' : 'EXTRA'}`,
+          course: it.course || 'Curso',
+          shift: it.shift || 'General',
+          regular: Number(it.regular || 0),
+          meta: Number(it.meta || 0),
+          extra: Number(it.extra || 0),
+          extraLimit: Number(it.extraLimit || 0),
+          exhausted: Boolean(it.exhausted),
+        }));
       } catch {
         return [];
       }
     }
 
-    function refreshBell() {
-      const items = getLiveAlerts();
-      badge.textContent = String(items.length);
-      badge.hidden = items.length === 0;
-      btn.classList.toggle('has-alerts', items.length > 0);
+    function refreshBell(notifyNew = false) {
+      const live = getLiveAlerts();
+      const history = readJson(HISTORY_KEY, []);
+      const readSet = new Set(readJson(READ_KEY, []));
+      const histById = new Map(history.map(h => [h.id, h]));
+
+      let changed = false;
+      for (const item of live) {
+        if (!histById.has(item.id)) {
+          const entry = { ...item, at: new Date().toISOString() };
+          history.unshift(entry);
+          histById.set(item.id, entry);
+          changed = true;
+          if (notifyNew) showPhoneNotification(entry);
+        } else {
+          // Actualizar contadores en vivo del registro guardado
+          const prev = histById.get(item.id);
+          prev.regular = item.regular;
+          prev.meta = item.meta;
+          prev.extra = item.extra;
+          prev.extraLimit = item.extraLimit;
+        }
+      }
+
+      // Mantener las últimas 30 alertas guardadas
+      const trimmed = history.slice(0, 30);
+      if (changed) writeJson(HISTORY_KEY, trimmed);
+
+      const unreadCount = trimmed.filter(h => !readSet.has(h.id)).length;
+      badge.textContent = String(unreadCount > 0 ? unreadCount : live.length);
+      badge.hidden = unreadCount === 0 && live.length === 0;
+      btn.classList.toggle('has-alerts', unreadCount > 0 || live.length > 0);
 
       listEl.replaceChildren();
-      if (!items.length) {
+      if (!trimmed.length) {
         listEl.innerHTML =
-          '<div class="clm-bell-empty">✅ Sin alertas activas por el momento.<br><small>Aquí aparecerán automáticamente cuando un curso complete su meta o habilite cupos adicionales.</small></div>';
+          '<div class="clm-bell-empty">✅ Sin alertas por el momento.<br><small>Cuando un curso alcance su meta o habilite cupos adicionales, la notificación aparecerá en pantalla y quedará guardada aquí.</small></div>';
         return;
       }
 
-      for (const item of items) {
+      for (const item of trimmed) {
+        const isUnread = !readSet.has(item.id);
         const row = document.createElement('div');
-        row.className = `clm-bell-item ${item.exhausted ? 'is-full' : 'is-extra'}`;
+        row.className = `clm-bell-item ${item.exhausted ? 'is-full' : 'is-extra'}${isUnread ? ' is-unread' : ''}`;
         row.innerHTML =
-          `<div class="clm-bell-item-tag">${item.exhausted ? '⛔ CUPO AGOTADO' : '⚠️ CUPOS ADICIONALES'}</div>` +
-          `<strong>${item.course || 'Curso'}</strong>` +
-          `<span>Turno: ${item.shift || 'General'} · Meta: ${item.regular}/${item.meta} · Adicionales: ${item.extra}/${item.extraLimit}</span>`;
+          `<div class="clm-bell-item-row"><span class="clm-bell-item-tag">${item.exhausted ? '⛔ CUPO AGOTADO' : '⚠️ CUPOS ADICIONALES'}</span><span class="clm-bell-time">${formatTimeShort(item.at)}</span></div>` +
+          `<strong>${item.course}</strong>` +
+          `<span>Turno: ${item.shift} · Meta: ${item.regular}/${item.meta} · Adicionales: ${item.extra}/${item.extraLimit}</span>`;
         listEl.append(row);
       }
     }
 
-    function spawnDemoAlertWindow() {
-      let stack = byId('clmGlobalAlertStack');
-      if (!stack) {
-        stack = document.createElement('div');
-        stack.id = 'clmGlobalAlertStack';
-        stack.className = 'clm-alert-stack no-print';
-        document.body.append(stack);
-      }
-      // Evitar duplicar demos abiertas
-      byId('clmDemoAlertExtra')?.remove();
-      byId('clmDemoAlertFull')?.remove();
-
-      const w1 = document.createElement('section');
-      w1.id = 'clmDemoAlertExtra';
-      w1.className = 'clm-alert-window is-extra';
-      w1.setAttribute('role', 'alert');
-      w1.innerHTML =
-        '<div class="clm-aw-header">' +
-          '<div class="clm-aw-title-wrap"><span class="clm-aw-title">⚠️ DEMO · META CUMPLIDA · CUPOS ADICIONALES</span></div>' +
-          '<button type="button" class="clm-aw-close" aria-label="Cerrar">×</button>' +
-        '</div>' +
-        '<div class="clm-aw-body">' +
-          '<strong class="clm-aw-course">EXCEL BÁSICO — Turno: MATUTINO</strong>' +
-          '<p class="clm-aw-desc">Meta oficial completada (20/20). Quedan <strong>5 cupos adicionales</strong> disponibles (fuera de sistema). Al guardar, se insertará el aviso automático en Observaciones.</p>' +
-        '</div>';
-      w1.querySelector('.clm-aw-close')?.addEventListener('click', () => w1.remove());
-
-      const w2 = document.createElement('section');
-      w2.id = 'clmDemoAlertFull';
-      w2.className = 'clm-alert-window is-full';
-      w2.setAttribute('role', 'alert');
-      w2.innerHTML =
-        '<div class="clm-aw-header">' +
-          '<div class="clm-aw-title-wrap"><span class="clm-aw-title">⛔ DEMO · CUPO AGOTADO (BLOQUEADO)</span></div>' +
-          '<button type="button" class="clm-aw-close" aria-label="Cerrar">×</button>' +
-        '</div>' +
-        '<div class="clm-aw-body">' +
-          '<strong class="clm-aw-course">COMPOSICIÓN MUSICAL — Turno: VESPERTINO</strong>' +
-          '<p class="clm-aw-desc">Se completó la meta oficial (20/20) y los 3 cupos adicionales (3/3). El sistema bloquea nuevas matrículas en este curso y turno.</p>' +
-        '</div>';
-      w2.querySelector('.clm-aw-close')?.addEventListener('click', () => w2.remove());
-
-      stack.prepend(w2, w1);
-    }
-
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      refreshBell();
+      refreshBell(false);
       panel.hidden = !panel.hidden;
     });
     byId('clmNotifClose')?.addEventListener('click', () => { panel.hidden = true; });
@@ -759,21 +808,23 @@ import { generateQrSvg } from './qr-mini.js';
       if (!panel.hidden && !wrap.contains(e.target)) panel.hidden = true;
     });
 
-    byId('clmNotifTestBtn')?.addEventListener('click', () => {
-      panel.hidden = true;
-      spawnDemoAlertWindow();
+    byId('clmNotifMarkReadBtn')?.addEventListener('click', () => {
+      const history = readJson(HISTORY_KEY, []);
+      writeJson(READ_KEY, history.map(h => h.id));
+      refreshBell(false);
     });
 
     byId('clmNotifReopenBtn')?.addEventListener('click', () => {
       try { sessionStorage.removeItem('clm2027_dismissed_quota_alerts_v1'); } catch {}
       panel.hidden = true;
       window.CLMAuth?.renderGlobalQuotaAlert?.();
-      refreshBell();
+      refreshBell(false);
     });
 
-    refreshBell();
-    setInterval(refreshBell, 8000);
-    window.addEventListener('focus', refreshBell);
+    // Primera carga silenciosa, luego notifica estilo teléfono ante cualquier alerta nueva en vivo
+    refreshBell(false);
+    setInterval(() => refreshBell(true), 6000);
+    window.addEventListener('focus', () => refreshBell(true));
   }
 
   function bootAll() {

@@ -741,6 +741,126 @@ nav.app-topbar .clm-bell-btn {
   background: #ffffff;
   color: #15578c;
 }
+.clm-bell-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.clm-bell-time {
+  font-size: 10px;
+  color: #64748b;
+  font-weight: 600;
+}
+.clm-bell-item.is-unread {
+  box-shadow: inset 3px 0 0 #00AEEF;
+}
+
+@keyframes clmBellShake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-12deg); }
+  60% { transform: rotate(8deg); }
+  80% { transform: rotate(-6deg); }
+}
+.clm-bell-btn.is-ringing .clm-bell-ico {
+  display: inline-block;
+  animation: clmBellShake .65s ease;
+}
+
+/* Notificaciones push flotantes estilo teléfono (iOS/Android glassmorphism) */
+@keyframes clmPhoneDropIn {
+  from { opacity: 0; transform: translate3d(0, -24px, 0) scale(.94); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.clm-phone-toast-stack {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10060;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 24px));
+  pointer-events: none;
+}
+.clm-phone-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(251, 191, 36, .55);
+  box-shadow: 0 20px 44px -12px rgba(15, 23, 42, .30), 0 4px 12px rgba(0, 0, 0, .08);
+  animation: clmPhoneDropIn .38s var(--clm-ease-pop) backwards;
+  transition: opacity .32s ease, transform .32s ease;
+}
+.clm-phone-toast.is-full {
+  border-color: rgba(239, 68, 68, .55);
+}
+.clm-phone-toast.is-leaving {
+  opacity: 0;
+  transform: translate3d(24px, -6px, 0) scale(.96);
+}
+.clm-pt-icon {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: #fef3c7;
+}
+.clm-phone-toast.is-full .clm-pt-icon {
+  background: #fee2e2;
+}
+.clm-pt-content {
+  flex: 1;
+  min-width: 0;
+}
+.clm-pt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.clm-pt-app {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  color: #15578c;
+}
+.clm-pt-time {
+  font-size: 10px;
+  color: #64748b;
+  font-weight: 600;
+}
+.clm-pt-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.clm-pt-body {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: #334155;
+  line-height: 1.35;
+}
+.clm-pt-close {
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.clm-pt-close:hover { color: #0f172a; }
 .clm-live-dot {
   display: inline-block;
   width: 7px;
