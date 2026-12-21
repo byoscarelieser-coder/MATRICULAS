@@ -123,4 +123,5 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.get_team_chat_contacts() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_team_chat_contacts() FROM anon;
 GRANT EXECUTE ON FUNCTION public.get_team_chat_contacts() TO authenticated;

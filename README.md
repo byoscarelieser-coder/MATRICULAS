@@ -37,7 +37,8 @@ Ambos enlaces están conectados en vivo a la **misma base de datos de Supabase**
 
 | Módulo | Archivo | Qué hace |
 |---|---|---|
-| **Portal Web Institucional** | `frontend/index.html` | Portada pública oficial del centro con logos oficiales (Gobierno e INATEC), carrusel automático de fotografías reales verificadas de `tecnacional.edu.ni`, cifras oficiales de infraestructura (`49` espacios didácticos, `32` aulas/salones, `14` laboratorios/talleres, `3` salas multiusos), 3 sectores formativos, galería interactiva con visor Lightbox, noticias verificadas de INATEC, teléfonos oficiales y botón único **`INICIAR SESIÓN`**. |
+| **Portal Web Institucional** | `frontend/index.html` | Portada pública oficial del centro con logos oficiales (Gobierno e INATEC), carrusel automático de fotografías reales verificadas de `tecnacional.edu.ni`, cifras oficiales de infraestructura (`49` espacios didácticos, `32` aulas/salones, `14` laboratorios/talleres, `3` salas multiusos), 3 sectores formativos, galería interactiva con visor Lightbox, noticias verificadas de INATEC, teléfonos oficiales, enlaces legales discretos y botón único **`INICIAR SESIÓN`**. |
+| **Marco Legal y Créditos** | `frontend/legal.html` | Página institucional limpia con **Política de Privacidad (Ley N.º 787 de Nicaragua)**, **Términos de Uso**, **Aviso Legal** y **Créditos del Sistema (`v2.7.0` — Oscar Elieser Chamorro Guzmán)**. |
 | **Inicio de sesión** | `frontend/login.html` | Acceso institucional mediante correo electrónico o usuario corto (ej. `dfuente`, `cmurillo`), validación de cuenta activa y registro de último acceso. Al cerrar sesión desde cualquier módulo, regresa al Portal Institucional. |
 | **Panel principal** | `frontend/panel.html` | Resumen ejecutivo en tiempo real de estudiantes registrados, matrículas realizadas, cursos disponibles y cupos disponibles, con accesos directos filtrados dinámicamente según los permisos de cada usuario. |
 | **Matrículas CLM 2027** | `frontend/matriculas.html` | Ficha oficial editable (Secciones I–VI) con autocompletado inteligente por cédula, detección de conflictos de horario/duplicados, los 17 departamentos y 153 municipios de Nicaragua, validación de cupos en vivo, guardado automático al pulsar **`Imprimir carta`**, impresión ajustada a **1 sola hoja tamaño Carta (letra 12px)** y **código QR único** de verificación por matrícula. |
@@ -48,7 +49,7 @@ Ambos enlaces están conectados en vivo a la **misma base de datos de Supabase**
 | **Reportes de Dirección** | `frontend/reportes.html` | Consolidado gerencial en tiempo real por sector, curso, turno y rango de fechas, con opción de incluir listado detallado de estudiantes y exportación a Excel y PDF/impresión. |
 | **Alertas en tiempo real (`🔔`)** | Global en barra superior | Notificaciones flotantes instantáneas tipo móvil (cerrables con `×`) con **bienvenida única por usuario** en su primer ingreso, avisos de cupos adicionales, comunicados oficiales y metas cumplidas, con historial aislado por cuenta en la campanita. |
 | **🤖 Alertas Inteligentes CLM** | Dock flotante (`team-assistant.js`) | Monitoreo operativo en vivo: alerta cursos con **0 matrículas**, cursos en **últimos 3 cupos** y celebra **🏆 ¡Misión cumplida!** al llegar al 100%. Los datos globales de avance son visibles **exclusivamente para Dirección** (`ADMINISTRADOR` y `SUPERADMINISTRADOR`). |
-| **💬 Mensajería del Equipo** | Dock flotante (`team-assistant.js`) | **Chat Privado 1-a-1** blindado con RLS en PostgreSQL (estrictamente visible solo entre emisor y destinatario) y pestaña separada **📢 Comunicados Oficiales** exclusiva para que Administración/Superadministrador emita avisos importantes a todo el equipo. |
+| **💬 Mensajería del Equipo (estilo WhatsApp)** | Dock flotante (`team-assistant.js`) | **Chat Privado 1-a-1** estilo WhatsApp (lista de contactos con buscador, estado **en línea**, burbujas verdes con `✓✓`, minimizar `—`, vaciar chat `🧹` y eliminar mensaje propio `🗑`) blindado con RLS en PostgreSQL + pestaña **📢 Comunicados Oficiales** exclusiva para Administración/Superadministrador. |
 | **Usuarios y Presencia en vivo** | `frontend/usuarios.html` | Creación y eliminación de cuentas vía Edge Functions seguras, asignación de roles y contraseñas (exclusivo Administración/Superadmin), activación/desactivación, último acceso real e indicador **`Conectados ahora`** en tiempo real (Supabase Realtime Presence). |
 | **Permisos** | `frontend/permisos.html` | Control granular de módulos visibles y accesibles por cada usuario (bloqueando tanto el menú como la ruta directa) y autorizaciones puntuales sobre matrículas de terceros. |
 | **Auditoría, Sesiones y Respaldos** | `frontend/auditoria.html` | Control de **Sesiones Activas 2027** (TTL 30 min y liberación manual), **Anulaciones 2027**, **Bitácora de Auditoría**, botón **`📊 Descargar Excel de cierre (Drive / OneDrive)`** y panel exclusivo de Superadministrador para **Respaldo `.json`, Restauración, Eliminación de respaldos, Reinicio a 0 y Restablecimiento de Fábrica a Cero** (con confirmación `FABRICA`). |
@@ -121,6 +122,7 @@ MATRICULAS-2027/
 │   ├── js/                           # Lógica modular (*-core.js, portal-core.js, smart-enhancements.js, team-assistant.js, qr-mini.js, motion.js)
 │   ├── public/                       # Favicons INATEC, manifest.webmanifest, sw.js (PWA) y vendor/
 │   ├── index.html                    # Portal Web Institucional público
+│   ├── legal.html                    # Privacidad (Ley 787), Términos, Aviso Legal y Créditos
 │   ├── login.html                    # Acceso institucional
 │   ├── panel.html                    # Panel principal autenticado
 │   ├── matriculas.html               # Ficha oficial de Matrículas CLM 2027
@@ -196,4 +198,4 @@ MATRICULAS-2027/
 
 ---
 
-*Centro Cultural y Politécnico José Coronel Urtecho — «¡No Volverá el Pasado!» · Tecnológico Nacional (INATEC) · Managua, Nicaragua*
+*Versión **v2.7.0 — Edición CLM 2027** · Autor y Desarrollo: **Oscar Elieser Chamorro Guzmán** · Centro Cultural y Politécnico José Coronel Urtecho — «¡No Volverá el Pasado!» · Tecnológico Nacional (INATEC) · Managua, Nicaragua*
