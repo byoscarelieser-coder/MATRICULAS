@@ -933,13 +933,13 @@
     const commerceCount = countActive(row => (row.technical_sector || inferSector(row.specialty_course)) === 'COMERCIO Y SERVICIO');
     const industryCount = countActive(row => (row.technical_sector || inferSector(row.specialty_course)) === 'INDUSTRIA Y CONSTRUCCIÓN');
     const kpis = [
-      ['TOTAL PRE-MATRÍCULAS', state.rows.length],
+      ['TOTAL PRE-MATRÍCULAS', activeRows.length],
       ['COMERCIO Y SERVICIO', commerceCount],
       ['INDUSTRIA Y CONSTRUCCIÓN', industryCount],
-      ['TÉCNICOS GENERALES', count(row => row.training_type === generalType)],
-      ['TÉCNICOS ESPECIALISTAS', count(row => row.training_type === specialistType)],
-      ['VARONES', count(row => normalize(row.sex) === 'masculino')],
-      ['MUJERES', count(row => normalize(row.sex) === 'femenino')],
+      ['TÉCNICOS GENERALES', countActive(row => row.training_type === generalType)],
+      ['TÉCNICOS ESPECIALISTAS', countActive(row => row.training_type === specialistType)],
+      ['VARONES', countActive(row => normalize(row.sex) === 'masculino')],
+      ['MUJERES', countActive(row => normalize(row.sex) === 'femenino')],
       ['ANULADAS', count(row => row.status === 'ANULADA')],
     ];
     kpiContainer.innerHTML = kpis.map(([label, value]) => `<article><span>${escapeHtml(label)}</span><strong>${value}</strong></article>`).join('');
@@ -1586,6 +1586,19 @@
     if (typeof BroadcastChannel !== 'undefined') {
       state.channel = new BroadcastChannel(CHANNEL_NAME);
       state.channel.addEventListener('message', () => loadRows().catch(() => {}));
+    }
+    if (state.mode === 'supabase' && state.bridge?.supabase) {
+      let preRtTimer = null;
+      const schedulePreReload = () => {
+        clearTimeout(preRtTimer);
+        preRtTimer = setTimeout(() => { loadRows().catch(() => {}); }, 200);
+      };
+      try {
+        state.bridge.supabase
+          .channel('clm2027-prematriculas-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'technical_pre_enrollments' }, schedulePreReload)
+          .subscribe();
+      } catch {}
     }
     window.addEventListener('storage', event => {
       if (!event.key || event.key === LOCAL_ROWS_KEY) loadRows().catch(() => {});

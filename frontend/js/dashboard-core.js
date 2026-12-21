@@ -131,24 +131,62 @@
           return;
         }
 
-        const counts = await Promise.all([
-          state.supabase.from('students').select('*', { count: 'exact', head: true }),
-          state.supabase.from('enrollments').select('*', { count: 'exact', head: true }),
-          state.supabase.from('clm_catalog_offerings').select('*', { count: 'exact', head: true }).eq('active', true),
-          state.supabase.from('academic_offerings').select('*', { count: 'exact', head: true }).eq('active', true),
-        ]);
+        const refreshSupabaseCounts = async () => {
+          const [enrRes, catRes] = await Promise.all([
+            state.supabase
+              .from('enrollments')
+              .select('student_id, is_extra_quota')
+              .eq('status', 'ACTIVA'),
+            state.supabase
+              .from('clm_catalog_offerings')
+              .select('becas')
+              .eq('active', true),
+          ]);
 
-        if (counts.some(r => r.error)) {
-          status.querySelector('strong').textContent = 'No se pudieron cargar los indicadores';
-          status.querySelector('p').textContent = 'La conexión existe, pero las tablas o permisos RLS aún no están listos.';
-          return;
-        }
+          if (enrRes.error || catRes.error) {
+            status.querySelector('strong').textContent = 'No se pudieron cargar los indicadores';
+            status.querySelector('p').textContent = 'La conexión existe, pero las tablas o permisos RLS aún no están listos.';
+            return false;
+          }
 
-        ['studentCount', 'enrollmentCount', 'courseCount', 'offeringCount'].forEach((id, index) => {
-          const el = document.getElementById(id);
-          if (el) el.textContent = String(counts[index].count ?? 0);
-        });
-        document.querySelectorAll('.stat-card small').forEach(label => { label.textContent = 'Dato real de Supabase'; });
+          const activeEnr = Array.isArray(enrRes.data) ? enrRes.data : [];
+          const activeCourses = Array.isArray(catRes.data) ? catRes.data : [];
+          const uniqueStudents = new Set(activeEnr.map(r => r.student_id).filter(Boolean)).size;
+          const totalBecas = activeCourses.reduce((sum, r) => sum + (Number(r.becas) || 0), 0);
+          const regularActive = activeEnr.filter(r => !r.is_extra_quota).length;
+          const availableSpots = Math.max(0, totalBecas - regularActive);
+
+          const values = {
+            studentCount: uniqueStudents.toLocaleString('es-ES'),
+            enrollmentCount: activeEnr.length.toLocaleString('es-ES'),
+            courseCount: activeCourses.length.toLocaleString('es-ES'),
+            offeringCount: availableSpots.toLocaleString('es-ES'),
+          };
+          for (const [id, val] of Object.entries(values)) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+          }
+          document.querySelectorAll('.stat-card small').forEach(label => { label.textContent = 'En tiempo real (Supabase)'; });
+          return true;
+        };
+
+        const loadedOk = await refreshSupabaseCounts();
+        if (!loadedOk) return;
+
+        let rtTimer = null;
+        const scheduleRefresh = () => {
+          clearTimeout(rtTimer);
+          rtTimer = setTimeout(() => { refreshSupabaseCounts(); }, 200);
+        };
+        try {
+          state.supabase
+            .channel('clm2027-dashboard-live')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, scheduleRefresh)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'clm_catalog_offerings' }, scheduleRefresh)
+            .subscribe();
+        } catch {}
+        window.addEventListener('focus', scheduleRefresh);
+
         if (badge) badge.textContent = '● Conectado a Supabase';
         status.querySelector('strong').textContent = 'Sesión verificada';
         status.querySelector('p').textContent = `Sesión activa como ${profile.full_name} (${profile.role}). Los módulos visibles responden a su matriz de permisos.`;

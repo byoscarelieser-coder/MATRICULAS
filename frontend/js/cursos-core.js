@@ -1282,6 +1282,18 @@
         }
 
         applyProfile(profile);
+        let cursosRtTimer = null;
+        const scheduleCursosReload = () => {
+          clearTimeout(cursosRtTimer);
+          cursosRtTimer = setTimeout(() => { loadData(); }, 200);
+        };
+        try {
+          state.supabase
+            .channel('clm2027-cursos-live')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, scheduleCursosReload)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'clm_catalog_offerings' }, scheduleCursosReload)
+            .subscribe();
+        } catch {}
         await loadData();
         return;
       }

@@ -176,6 +176,7 @@
       supabase: null,
       profile: null,
       canEditMeta: false,
+      rawCatalog: [],
       catalogCourses: [], // [{ sector, course, meta_base }]
       enrollments: [], // all enrollments from Supabase or localStorage
       lastRenderedRows: [],
@@ -252,7 +253,9 @@
             ? explicitShiftMeta
             : (Number.isFinite(Number(customMeta)) && Number(customMeta) >= 0
                 ? Number(customMeta)
-                : (Number(defaultMeta) > 0 ? Number(defaultMeta) : DEFAULT_META_BASE));
+                : (defaultMeta !== undefined && defaultMeta !== null && Number.isFinite(Number(defaultMeta)) && Number(defaultMeta) >= 0
+                    ? Number(defaultMeta)
+                    : DEFAULT_META_BASE));
           courseMap.set(key, {
             key,
             shiftMetaKey,
@@ -752,6 +755,8 @@
           meta_dom_matutino: row.meta_dom_matutino, meta_dom_vespertino: row.meta_dom_vespertino, meta_dom_todo: row.meta_dom_todo,
           turno: row.turno, dias: row.dias, fecha_inicio: row.fecha_inicio, horario: row.horario, active: row.active,
         }, index));
+        state.rawCatalog = catalog;
+        window.CLMCatalog.writeCatalog(catalog, false);
         const selectedShift = shiftFilter?.value || '';
         const grouped = new Map();
         for (const item of catalog) {
@@ -806,7 +811,7 @@
         realtimeChannel = state.supabase
           .channel('clm2027-reports-live')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, scheduleLiveReload)
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'academic_offerings' }, scheduleLiveReload)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'clm_catalog_offerings' }, scheduleLiveReload)
           .subscribe();
       } catch {
         // Realtime opcional si aún no está habilitado en la publicación
@@ -818,7 +823,21 @@
       el?.addEventListener('change', renderReport);
     });
     shiftFilter?.addEventListener('change', () => {
-      state.catalogCourses = readCatalogCoursesFromShared();
+      if (state.rawCatalog.length && window.CLMCatalog?.resolveOfficialSector) {
+        const selectedShift = shiftFilter?.value || '';
+        const grouped = new Map();
+        for (const item of state.rawCatalog) {
+          const sector = window.CLMCatalog.resolveOfficialSector(item.indicador, item.sector);
+          const key = `${sector}||${normalizeText(item.curso)}`;
+          const meta = selectedShift ? window.CLMCatalog.getShiftMetaForItem(item, selectedShift) : item.becas;
+          const existing = grouped.get(key);
+          if (existing) existing.meta_base += meta;
+          else grouped.set(key, { sector, course: item.curso, meta_base: meta });
+        }
+        state.catalogCourses = [...grouped.values()];
+      } else {
+        state.catalogCourses = readCatalogCoursesFromShared();
+      }
       renderReport();
     });
     courseSearch?.addEventListener('input', renderReport);
