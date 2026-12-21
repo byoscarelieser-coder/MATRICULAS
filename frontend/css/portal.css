@@ -134,14 +134,14 @@ a {
 }
 
 .hero__logo {
-  height: clamp(42px, 5.8vh, 62px);
+  height: clamp(62px, 5.8vh, 82px);
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.22)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.38));
 }
 
 .hero__logo--gov {
-  height: clamp(46px, 6.4vh, 68px);
+  height: clamp(66px, 6.4vh, 88px);
 }
 
 .hero__body {
@@ -267,6 +267,9 @@ a {
 
 .hero__photo-inner {
   position: relative;
+  z-index: 1;
+  isolation: isolate;
+  width: 100%;
   border-radius: 14px;
   overflow: hidden;
   aspect-ratio: 16 / 9.5;
@@ -282,13 +285,11 @@ a {
   object-fit: cover;
   object-position: center 35%;
   opacity: 0;
-  transform: scale(1.04);
-  transition: opacity 0.9s ease-in-out, transform 4.5s ease-out;
+  transition: opacity 0.85s ease-in-out;
 }
 
 .hero__card-slide.is-active {
   opacity: 1;
-  transform: scale(1);
   z-index: 1;
 }
 
@@ -323,6 +324,7 @@ a {
 
 .hero__float-badge {
   position: absolute;
+  z-index: 10;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -948,7 +950,7 @@ a {
 }
 
 .footer__logo {
-  height: 64px;
+  height: 88px;
   width: auto;
   object-fit: contain;
   margin-bottom: 0.75rem;
