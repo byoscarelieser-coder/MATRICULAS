@@ -17,6 +17,7 @@
   const CELEBRATED_KEY = 'clm2027_ai_mission_celebrated_v1';
   const LOCAL_CHAT_KEY = 'clm2027_local_team_messages_v1';
   const getChatReadKey = (uid) => `clm2027_chat_last_read_v2_${String(uid || '').trim().toLowerCase()}`;
+  const getChatClearedKey = (uid) => `clm2027_chat_cleared_v1_${String(uid || '').trim().toLowerCase()}`;
   const getUserBellKey = (uid) => `clm2027_bell_alerts_history_v2_${String(uid || '').trim().toLowerCase()}`;
 
   function readJson(key, fallback) {
@@ -126,10 +127,11 @@
     dock.className = 'clm-dock no-print';
     dock.innerHTML =
       '<div class="clm-dock-panel" id="clmAiPanel" hidden>' +
-        '<div class="clm-dock-head is-ai">' +
+        '<div class="clm-dock-head is-ai" id="clmAiHead">' +
           '<div><strong>🤖 Alertas Inteligentes CLM</strong><small>Avisos operativos en tiempo real</small></div>' +
           '<div class="clm-dock-head-actions">' +
             '<button type="button" id="clmAiRefreshBtn" title="Actualizar alertas">↻</button>' +
+            '<button type="button" id="clmAiMinBtn" title="Minimizar" aria-label="Minimizar alertas">—</button>' +
             '<button type="button" id="clmAiCloseBtn" aria-label="Cerrar alertas">×</button>' +
           '</div>' +
         '</div>' +
@@ -137,10 +139,11 @@
       '</div>' +
 
       '<div class="clm-dock-panel" id="clmChatPanel" hidden>' +
-        '<div class="clm-dock-head is-chat">' +
-          '<div><strong>💬 Mensajería del Equipo</strong><small id="clmChatStatus">🔒 Privado · Solo entre ustedes dos</small></div>' +
+        '<div class="clm-dock-head is-chat" id="clmChatHead">' +
+          '<div><strong id="clmChatTitle">💬 Mensajería del Equipo</strong><small id="clmChatStatus">🔒 Privado · Solo entre ustedes dos</small></div>' +
           '<div class="clm-dock-head-actions">' +
-            '<button type="button" id="clmChatClearBtn" title="Limpiar comunicados (Superadministrador)" hidden>🧹</button>' +
+            '<button type="button" id="clmChatClearBtn" title="Vaciar chat" hidden>🧹</button>' +
+            '<button type="button" id="clmChatMinBtn" title="Minimizar" aria-label="Minimizar chat">—</button>' +
             '<button type="button" id="clmChatCloseBtn" aria-label="Cerrar chat">×</button>' +
           '</div>' +
         '</div>' +
@@ -149,6 +152,7 @@
           '<button type="button" class="clm-chat-tab" id="clmTabBroadcast" role="tab" aria-selected="false">📢 Comunicados <span class="clm-tab-dot is-gold" id="clmTabBroadcastBadge" hidden>0</span></button>' +
         '</div>' +
         '<div class="clm-chat-peerbar" id="clmChatPeerBar">' +
+          '<button type="button" class="clm-chat-back-btn" id="clmChatBackBtn" title="Volver a conversaciones" hidden>←</button>' +
           '<select id="clmChatPeerSelect" aria-label="Seleccionar compañero para chat privado">' +
             '<option value="">Seleccionar compañero…</option>' +
           '</select>' +
@@ -181,12 +185,16 @@
     const aiBadge = document.getElementById('clmAiBadge');
     const chatMessagesEl = document.getElementById('clmChatMessages');
     const chatBadge = document.getElementById('clmChatBadge');
+    const chatTitle = document.getElementById('clmChatTitle');
     const chatStatus = document.getElementById('clmChatStatus');
     const chatInput = document.getElementById('clmChatInput');
     const chatSendBtn = document.getElementById('clmChatSendBtn');
     const chatForm = document.getElementById('clmChatForm');
     const chatReadOnly = document.getElementById('clmChatReadOnly');
     const chatClearBtn = document.getElementById('clmChatClearBtn');
+    const chatMinBtn = document.getElementById('clmChatMinBtn');
+    const aiMinBtn = document.getElementById('clmAiMinBtn');
+    const chatBackBtn = document.getElementById('clmChatBackBtn');
     const tabPrivateBtn = document.getElementById('clmTabPrivate');
     const tabBroadcastBtn = document.getElementById('clmTabBroadcast');
     const tabPrivateBadge = document.getElementById('clmTabPrivateBadge');
@@ -209,6 +217,53 @@
       return r === 'SUPERADMINISTRADOR' || r === 'ADMINISTRADOR';
     };
 
+    const isPeerOnline = (peerId) => {
+      const list = Array.isArray(window.__CLM_ONLINE_USERS__) ? window.__CLM_ONLINE_USERS__ : [];
+      return list.some(u => u.user_id === peerId);
+    };
+
+    const setPanelMinimized = (panel, minBtn, minimized) => {
+      panel?.classList.toggle('is-minimized', minimized);
+      if (minBtn) {
+        minBtn.textContent = minimized ? '▢' : '—';
+        minBtn.title = minimized ? 'Restaurar' : 'Minimizar';
+      }
+    };
+
+    chatMinBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const next = !chatPanel.classList.contains('is-minimized');
+      setPanelMinimized(chatPanel, chatMinBtn, next);
+      if (!next) {
+        markActiveTabRead();
+        scrollChatBottom();
+      }
+    });
+    aiMinBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const next = !aiPanel.classList.contains('is-minimized');
+      setPanelMinimized(aiPanel, aiMinBtn, next);
+    });
+    document.getElementById('clmChatHead')?.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      if (chatPanel.classList.contains('is-minimized')) {
+        setPanelMinimized(chatPanel, chatMinBtn, false);
+        markActiveTabRead();
+        scrollChatBottom();
+      }
+    });
+    document.getElementById('clmAiHead')?.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      if (aiPanel.classList.contains('is-minimized')) {
+        setPanelMinimized(aiPanel, aiMinBtn, false);
+      }
+    });
+    chatBackBtn?.addEventListener('click', () => {
+      selectedPeerId = '';
+      if (chatPeerSelect) chatPeerSelect.value = '';
+      switchChatTab('private');
+    });
+
     function markActiveTabRead() {
       const rKey = getChatReadKey(ctx?.user?.id);
       const lastRead = readJson(rKey, { private: '', broadcast: '' });
@@ -226,19 +281,29 @@
 
     function togglePanel(which) {
       if (which === 'ai') {
-        const next = aiPanel.hidden;
+        const wasHidden = aiPanel.hidden;
+        const wasMin = aiPanel.classList.contains('is-minimized');
         chatPanel.hidden = true;
-        aiPanel.hidden = !next;
-        if (next) runAiAnalysis(false);
+        if (wasHidden || wasMin) {
+          aiPanel.hidden = false;
+          setPanelMinimized(aiPanel, aiMinBtn, false);
+          runAiAnalysis(false);
+        } else {
+          aiPanel.hidden = true;
+        }
       } else {
-        const next = chatPanel.hidden;
+        const wasHidden = chatPanel.hidden;
+        const wasMin = chatPanel.classList.contains('is-minimized');
         aiPanel.hidden = true;
-        chatPanel.hidden = !next;
-        if (next) {
+        if (wasHidden || wasMin) {
+          chatPanel.hidden = false;
+          setPanelMinimized(chatPanel, chatMinBtn, false);
           markActiveTabRead();
           renderChat();
           scrollChatBottom();
           if (!chatForm.hidden && !chatInput.disabled) chatInput.focus();
+        } else {
+          chatPanel.hidden = true;
         }
       }
     }
@@ -250,12 +315,36 @@
       tabPrivateBtn?.setAttribute('aria-selected', String(tab === 'private'));
       tabBroadcastBtn?.setAttribute('aria-selected', String(tab === 'broadcast'));
       if (chatPeerBar) chatPeerBar.hidden = tab !== 'private';
+      if (chatBackBtn) chatBackBtn.hidden = !(tab === 'private' && selectedPeerId);
       if (chatBroadcastNote) chatBroadcastNote.hidden = !(tab === 'broadcast' && isAdminRole());
-      if (chatClearBtn) chatClearBtn.hidden = !(tab === 'broadcast' && String(ctx?.user?.role || '').toUpperCase() === 'SUPERADMINISTRADOR');
+
+      const isSuperAdmin = String(ctx?.user?.role || '').toUpperCase() === 'SUPERADMINISTRADOR';
+      if (chatClearBtn) {
+        if (tab === 'private' && selectedPeerId) {
+          chatClearBtn.hidden = false;
+          chatClearBtn.title = 'Vaciar este chat para mí (como WhatsApp)';
+        } else if (tab === 'broadcast' && isSuperAdmin) {
+          chatClearBtn.hidden = false;
+          chatClearBtn.title = 'Limpiar comunicados oficiales (Superadministrador)';
+        } else {
+          chatClearBtn.hidden = true;
+        }
+      }
+
+      const peer = tab === 'private' ? contacts.find(c => c.id === selectedPeerId) : null;
+      if (chatTitle) {
+        chatTitle.textContent = peer ? `💬 ${peer.full_name}` : '💬 Mensajería del Equipo';
+      }
       if (chatStatus) {
-        chatStatus.textContent = tab === 'private'
-          ? '🔒 Privado · Solo entre ustedes dos'
-          : '📢 Comunicados Oficiales · Todo el equipo';
+        if (tab === 'broadcast') {
+          chatStatus.textContent = '📢 Comunicados Oficiales · Todo el equipo';
+        } else if (peer) {
+          chatStatus.textContent = isPeerOnline(peer.id)
+            ? '🟢 En línea · 🔒 Privado'
+            : `🔒 Privado · ${peer.role || 'Solo entre ustedes dos'}`;
+        } else {
+          chatStatus.textContent = '🔒 Privado · Solo entre ustedes dos';
+        }
       }
 
       const canWrite = tab === 'private' ? Boolean(selectedPeerId) : isAdminRole();
@@ -531,6 +620,8 @@
       }
 
       // Pestaña Privado 1-a-1
+      const clearedMap = readJson(getChatClearedKey(myId), {});
+
       if (!selectedPeerId) {
         const recentPeers = [];
         const seen = new Set();
@@ -539,12 +630,14 @@
           if (m.is_broadcast) continue;
           const otherId = m.sender_id === myId ? m.recipient_id : m.sender_id;
           if (!otherId || seen.has(otherId)) continue;
+          const clearedAt = clearedMap[otherId] || '';
+          if (clearedAt && m.created_at <= clearedAt) continue;
           seen.add(otherId);
           const peer = contacts.find(c => c.id === otherId);
           recentPeers.push({
             id: otherId,
             name: peer?.full_name || (m.sender_id === myId ? m.recipient_name : m.sender_name) || 'Compañero',
-            role: peer?.role || '',
+            online: isPeerOnline(otherId),
             preview: m.message,
             at: m.created_at,
           });
@@ -557,7 +650,7 @@
           '<p class="clm-chat-sublabel">Conversaciones privadas recientes:</p>' +
           recentPeers.map(p => (
             `<button type="button" class="clm-chat-recent" data-peer-id="${esc(p.id)}">` +
-              `<div><strong>${esc(p.name)}</strong><span>${fmtTime(p.at)}</span></div>` +
+              `<div><strong>${p.online ? '🟢 ' : ''}${esc(p.name)}</strong><span>${fmtTime(p.at)}</span></div>` +
               `<p>${esc(p.preview)}</p>` +
             `</button>`
           )).join('');
@@ -572,8 +665,10 @@
         return;
       }
 
+      const clearedAt = clearedMap[selectedPeerId] || '';
       const thread = allMessages.filter(
-        m => !m.is_broadcast && (
+        m => !m.is_broadcast &&
+          (!clearedAt || m.created_at > clearedAt) && (
           (m.sender_id === myId && m.recipient_id === selectedPeerId) ||
           (m.sender_id === selectedPeerId && m.recipient_id === myId)
         )
@@ -587,11 +682,28 @@
         const mine = m.sender_id === myId;
         return (
           `<div class="clm-chat-msg ${mine ? 'is-mine' : ''}">` +
-            `<div class="clm-chat-meta"><strong>${mine ? 'Tú' : esc(m.sender_name)}</strong><span>${fmtTime(m.created_at)}</span></div>` +
+            `<div class="clm-chat-meta">` +
+              `<strong>${mine ? 'Tú' : esc(m.sender_name)}</strong>` +
+              `<span class="clm-chat-meta-right">${fmtTime(m.created_at)}${mine ? ' <em class="clm-chat-ticks">✓✓</em>' : ''}` +
+                (mine ? ` <button type="button" class="clm-msg-del" data-del-id="${esc(m.id)}" title="Eliminar mensaje">🗑</button>` : '') +
+              `</span>` +
+            `</div>` +
             `<p>${esc(m.message)}</p>` +
           `</div>`
         );
       }).join('');
+      chatMessagesEl.querySelectorAll('.clm-msg-del').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const msgId = btn.dataset.delId;
+          if (!msgId || !window.confirm('¿Eliminar este mensaje para ambos?')) return;
+          if (ctx?.mode === 'supabase' && ctx.sb) {
+            await ctx.sb.from('team_messages').delete().eq('id', msgId);
+          }
+          allMessages = allMessages.filter(x => String(x.id) !== String(msgId));
+          if (ctx?.mode !== 'supabase') writeJson(LOCAL_CHAT_KEY, allMessages);
+          renderChat();
+        });
+      });
       scrollChatBottom();
     }
 
@@ -686,6 +798,17 @@
     });
 
     chatClearBtn?.addEventListener('click', async () => {
+      if (activeTab === 'private' && selectedPeerId) {
+        const peer = contacts.find(c => c.id === selectedPeerId);
+        if (!window.confirm(`¿Vaciar esta conversación privada con ${peer?.full_name || 'este compañero'} en tu pantalla? (Al otro compañero no se le borrará nada.)`)) return;
+        const cKey = getChatClearedKey(ctx?.user?.id);
+        const map = readJson(cKey, {});
+        map[selectedPeerId] = new Date().toISOString();
+        writeJson(cKey, map);
+        renderChat();
+        return;
+      }
+
       if (String(ctx?.user?.role || '').toUpperCase() !== 'SUPERADMINISTRADOR') return;
       if (!window.confirm('¿Limpiar únicamente los Comunicados Oficiales? Los chats privados no se verán afectados.')) return;
       if (ctx.mode === 'supabase' && ctx.sb) {
@@ -698,6 +821,12 @@
       unreadBroadcast = 0;
       updateChatBadges();
       renderChat();
+    });
+
+    window.addEventListener('clm-presence-sync', () => {
+      if (!chatPanel.hidden && activeTab === 'private') {
+        switchChatTab('private');
+      }
     });
 
     async function boot() {

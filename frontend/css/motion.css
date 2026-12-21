@@ -1000,6 +1000,16 @@ nav.app-topbar .clm-bell-btn {
   overflow: hidden;
 }
 .clm-dock-panel[hidden] { display: none !important; }
+.clm-dock-panel.is-minimized {
+  max-height: none;
+  width: min(300px, calc(100vw - 24px));
+}
+.clm-dock-panel.is-minimized > :not(.clm-dock-head) {
+  display: none !important;
+}
+.clm-dock-panel.is-minimized .clm-dock-head {
+  cursor: pointer;
+}
 .clm-dock-head {
   padding: 12px 14px;
   color: #fff;
@@ -1210,9 +1220,24 @@ nav.app-topbar .clm-bell-btn {
   padding: 8px 10px;
   background: #ffffff;
   border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
+.clm-chat-back-btn {
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0d3155;
+  font-weight: 800;
+  cursor: pointer;
+}
+.clm-chat-back-btn:hover { background: #e0f2fe; border-color: #00aeef; }
 .clm-chat-peerbar select {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 7px 10px;
   border-radius: 9px;
   border: 1px solid #cbd5e1;
@@ -1221,6 +1246,29 @@ nav.app-topbar .clm-bell-btn {
   font-weight: 600;
   color: #0f172a;
 }
+.clm-chat-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.clm-chat-ticks {
+  font-style: normal;
+  color: #38bdf8;
+  font-weight: 800;
+  font-size: 10px;
+}
+.clm-msg-del {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0 2px;
+  transition: opacity .15s ease;
+}
+.clm-chat-msg:hover .clm-msg-del { opacity: .85; }
+.clm-msg-del:hover { opacity: 1 !important; }
 .clm-chat-broadcast-note {
   padding: 7px 11px;
   background: #fffbeb;
