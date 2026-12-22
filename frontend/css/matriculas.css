@@ -486,6 +486,34 @@ button {
   position: relative;
 }
 
+.cell-with-action .sheet-control {
+  padding-right: 58px;
+}
+
+.cse-lookup-btn {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid #93c5fd;
+  border-radius: 4px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.cse-lookup-btn:hover {
+  background: #dbeafe;
+  border-color: #3b82f6;
+}
+
 .sheet-control {
   display: block;
   width: 100%;
@@ -1544,8 +1572,13 @@ textarea.sheet-followup-area {
   .control-panel,
   .modal-overlay,
   .combo-toggle,
-  .combo-menu {
+  .combo-menu,
+  .cse-lookup-btn {
     display: none !important;
+  }
+
+  .cell-with-action .sheet-control {
+    padding-right: 3px !important;
   }
 
   .sheet-combo {

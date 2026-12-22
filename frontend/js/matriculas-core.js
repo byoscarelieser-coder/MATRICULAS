@@ -1776,6 +1776,28 @@
       return null;
     }
 
+    // Botón rápido: abrir consulta oficial de Código de Persona (CSE) en ventana flotante
+    byId('btnLookupCse')?.addEventListener('click', () => {
+      const names = [byId('first_name')?.value, byId('second_name')?.value].filter(v => String(v || '').trim()).join(' ').trim();
+      const lasts = [byId('last_name')?.value, byId('second_last_name')?.value].filter(v => String(v || '').trim()).join(' ').trim();
+      const full = `${names} ${lasts}`.trim();
+      if (full && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(full).catch(() => {});
+        setLog(`Se abrió el CSE en ventana nueva. Nombre copiado: ${full}`);
+      } else {
+        setLog('Se abrió la consulta oficial de Código de Persona del CSE.');
+      }
+      const w = 980;
+      const h = 720;
+      const left = Math.max(0, Math.round((window.screen.width - w) / 2));
+      const top = Math.max(0, Math.round((window.screen.height - h) / 2));
+      window.open(
+        'https://www.cse.gob.ni/es/RegistroCivil/ConsultaCodigoPersona',
+        'cse_consulta_persona',
+        `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
+      );
+    });
+
     // 1. NUEVA FICHA
     btnNewSheet.addEventListener('click', () => {
       if (sheetHasUnsavedData()) {
