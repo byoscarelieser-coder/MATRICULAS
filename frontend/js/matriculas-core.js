@@ -732,6 +732,7 @@
         'DISTRITO V',
         'DISTRITO VI',
         'DISTRITO VII',
+        ...ALL_NICARAGUA_MUNICIPALITIES.map(m => m.toUpperCase()),
         'NO APLICA',
       ],
       residence_area: () => [
