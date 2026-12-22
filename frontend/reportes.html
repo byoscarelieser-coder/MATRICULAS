@@ -182,6 +182,15 @@
             </div>
 
             <div class="filter-field">
+              <label for="reportSortOrder">Orden por alcance / % avance</label>
+              <select id="reportSortOrder">
+                <option value="desc">Mayor a menor alcance</option>
+                <option value="asc">Menor a mayor alcance</option>
+                <option value="default">Orden por indicador / A–Z</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
               <label for="reportDateFrom">Fecha desde</label>
               <input type="date" id="reportDateFrom">
             </div>
@@ -249,13 +258,13 @@
           <!-- PANEL DE ALCANCE POR DISTRITO (DISTRITO DE MAYOR ALCANCE) -->
           <section class="district-reach-panel" id="districtReachPanel" aria-label="Alcance de matrícula por distrito">
             <div class="district-leader-card">
-              <span class="district-eyebrow">📍 DISTRITO DE MAYOR ALCANCE</span>
+              <span class="district-eyebrow" id="districtLeaderEyebrow">📍 DISTRITO DE MAYOR ALCANCE</span>
               <strong class="district-leader-name" id="districtLeaderName">Sin registros</strong>
               <span class="district-leader-meta" id="districtLeaderMeta">0 matrículas (0,0% del alcance)</span>
             </div>
             <div class="district-ranking-box">
               <div class="district-ranking-header">
-                <strong>Distribución por distrito (mayor a menor alcance)</strong>
+                <strong>Distritos de mayor alcance (mayor a menor)</strong>
                 <span id="districtTotalIdentified">0 con distrito registrado</span>
               </div>
               <div class="district-ranking-list" id="districtRankingList">
@@ -277,7 +286,7 @@
               </colgroup>
               <thead>
                 <tr>
-                  <th>SECTOR</th>
+                  <th>INDICADOR</th>
                   <th>CURSO</th>
                   <th class="num-col">META BASE</th>
                   <th class="num-col">MATRÍCULAS</th>

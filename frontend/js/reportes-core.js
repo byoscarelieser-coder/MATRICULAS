@@ -143,6 +143,7 @@
     const shiftFilter = byId('reportShiftFilter');
     const courseSearch = byId('reportCourseSearch');
     const occupancyFilter = byId('reportOccupancyFilter');
+    const sortOrderSelect = byId('reportSortOrder');
     const dateFromInput = byId('reportDateFrom');
     const dateToInput = byId('reportDateTo');
     const toggleDetail = byId('toggleStudentDetail');
@@ -242,10 +243,13 @@
 
       // 2. Construir mapa unificado de cursos (Catálogo + Cursos con matrícula real)
       const courseMap = new Map();
-      const upsertCourse = (sectorKey, courseName, defaultMeta) => {
+      const upsertCourse = (sectorKey, courseName, defaultMeta, indicatorRaw = '') => {
         const cleanCourse = String(courseName || '').trim().toUpperCase();
         if (!cleanCourse) return null;
         const cleanSector = normalizeOfficialSectorKey(sectorKey);
+        const indicador = window.CLMCatalog?.normalizeIndicator
+          ? window.CLMCatalog.normalizeIndicator(indicatorRaw, cleanSector)
+          : (indicatorRaw ? String(indicatorRaw).trim().toUpperCase() : (cleanSector === 'ARTE Y CULTURA' ? 'AYC' : 'CLM'));
         const key = `${cleanSector}||${normalizeText(cleanCourse)}`;
         const shiftMetaKey = selectedShiftNorm ? `${normalizeText(cleanCourse)}||${selectedShiftNorm}` : '';
         if (!courseMap.has(key)) {
@@ -263,19 +267,22 @@
           courseMap.set(key, {
             key,
             shiftMetaKey,
+            indicador,
             sectorKey: cleanSector,
             sectorLabel: formatSectorLabel(cleanSector),
             course: cleanCourse,
             metaBase,
             enrolled: 0,
           });
+        } else if (indicatorRaw) {
+          courseMap.get(key).indicador = indicador;
         }
         return courseMap.get(key);
       };
 
       const baseCatalog = state.catalogCourses.length ? state.catalogCourses : SEED_COURSES;
       for (const item of baseCatalog) {
-        upsertCourse(item.sector, item.course, item.meta_base);
+        upsertCourse(item.sector, item.course, item.meta_base, item.indicador || '');
       }
 
       // Contar matrículas activas por curso (si un curso no estaba en catálogo, se agrega automático)
@@ -310,7 +317,7 @@
       const rows = [...courseMap.values()]
         .filter(row => {
           if (selectedSector && row.sectorKey !== selectedSector) return false;
-          if (searchNorm && !normalizeText(row.course).includes(searchNorm) && !normalizeText(row.sectorLabel).includes(searchNorm)) {
+          if (searchNorm && !normalizeText(row.course).includes(searchNorm) && !normalizeText(row.sectorLabel).includes(searchNorm) && !normalizeText(row.indicador).includes(searchNorm)) {
             return false;
           }
           if (occupancy === 'with' && row.enrolled <= 0) return false;
@@ -400,15 +407,27 @@
         return;
       }
       const leader = list[0];
-      if (districtLeaderName) districtLeaderName.textContent = leader.district;
-      if (districtLeaderMeta) {
-        districtLeaderMeta.textContent = `${formatIntEs(leader.count)} matrícula${leader.count === 1 ? '' : 's'} (${formatPercentEs(leader.count, identifiedTotal)} del alcance)`;
+      const topCount = leader.count;
+      const leaders = list.filter(entry => entry.count === topCount);
+      const eyebrowEl = byId('districtLeaderEyebrow');
+      if (eyebrowEl) {
+        eyebrowEl.textContent = leaders.length > 1
+          ? '📍 DISTRITOS DE MAYOR ALCANCE (EMPATE)'
+          : '📍 DISTRITO DE MAYOR ALCANCE';
       }
-      const maxCount = leader.count || 1;
+      if (districtLeaderName) {
+        districtLeaderName.textContent = leaders.map(d => d.district).join(' · ');
+      }
+      if (districtLeaderMeta) {
+        districtLeaderMeta.textContent = leaders.length > 1
+          ? `${formatIntEs(topCount)} matrícula${topCount === 1 ? '' : 's'} cada uno (${formatPercentEs(topCount, identifiedTotal)} c/u)`
+          : `${formatIntEs(topCount)} matrícula${topCount === 1 ? '' : 's'} (${formatPercentEs(topCount, identifiedTotal)} del alcance)`;
+      }
+      const maxCount = topCount || 1;
       districtRankingList.replaceChildren();
       list.forEach((entry, idx) => {
         const item = document.createElement('div');
-        item.className = `district-rank-item${idx === 0 ? ' is-top' : ''}`;
+        item.className = `district-rank-item${entry.count === topCount ? ' is-top' : ''}`;
         const row = document.createElement('div');
         row.className = 'district-rank-row';
         const nameSpan = document.createElement('span');
@@ -429,10 +448,13 @@
       });
     }
 
-    function sortRowsByProgressDesc(rows) {
+    function sortRowsBySelectedOrder(rows) {
+      const mode = sortOrderSelect?.value || 'desc';
+      if (mode === 'default') return [...rows];
+      const dir = mode === 'asc' ? 1 : -1;
       return [...rows].sort((a, b) => {
-        if (b.pct !== a.pct) return b.pct - a.pct;
-        if (b.enrolled !== a.enrolled) return b.enrolled - a.enrolled;
+        if (a.pct !== b.pct) return (a.pct - b.pct) * dir;
+        if (a.enrolled !== b.enrolled) return (a.enrolled - b.enrolled) * dir;
         return a.course.localeCompare(b.course, 'es', { sensitivity: 'base' });
       });
     }
@@ -454,7 +476,7 @@
         if (row.enrolled > 0) tr.classList.add('has-enrollments');
 
         const tdSector = document.createElement('td');
-        tdSector.textContent = row.sectorLabel;
+        tdSector.textContent = row.indicador || row.sectorLabel;
         tr.append(tdSector);
 
         const tdCourse = document.createElement('td');
@@ -576,7 +598,7 @@
       footProgress.textContent = formatPercentEs(totals.enrolled, totals.metaBase);
 
       // Cuerpo de tabla 6 columnas
-      renderSummaryTableRows(rows);
+      renderSummaryTableRows(sortRowsBySelectedOrder(rows));
 
       // Tabla de detalle opcional
       const showDetail = Boolean(toggleDetail.checked);
@@ -667,7 +689,7 @@
 
     function exportToExcel() {
       renderReport();
-      const rows = sortRowsByProgressDesc(state.lastRenderedRows);
+      const rows = sortRowsBySelectedOrder(state.lastRenderedRows);
       const totals = state.lastTotals;
       const detail = state.lastFilteredEnrollments;
       const districtData = computeDistrictReach(detail);
@@ -699,7 +721,7 @@
 
       const bodyRowsHtml = rows.map(r => `
         <tr>
-          <td style="border:1px solid #b8c4d4;padding:5px 8px;">${escapeHtml(r.sectorLabel)}</td>
+          <td style="border:1px solid #b8c4d4;padding:5px 8px;">${escapeHtml(r.indicador || r.sectorLabel)}</td>
           <td style="border:1px solid #b8c4d4;padding:5px 8px;">${escapeHtml(r.course)}</td>
           <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:right;">${r.metaBase}</td>
           <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:right;font-weight:${r.enrolled > 0 ? 'bold' : 'normal'};">${r.enrolled}</td>
@@ -785,7 +807,7 @@
             </tr>
             <tr><td colspan="6"></td></tr>
             <tr>
-              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:left;">SECTOR</th>
+              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:left;">INDICADOR</th>
               <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:left;">CURSO</th>
               <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:right;">META BASE</th>
               <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:right;">MATRÍCULAS</th>
@@ -826,13 +848,13 @@
 
     function exportToPdfOrPrint() {
       renderReport();
-      renderSummaryTableRows(sortRowsByProgressDesc(state.lastRenderedRows));
+      renderSummaryTableRows(sortRowsBySelectedOrder(state.lastRenderedRows));
       updateAuditFooter();
       const prevTitle = document.title;
       document.title = buildReportSlug();
       const restoreOrder = () => {
         document.title = prevTitle;
-        renderSummaryTableRows(state.lastRenderedRows);
+        renderSummaryTableRows(sortRowsBySelectedOrder(state.lastRenderedRows));
       };
       window.addEventListener('afterprint', restoreOrder, { once: true });
       window.print();
@@ -857,7 +879,7 @@
           ? window.CLMCatalog.getShiftMetaForItem(item, selectedShift)
           : (Number(item.becas) >= 0 ? Number(item.becas) : DEFAULT_META_BASE);
         if (!grouped.has(key)) {
-          grouped.set(key, { sector: sectorKey, course: courseName, meta_base: becas });
+          grouped.set(key, { sector: sectorKey, indicador: item.indicador || '', course: courseName, meta_base: becas });
         } else {
           grouped.get(key).meta_base += becas;
         }
@@ -907,7 +929,7 @@
           const meta = selectedShift ? window.CLMCatalog.getShiftMetaForItem(item, selectedShift) : item.becas;
           const existing = grouped.get(key);
           if (existing) existing.meta_base += meta;
-          else grouped.set(key, { sector, course: item.curso, meta_base: meta });
+          else grouped.set(key, { sector, indicador: item.indicador || '', course: item.curso, meta_base: meta });
         }
         state.catalogCourses = [...grouped.values()];
       } else if (!offeringsRes.error && Array.isArray(offeringsRes.data) && offeringsRes.data.length) {
@@ -961,7 +983,7 @@
     }
 
     // Eventos de filtros y exportación
-    [sectorFilter, occupancyFilter, dateFromInput, dateToInput, toggleDetail].forEach(el => {
+    [sectorFilter, occupancyFilter, sortOrderSelect, dateFromInput, dateToInput, toggleDetail].forEach(el => {
       el?.addEventListener('change', renderReport);
     });
     shiftFilter?.addEventListener('change', () => {
@@ -974,7 +996,7 @@
           const meta = selectedShift ? window.CLMCatalog.getShiftMetaForItem(item, selectedShift) : item.becas;
           const existing = grouped.get(key);
           if (existing) existing.meta_base += meta;
-          else grouped.set(key, { sector, course: item.curso, meta_base: meta });
+          else grouped.set(key, { sector, indicador: item.indicador || '', course: item.curso, meta_base: meta });
         }
         state.catalogCourses = [...grouped.values()];
       } else {
