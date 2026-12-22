@@ -228,10 +228,10 @@ function buildMatrix(text) {
   return mat;
 }
 
-export function generateQrSvg(text, pxSize = 68) {
+export function generateQrSvg(text, pxSize = 84) {
   const mat = buildMatrix(text);
   const n = mat.length;
-  const quiet = 2;
+  const quiet = 4;
   const total = n + quiet * 2;
   let d = '';
   for (let r = 0; r < n; r++) {
@@ -241,7 +241,7 @@ export function generateQrSvg(text, pxSize = 68) {
       }
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${pxSize}" height="${pxSize}" shape-rendering="crispEdges" role="img" aria-label="Código QR de verificación"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${d}" fill="#0f172a"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${pxSize}" height="${pxSize}" shape-rendering="crispEdges" role="img" aria-label="Código QR de verificación"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${d}" fill="#000000"/></svg>`;
 }
 
 if (typeof window !== 'undefined') {

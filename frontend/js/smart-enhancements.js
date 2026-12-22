@@ -224,7 +224,7 @@ import { generateQrSvg } from './qr-mini.js';
           '<strong>VERIFICACIÓN OFICIAL INATEC · JCU 2027</strong><br>' +
           '<span id="clmQrCaption">Código QR único de esta matrícula para verificación institucional.</span>' +
         '</div>' +
-        '<div id="clmQrBox" style="flex:0 0 auto;border:1px solid #cbd5e1;padding:2px;background:#fff;border-radius:4px;"></div>';
+        '<div id="clmQrBox" style="flex:0 0 auto;background:#fff;padding:0;line-height:0;"></div>';
       footer.insertAdjacentElement('afterend', wrap);
     }
 
@@ -242,8 +242,16 @@ import { generateQrSvg } from './qr-mini.js';
       const cur = byId('specialty_course')?.value || 'SIN CURSO';
       const tur = byId('shift_name')?.value || 'SIN TURNO';
       const ini = (isClm ? byId('course_start_date')?.value : byId('tentative_start_date')?.value) || '2027';
-      const payload = `${isClm ? 'CLM2027' : 'PRE2027'}|N:${num}|ID:${ced}|${nom}|${cur}|${tur}|${ini}`;
-      box.innerHTML = generateQrSvg(payload, 46);
+      const payload = [
+        `INATEC JCU ${isClm ? 'CLM 2027' : 'PRE 2027'}`,
+        `Folio: ${num}`,
+        `ID: ${ced}`,
+        `Nombre: ${nom}`,
+        `Curso: ${cur}`,
+        `Turno: ${tur}`,
+        `Inicio: ${ini}`,
+      ].join('\n');
+      box.innerHTML = generateQrSvg(payload, 80);
       const cap = byId('clmQrCaption');
       if (cap) {
         cap.textContent = `Matrícula N.° ${num} · ${nom} · ${cur} (${tur})`;
