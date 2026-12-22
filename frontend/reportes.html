@@ -120,7 +120,7 @@
           <div class="toolbar-top">
             <div>
               <h2>Filtros del Resumen CLM 2027</h2>
-              <p>Filtra por sector, turno, curso o fechas; los botones de Excel y PDF exportan exactamente la vista filtrada.</p>
+              <p>Filtra por indicador, turno, curso o fechas; los botones de Excel y PDF exportan exactamente la vista filtrada.</p>
             </div>
 
             <div class="export-actions">
@@ -141,12 +141,14 @@
 
           <div class="filters-grid">
             <div class="filter-field">
-              <label for="reportSectorFilter">Sector</label>
+              <label for="reportSectorFilter">Indicador</label>
               <select id="reportSectorFilter">
-                <option value="">Todos los sectores</option>
-                <option value="ARTE Y CULTURA">Arte y Cultura</option>
-                <option value="COMERCIO Y SERVICIO">Comercio y Servicio</option>
-                <option value="INDUSTRIA Y CONSTRUCCIÓN">Industria y Construcción</option>
+                <option value="">Todos los indicadores</option>
+                <option value="TIC">TIC</option>
+                <option value="CLM">CLM</option>
+                <option value="EC">EC</option>
+                <option value="ING">ING</option>
+                <option value="AYC">AYC</option>
               </select>
             </div>
 
@@ -202,7 +204,7 @@
           </div>
 
           <div class="toolbar-status-row">
-            <span class="active-filter-pill" id="activeFilterSummary">Mostrando: Todos los sectores</span>
+            <span class="active-filter-pill" id="activeFilterSummary">Mostrando: Todos los indicadores y cursos</span>
             <label class="toggle-detail-label">
               <input type="checkbox" id="toggleStudentDetail">
               <span>Incluir listado detallado de estudiantes matriculados</span>

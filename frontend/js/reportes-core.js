@@ -191,7 +191,7 @@
 
     function getFilterDescriptor() {
       const parts = [];
-      if (sectorFilter.value) parts.push(`Sector: ${formatSectorLabel(sectorFilter.value)}`);
+      if (sectorFilter.value) parts.push(`Indicador: ${sectorFilter.value}`);
       if (shiftFilter.value) parts.push(`Turno: ${shiftFilter.value}`);
       if (courseSearch.value.trim()) parts.push(`Curso: "${courseSearch.value.trim()}"`);
       if (occupancyFilter.value === 'with') parts.push('Solo con matrículas');
@@ -199,11 +199,26 @@
       if (dateFromInput.value || dateToInput.value) {
         parts.push(`Fechas: ${formatDateEs(dateFromInput.value) || 'Inicio'} al ${formatDateEs(dateToInput.value) || 'Hoy'}`);
       }
-      return parts.length ? parts.join(' · ') : 'Todos los sectores y cursos';
+      return parts.length ? parts.join(' · ') : 'Todos los indicadores y cursos';
+    }
+
+    function resolveEnrollmentIndicator(item, baseCatalog) {
+      if (item.indicador) {
+        return window.CLMCatalog?.normalizeIndicator
+          ? window.CLMCatalog.normalizeIndicator(item.indicador, item.sector_name)
+          : String(item.indicador).trim().toUpperCase();
+      }
+      const courseNorm = normalizeText(item.specialty_course);
+      const found = baseCatalog.find(c => normalizeText(c.course) === courseNorm);
+      if (found?.indicador) return String(found.indicador).trim().toUpperCase();
+      const itemSector = normalizeOfficialSectorKey(item.sector_name);
+      return window.CLMCatalog?.normalizeIndicator
+        ? window.CLMCatalog.normalizeIndicator('', itemSector)
+        : (itemSector === 'ARTE Y CULTURA' ? 'AYC' : 'CLM');
     }
 
     function buildSummaryData() {
-      const selectedSector = sectorFilter.value;
+      const selectedIndicator = normalizeText(sectorFilter.value);
       const selectedShift = shiftFilter.value;
       const searchNorm = normalizeText(courseSearch.value);
       const occupancy = occupancyFilter.value;
@@ -213,6 +228,7 @@
       const customMetas = {};
       const shiftMetas = {};
       const selectedShiftNorm = normalizeText(selectedShift);
+      const baseCatalog = state.catalogCourses.length ? state.catalogCourses : SEED_COURSES;
 
       // 1. Filtrar matrículas ACTIVAS según los criterios seleccionados
       // Nota: Las matrículas de CUPO ADICIONAL (is_extra_quota) NO se cuentan dentro de las metas reales.
@@ -220,7 +236,8 @@
         if ((item.status || 'ACTIVA') !== 'ACTIVA') return false;
         if (item.is_extra_quota) return false;
         const itemSector = normalizeOfficialSectorKey(item.sector_name);
-        if (selectedSector && itemSector !== selectedSector) return false;
+        const itemIndicator = resolveEnrollmentIndicator(item, baseCatalog);
+        if (selectedIndicator && normalizeText(itemIndicator) !== selectedIndicator) return false;
         if (selectedShift) {
           const itemShiftNorm = normalizeText(item.shift_name);
           const itemShiftBucket = window.CLMCatalog?.resolveShiftBucket(item.shift_name) || itemShiftNorm;
@@ -235,7 +252,7 @@
         if (dateFrom && item.enrollment_date && item.enrollment_date < dateFrom) return false;
         if (dateTo && item.enrollment_date && item.enrollment_date > dateTo) return false;
         const courseNorm = normalizeText(item.specialty_course);
-        if (searchNorm && !courseNorm.includes(searchNorm) && !normalizeText(itemSector).includes(searchNorm)) {
+        if (searchNorm && !courseNorm.includes(searchNorm) && !normalizeText(itemSector).includes(searchNorm) && !normalizeText(itemIndicator).includes(searchNorm)) {
           return false;
         }
         return true;
@@ -280,7 +297,6 @@
         return courseMap.get(key);
       };
 
-      const baseCatalog = state.catalogCourses.length ? state.catalogCourses : SEED_COURSES;
       for (const item of baseCatalog) {
         upsertCourse(item.sector, item.course, item.meta_base, item.indicador || '');
       }
@@ -308,15 +324,17 @@
       }
 
       // 3. Aplicar filtros de visualización sobre filas de cursos
-      const SECTOR_ORDER = {
-        'ARTE Y CULTURA': 1,
-        'COMERCIO Y SERVICIO': 2,
-        'INDUSTRIA Y CONSTRUCCIÓN': 3,
+      const INDICATOR_ORDER = {
+        TIC: 1,
+        CLM: 2,
+        EC: 3,
+        ING: 4,
+        AYC: 5,
       };
 
       const rows = [...courseMap.values()]
         .filter(row => {
-          if (selectedSector && row.sectorKey !== selectedSector) return false;
+          if (selectedIndicator && normalizeText(row.indicador) !== selectedIndicator) return false;
           if (searchNorm && !normalizeText(row.course).includes(searchNorm) && !normalizeText(row.sectorLabel).includes(searchNorm) && !normalizeText(row.indicador).includes(searchNorm)) {
             return false;
           }
@@ -330,8 +348,8 @@
           return { ...row, available, pct };
         })
         .sort((a, b) => {
-          const ordA = SECTOR_ORDER[a.sectorKey] || 99;
-          const ordB = SECTOR_ORDER[b.sectorKey] || 99;
+          const ordA = INDICATOR_ORDER[normalizeText(a.indicador)] || 99;
+          const ordB = INDICATOR_ORDER[normalizeText(b.indicador)] || 99;
           if (ordA !== ordB) return ordA - ordB;
           return a.course.localeCompare(b.course, 'es', { sensitivity: 'base' });
         });
