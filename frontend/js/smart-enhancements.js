@@ -251,7 +251,7 @@ import { generateQrSvg } from './qr-mini.js';
         `Turno: ${tur}`,
         `Inicio: ${ini}`,
       ].join('\n');
-      box.innerHTML = generateQrSvg(payload, 80);
+      box.innerHTML = generateQrSvg(payload, 66);
       const cap = byId('clmQrCaption');
       if (cap) {
         cap.textContent = `Matrícula N.° ${num} · ${nom} · ${cur} (${tur})`;
