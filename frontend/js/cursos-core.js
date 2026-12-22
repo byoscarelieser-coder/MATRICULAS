@@ -716,8 +716,9 @@
 
       const syncResult = await syncCatalogToSupabase(nextList);
       if (!syncResult.ok) {
+        const detail = syncResult.error?.message || syncResult.error?.details || '';
         importPreviewBox.className = 'perms-feedback is-err';
-        importPreviewBox.textContent = 'No se importaron los cambios porque Supabase rechazó la sincronización. Revise su permiso y la conexión.';
+        importPreviewBox.textContent = `No se importaron los cambios. Supabase rechazó la sincronización${detail ? `: ${detail}` : '; revise su permiso y la conexión.'}`;
         importPreviewBox.hidden = false;
         return;
       }
@@ -776,8 +777,9 @@
 
       const syncResult = await syncCatalogToSupabase([itemData]);
       if (!syncResult.ok) {
+        const detail = syncResult.error?.message || syncResult.error?.details || '';
         editorFeedback.className = 'perms-feedback is-err';
-        editorFeedback.textContent = 'No se guardó el curso. Supabase rechazó el cambio; revise la conexión y sus permisos.';
+        editorFeedback.textContent = `No se guardó el curso. Supabase rechazó el cambio${detail ? `: ${detail}` : '; revise la conexión y sus permisos.'}`;
         editorFeedback.hidden = false;
         return;
       }
@@ -1044,7 +1046,8 @@
             const changed = updatedList.find(it => it.id === row.id);
             const syncResult = changed ? await syncCatalogToSupabase([changed]) : { ok: false };
             if (!syncResult.ok) {
-              window.alert('No se guardó la ubicación porque Supabase rechazó el cambio.');
+              const detail = syncResult.error?.message || syncResult.error?.details || '';
+              window.alert(`No se guardó la ubicación en Supabase${detail ? `: ${detail}` : '.'}`);
               locInput.value = row.ubicacion || '';
               return;
             }
