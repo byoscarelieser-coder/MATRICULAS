@@ -149,9 +149,11 @@
               <span>Indicador</span>
               <select id="cursosIndicadorFilter">
                 <option value="">Todos los indicadores</option>
-                <option value="ARTE Y CULTURA">Arte y Cultura</option>
-                <option value="COMERCIO">Comercio</option>
-                <option value="INDUSTRIA">Industria</option>
+                <option value="TIC">TIC</option>
+                <option value="CLM">CLM</option>
+                <option value="EC">EC</option>
+                <option value="ING">ING</option>
+                <option value="AYC">AYC</option>
               </select>
             </label>
 
@@ -230,6 +232,7 @@
                   <th>DÍAS</th>
                   <th>FECHA DE INICIO</th>
                   <th>HORARIO</th>
+                  <th>UBICACIÓN DE AULA</th>
                   <th class="num-col">MATRÍCULAS</th>
                   <th class="num-col">CUPOS ADICIONALES</th>
                   <th class="num-col">ADICIONALES DISPONIBLES</th>
@@ -239,7 +242,7 @@
                 </tr>
               </thead>
               <tbody id="cursosTableBody">
-                <tr><td colspan="23" class="empty-cell">Cargando catálogo oficial de cursos…</td></tr>
+                <tr><td colspan="24" class="empty-cell">Cargando catálogo oficial de cursos…</td></tr>
               </tbody>
             </table>
           </div>
@@ -271,9 +274,11 @@
           <label class="filter-field">
             <span>INDICADOR *</span>
             <select id="fIndicador" required>
-              <option value="ARTE Y CULTURA">ARTE Y CULTURA</option>
-              <option value="COMERCIO">COMERCIO</option>
-              <option value="INDUSTRIA">INDUSTRIA</option>
+              <option value="TIC">TIC</option>
+              <option value="CLM">CLM</option>
+              <option value="EC">EC</option>
+              <option value="ING">ING</option>
+              <option value="AYC">AYC</option>
             </select>
           </label>
 
@@ -371,6 +376,12 @@
               <option value="1:00 pm - 5:00 pm"></option>
               <option value="8:00 am - 5:00 pm"></option>
             </datalist>
+          </label>
+
+          <label class="filter-field cursos-col-span-2">
+            <span>UBICACIÓN DE AULA (SELECCIONABLE Y EDITABLE MANUALMENTE)</span>
+            <input type="text" id="fUbicacion" list="classroomLocationList" placeholder="Ej. EDIFICIO A: LAB #1, EDIFICIO C PLANTA BAJA: AULA DE CANTO…">
+            <datalist id="classroomLocationList"></datalist>
           </label>
         </div>
 

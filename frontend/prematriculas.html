@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/matriculas.css">
   <link rel="stylesheet" href="css/prematriculas.css">
   <script defer src="js/auth-permissions.js" data-classic-fallback></script>
+  <script defer src="js/catalog-ofertas.js" data-classic-fallback></script>
   <script defer src="js/prematriculas-core.js" data-classic-fallback></script>
   <script type="module" src="js/prematriculas.js"></script>
   <link rel="stylesheet" href="css/motion.css">
@@ -48,6 +49,10 @@
     <main class="sheet-viewport">
       <form id="preForm" class="official-sheet" autocomplete="off" novalidate>
         <input type="hidden" id="preId" name="pre_id">
+        <input type="hidden" id="enrollment_channel" name="enrollment_channel" value="PRESENCIAL">
+        <input type="hidden" id="preDisplayStatus" name="status" value="PRE_MATRICULADO">
+        <input type="hidden" id="attending_staff_name" name="attending_staff_name">
+        <input type="hidden" id="followup_contact_phone" name="followup_contact_phone">
 
         <!-- ENCABEZADO INSTITUCIONAL (IDÉNTICO A FICHA CLM 2027) -->
         <header class="sheet-header">
@@ -144,9 +149,9 @@
                 <input type="text" id="first_name" name="first_name" class="sheet-control" required maxlength="100" aria-label="Primer nombre">
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">SEGUNDO NOMBRE</th>
+              <th scope="row">N.° CÓDIGO PERSONAS</th>
               <td class="cell-input">
-                <input type="text" id="second_name" name="second_name" class="sheet-control" maxlength="100" aria-label="Segundo nombre">
+                <input type="text" id="person_code" name="person_code" class="sheet-control text-center" maxlength="80" aria-label="Número de código de personas">
               </td>
             </tr>
             <tr>
@@ -155,9 +160,9 @@
                 <input type="text" id="last_name" name="last_name" class="sheet-control" required maxlength="100" aria-label="Primer apellido">
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">SEGUNDO APELLIDO</th>
+              <th scope="row">SEGUNDO NOMBRE</th>
               <td class="cell-input">
-                <input type="text" id="second_last_name" name="second_last_name" class="sheet-control" maxlength="100" aria-label="Segundo apellido">
+                <input type="text" id="second_name" name="second_name" class="sheet-control" maxlength="100" aria-label="Segundo nombre">
               </td>
             </tr>
             <tr>
@@ -167,9 +172,9 @@
                 <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de tipo de identificación">▾</button>
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">N.° IDENTIFICACIÓN</th>
+              <th scope="row">SEGUNDO APELLIDO</th>
               <td class="cell-input">
-                <input type="text" id="identity_number" name="identity_number" class="sheet-control text-center" maxlength="80" aria-label="Número de identificación">
+                <input type="text" id="second_last_name" name="second_last_name" class="sheet-control" maxlength="100" aria-label="Segundo apellido">
               </td>
             </tr>
             <tr>
@@ -179,9 +184,9 @@
                 <span class="print-only-val text-center" data-print="birth_date"></span>
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">LUGAR DE NACIMIENTO</th>
+              <th scope="row">N.° IDENTIFICACIÓN</th>
               <td class="cell-input">
-                <input type="text" id="birth_place" name="birth_place" class="sheet-control" aria-label="Lugar de nacimiento">
+                <input type="text" id="identity_number" name="identity_number" class="sheet-control text-center" maxlength="80" aria-label="Número de identificación">
               </td>
             </tr>
             <tr>
@@ -191,10 +196,9 @@
                 <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de nacionalidad">▾</button>
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">SEXO</th>
-              <td class="cell-input cell-combo">
-                <input type="text" id="sex" name="sex" class="sheet-control sheet-combo text-center" data-combo="sex" aria-label="Sexo">
-                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de sexo">▾</button>
+              <th scope="row">LUGAR DE NACIMIENTO</th>
+              <td class="cell-input">
+                <input type="text" id="birth_place" name="birth_place" class="sheet-control" aria-label="Lugar de nacimiento">
               </td>
             </tr>
             <tr>
@@ -204,10 +208,10 @@
                 <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de estado civil">▾</button>
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">ETNIA</th>
+              <th scope="row">SEXO</th>
               <td class="cell-input cell-combo">
-                <input type="text" id="ethnicity" name="ethnicity" class="sheet-control sheet-combo text-center" data-combo="ethnicity" value="NINGUNA" aria-label="Etnia">
-                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de etnia">▾</button>
+                <input type="text" id="sex" name="sex" class="sheet-control sheet-combo text-center" data-combo="sex" aria-label="Sexo">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de sexo">▾</button>
               </td>
             </tr>
             <tr>
@@ -217,10 +221,10 @@
                 <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de idioma">▾</button>
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">DISCAPACIDAD / CONDICIÓN A INFORMAR</th>
+              <th scope="row">ETNIA</th>
               <td class="cell-input cell-combo">
-                <input type="text" id="disability_condition" name="disability_condition" class="sheet-control sheet-combo text-center" data-combo="disability_condition" value="Ninguna" aria-label="Discapacidad o condición a informar">
-                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de discapacidad">▾</button>
+                <input type="text" id="ethnicity" name="ethnicity" class="sheet-control sheet-combo text-center" data-combo="ethnicity" value="NINGUNA" aria-label="Etnia">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de etnia">▾</button>
               </td>
             </tr>
             <tr>
@@ -230,10 +234,10 @@
                 <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de departamento domiciliar">▾</button>
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">MUNICIPIO DOMICILIAR</th>
+              <th scope="row">DISCAPACIDAD / CONDICIÓN A INFORMAR</th>
               <td class="cell-input cell-combo">
-                <input type="text" id="home_municipality" name="home_municipality" class="sheet-control sheet-combo text-center" data-combo="home_municipality" aria-label="Municipio domiciliar">
-                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de municipio domiciliar">▾</button>
+                <input type="text" id="disability_condition" name="disability_condition" class="sheet-control sheet-combo text-center" data-combo="disability_condition" value="Ninguna" aria-label="Discapacidad o condición a informar">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de discapacidad">▾</button>
               </td>
             </tr>
             <tr>
@@ -243,9 +247,10 @@
                 <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de distrito">▾</button>
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">COMUNIDAD / BARRIO</th>
-              <td class="cell-input">
-                <input type="text" id="community_neighborhood" name="community_neighborhood" class="sheet-control text-center" aria-label="Comunidad o barrio">
+              <th scope="row">MUNICIPIO DOMICILIAR</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="home_municipality" name="home_municipality" class="sheet-control sheet-combo text-center" data-combo="home_municipality" aria-label="Municipio domiciliar">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de municipio domiciliar">▾</button>
               </td>
             </tr>
             <tr>
@@ -255,9 +260,9 @@
                 <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de área">▾</button>
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">DIRECCIÓN DOMICILIAR</th>
+              <th scope="row">COMUNIDAD / BARRIO</th>
               <td class="cell-input">
-                <input type="text" id="address" name="address" class="sheet-control text-center" aria-label="Dirección domiciliar">
+                <input type="text" id="community_neighborhood" name="community_neighborhood" class="sheet-control text-center" aria-label="Comunidad o barrio">
               </td>
             </tr>
             <tr>
@@ -266,15 +271,26 @@
                 <input type="tel" id="home_phone" name="home_phone" class="sheet-control text-center" aria-label="Teléfono domicilio">
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">TELÉFONO CELULAR</th>
+              <th scope="row">DIRECCIÓN DOMICILIAR</th>
               <td class="cell-input">
-                <input type="tel" id="phone" name="phone" class="sheet-control text-center" aria-label="Teléfono celular">
+                <input type="text" id="address" name="address" class="sheet-control text-center" aria-label="Dirección domiciliar">
               </td>
             </tr>
             <tr>
               <th scope="row">CORREO ELECTRÓNICO</th>
               <td class="cell-input">
                 <input type="email" id="email" name="email" class="sheet-control" aria-label="Correo electrónico">
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">TELÉFONO CELULAR</th>
+              <td class="cell-input">
+                <input type="tel" id="phone" name="phone" class="sheet-control text-center" aria-label="Teléfono celular">
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">PROFESIÓN U OFICIO</th>
+              <td class="cell-input">
+                <input type="text" id="profession_occupation" name="profession_occupation" class="sheet-control text-center" value="ESTUDIANTE" aria-label="Profesión u oficio">
               </td>
               <td class="cell-gap"></td>
               <th scope="row">NIVEL ACADÉMICO</th>
@@ -284,29 +300,15 @@
               </td>
             </tr>
             <tr>
-              <th scope="row">PROFESIÓN U OFICIO</th>
+              <th scope="row">NÚM. PERSONAS EN EL HOGAR</th>
               <td class="cell-input">
-                <input type="text" id="profession_occupation" name="profession_occupation" class="sheet-control text-center" value="ESTUDIANTE" aria-label="Profesión u oficio">
+                <input type="number" id="household_members_count" name="household_members_count" min="1" max="30" class="sheet-control text-center" aria-label="Número de personas en el hogar">
               </td>
               <td class="cell-gap"></td>
               <th scope="row">¿TRABAJA?</th>
               <td class="cell-input cell-combo">
                 <input type="text" id="is_working" name="is_working" class="sheet-control sheet-combo text-center" data-combo="is_working" value="NO" aria-label="¿Trabaja?">
                 <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de si trabaja">▾</button>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">NÚM. PERSONAS EN EL HOGAR</th>
-              <td class="cell-input">
-                <input type="number" id="household_members_count" name="household_members_count" min="1" max="30" class="sheet-control text-center" aria-label="Número de personas en el hogar">
-              </td>
-              <td class="cell-gap"></td>
-              <td class="cell-empty-label"></td>
-              <td class="cell-empty-split">
-                <div class="split-cell-wrap">
-                  <span class="split-cell-left"></span>
-                  <span class="split-cell-right"></span>
-                </div>
               </td>
             </tr>
           </tbody>
@@ -434,14 +436,11 @@
                 <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de tipo de beca">▾</button>
               </td>
               <td class="cell-gap"></td>
-              <th scope="row">ES REPITENTE</th>
-              <td class="cell-repeater">
-                <div class="repeater-wrap">
-                  <label class="repeater-check-half">
-                    <input type="checkbox" id="is_repeater" name="is_repeater" class="sheet-checkbox" aria-label="Es repitente">
-                  </label>
-                  <span class="repeater-extra-half"></span>
-                </div>
+              <th scope="row">UBICACIÓN DE AULA</th>
+              <td class="cell-input cell-combo">
+                <input type="text" id="classroom_location" name="classroom_location" class="sheet-control sheet-combo text-center" data-combo="classroom_location" aria-label="Ubicación de aula">
+                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de ubicación de aula">▾</button>
+                <input type="checkbox" id="is_repeater" name="is_repeater" hidden aria-hidden="true">
               </td>
             </tr>
             <tr>
@@ -535,57 +534,11 @@
           </tbody>
         </table>
 
-        <!-- SECCIÓN V: DATOS DE GESTIÓN Y SEGUIMIENTO DE LA PRE-MATRÍCULA -->
-        <table class="sheet-table">
-          <colgroup>
-            <col class="col-l1">
-            <col class="col-v1">
-            <col class="col-gap">
-            <col class="col-l2">
-            <col class="col-v2">
-          </colgroup>
-          <thead>
-            <tr class="section-bar">
-              <th colspan="5">V. DATOS DE GESTIÓN Y SEGUIMIENTO DE LA PRE-MATRÍCULA</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">CANAL DE PRE-MATRÍCULA</th>
-              <td class="cell-input cell-combo">
-                <input type="text" id="enrollment_channel" name="enrollment_channel" class="sheet-control sheet-combo" data-combo="enrollment_channel" value="PRESENCIAL" aria-label="Canal de pre-matrícula">
-                <button type="button" class="combo-toggle no-print" tabindex="-1" aria-label="Opciones de canal de pre-matrícula">▾</button>
-              </td>
-              <td class="cell-gap"></td>
-              <th scope="row">ESTADO</th>
-              <td class="cell-input">
-                <select id="preDisplayStatus" name="status" class="sheet-control text-center" aria-label="Estado">
-                  <option value="PRE_MATRICULADO">PENDIENTE</option>
-                  <option value="CONFIRMADA">CONFIRMADA</option>
-                  <option value="NO_CONTINUA">NO CONTINÚA</option>
-                  <option value="ANULADA" disabled>ANULADA</option>
-                </select>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">RESPONSABLE QUE ATIENDE</th>
-              <td class="cell-input">
-                <input type="text" id="attending_staff_name" name="attending_staff_name" class="sheet-control" readonly aria-label="Responsable que atiende">
-              </td>
-              <td class="cell-gap"></td>
-              <th scope="row">TELÉFONO / CONTACTO DE SEGUIMIENTO</th>
-              <td class="cell-input">
-                <textarea id="followup_contact_phone" name="followup_contact_phone" rows="2" class="sheet-control sheet-followup-area" readonly aria-label="Teléfono o contacto de seguimiento"></textarea>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <!-- SECCIÓN VI: OBSERVACIONES / INFORMACIÓN ADICIONAL (MANTENIENDO EL AJUSTE DE PRE-MATRÍCULA) -->
+        <!-- SECCIÓN V: OBSERVACIONES / INFORMACIÓN ADICIONAL (MANTENIENDO EL AJUSTE DE PRE-MATRÍCULA) -->
         <table class="sheet-table sheet-obs-table">
           <thead>
             <tr class="section-bar">
-              <th>VI. OBSERVACIONES / INFORMACIÓN ADICIONAL (Pre-Matrícula Provisional):</th>
+              <th>V. OBSERVACIONES / INFORMACIÓN ADICIONAL (Pre-Matrícula Provisional):</th>
             </tr>
           </thead>
           <tbody>

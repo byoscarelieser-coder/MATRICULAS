@@ -295,6 +295,7 @@
           dias: findCol(['DIAS', 'DIAS_CLASES', 'DIAS_DE_CLASES']),
           fecha_inicio: findCol(['FECHA_DE_INICIO', 'FECHA_INICIO', 'INICIO']),
           horario: findCol(['HORARIO', 'HORA']),
+          ubicacion: findCol(['UBICACION', 'UBICACION_DE_AULA', 'AULA', 'LABORATORIO', 'TALLER']),
         };
         break;
       }
@@ -320,6 +321,7 @@
       const rawDias = colMap.dias >= 0 ? line[colMap.dias] : '';
       const rawFecha = colMap.fecha_inicio >= 0 ? line[colMap.fecha_inicio] : '';
       const rawHorario = colMap.horario >= 0 ? line[colMap.horario] : '';
+      const rawUbicacion = colMap.ubicacion >= 0 ? line[colMap.ubicacion] : '';
 
       const hasShiftCols =
         colMap.meta_matutino >= 0 ||
@@ -341,6 +343,7 @@
         dias: rawDias,
         fecha_inicio: normalizeDateToIso(rawFecha),
         horario: rawHorario,
+        ubicacion: rawUbicacion,
       };
 
       if (hasShiftCols) {
@@ -404,6 +407,17 @@
     const importPreviewBox = byId('importPreviewBox');
     const confirmImportBtn = byId('confirmImportExcel');
     const extraQuotaModal = byId('extraQuotaModal');
+
+    // Poblar catálogo oficial de ubicaciones por edificio y planta
+    const locationListEl = byId('classroomLocationList');
+    if (locationListEl && window.CLMCatalog?.CLASSROOM_LOCATIONS) {
+      locationListEl.replaceChildren();
+      for (const loc of window.CLMCatalog.CLASSROOM_LOCATIONS) {
+        const opt = document.createElement('option');
+        opt.value = loc;
+        locationListEl.append(opt);
+      }
+    }
 
     const state = {
       mode: 'local',
@@ -507,15 +521,17 @@
         byId('fDias').value = item.dias || '';
         byId('fFechaInicio').value = normalizeDateToIso(item.fecha_inicio);
         byId('fHorario').value = item.horario || '';
+        if (byId('fUbicacion')) byId('fUbicacion').value = item.ubicacion || '';
       } else {
         byId('courseEditorTitle').textContent = 'Agregar curso / oferta manual';
         byId('editCourseId').value = '';
-        byId('fIndicador').value = 'ARTE Y CULTURA';
+        byId('fIndicador').value = 'CLM';
         byId('fSector').value = 'COMERCIO Y SERVICIO';
         for (const [id, key] of MODAL_SHIFT_IDS) {
           byId(id).value = (key === 'meta_matutino' || key === 'meta_vespertino') ? '20' : '0';
         }
         recalcModalTotalBecas();
+        if (byId('fUbicacion')) byId('fUbicacion').value = '';
       }
       editorModal.hidden = false;
       editorModal.setAttribute('aria-hidden', 'false');
@@ -530,9 +546,10 @@
     // Auto-sugerir SECTOR al cambiar INDICADOR
     byId('fIndicador')?.addEventListener('change', () => {
       const ind = byId('fIndicador').value;
-      if (ind === 'INDUSTRIA') byId('fSector').value = 'INDUSTRIA Y CONSTRUCCIÓN';
-      else if (ind === 'COMERCIO') byId('fSector').value = 'COMERCIO Y SERVICIO';
-      else if (ind === 'ARTE Y CULTURA') byId('fSector').value = 'ARTE Y CULTURA';
+      if (ind === 'AYC') byId('fSector').value = 'ARTE Y CULTURA';
+      else if (['TIC', 'CLM', 'EC', 'ING'].includes(ind) && byId('fSector').value === 'ARTE Y CULTURA') {
+        byId('fSector').value = 'COMERCIO Y SERVICIO';
+      }
     });
 
     // Auto-rellenar DÍAS, FECHA DE INICIO y HORARIO al seleccionar TURNO
@@ -570,9 +587,9 @@
       }
       state.pendingImportItems = result.items;
       confirmImportBtn.disabled = false;
-      const art = result.items.filter(i => i.indicador === 'ARTE Y CULTURA').length;
-      const com = result.items.filter(i => i.indicador === 'COMERCIO').length;
-      const ind = result.items.filter(i => i.indicador === 'INDUSTRIA').length;
+      const art = result.items.filter(i => window.CLMCatalog.resolveOfficialSector(i.indicador, i.sector) === 'ARTE Y CULTURA').length;
+      const com = result.items.filter(i => window.CLMCatalog.resolveOfficialSector(i.indicador, i.sector) === 'COMERCIO Y SERVICIO').length;
+      const ind = result.items.filter(i => window.CLMCatalog.resolveOfficialSector(i.indicador, i.sector) === 'INDUSTRIA Y CONSTRUCCIÓN').length;
       importPreviewBox.className = 'perms-feedback is-ok';
       importPreviewBox.textContent =
         `✅ Estructura válida: ${result.items.length} curso(s) detectados ` +
@@ -644,8 +661,13 @@
         if (payload.length) {
           const { error } = await state.supabase
             .from('clm_catalog_offerings')
-            .upsert(payload, { onConflict: 'external_id' });
-          if (error) return { ok: false, error };
+            .upsert(payload.map((p, idx) => ({ ...p, ubicacion: list[idx]?.ubicacion || '' })), { onConflict: 'external_id' });
+          if (error) {
+            const { error: retryError } = await state.supabase
+              .from('clm_catalog_offerings')
+              .upsert(payload, { onConflict: 'external_id' });
+            if (retryError) return { ok: false, error: retryError };
+          }
         }
         return { ok: true };
       } catch {
@@ -731,6 +753,7 @@
         dias: byId('fDias').value,
         fecha_inicio: byId('fFechaInicio').value,
         horario: byId('fHorario').value,
+        ubicacion: byId('fUbicacion')?.value || '',
         active: true,
         updated_at: new Date().toISOString(),
       });
@@ -879,7 +902,7 @@
 
       tbody.replaceChildren();
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="23" class="empty-cell">No hay cursos u ofertas que coincidan con el filtro seleccionado.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="24" class="empty-cell">No hay cursos u ofertas que coincidan con el filtro seleccionado.</td></tr>';
         return;
       }
 
@@ -993,6 +1016,47 @@
         addTd(row.dias || '—', 'audit-nowrap-cell');
         addTd(formatDateEs(row.fecha_inicio) || '—', 'audit-nowrap-cell');
         addTd(row.horario || '—', 'audit-nowrap-cell');
+
+        // UBICACIÓN DE AULA (editable en línea con sugerencias de edificios/plantas y escritura libre)
+        const tdLoc = document.createElement('td');
+        tdLoc.className = 'audit-nowrap-cell';
+        if (canManage) {
+          const locInput = document.createElement('input');
+          locInput.type = 'text';
+          locInput.setAttribute('list', 'classroomLocationList');
+          locInput.className = 'shift-meta-inline';
+          locInput.style.width = '220px';
+          locInput.style.textAlign = 'left';
+          locInput.placeholder = 'Seleccionar o escribir aula…';
+          locInput.value = row.ubicacion || '';
+          locInput.title = 'Seleccione un edificio/aula o escriba manualmente la ubicación (Enter guarda)';
+          locInput.setAttribute('aria-label', `Ubicación de aula para ${row.curso}`);
+          locInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); locInput.blur(); }
+          });
+          locInput.addEventListener('change', async () => {
+            const nextLoc = String(locInput.value || '').trim().toUpperCase();
+            locInput.value = nextLoc;
+            if (nextLoc === (row.ubicacion || '')) return;
+            const updatedList = state.catalog.map(it => it.id === row.id
+              ? window.CLMCatalog.sanitizeItem({ ...it, ubicacion: nextLoc, updated_at: new Date().toISOString() })
+              : it);
+            const changed = updatedList.find(it => it.id === row.id);
+            const syncResult = changed ? await syncCatalogToSupabase([changed]) : { ok: false };
+            if (!syncResult.ok) {
+              window.alert('No se guardó la ubicación porque Supabase rechazó el cambio.');
+              locInput.value = row.ubicacion || '';
+              return;
+            }
+            state.catalog = window.CLMCatalog.writeCatalog(updatedList);
+            renderTable();
+          });
+          tdLoc.append(locInput);
+        } else {
+          tdLoc.textContent = row.ubicacion || '—';
+        }
+        tr.append(tdLoc);
+
         addTd(String(row.matriculas), 'num-col');
         const extraCell = addTd('', 'num-col extra-quota-cell');
         const extraCount = document.createElement('strong');
@@ -1088,7 +1152,7 @@
       const headers = [
         'INDICADOR', 'SECTOR', 'CURSO',
         'MATUTINO (L-V)', 'VESPERTINO (L-V)', 'SÁBADO MATUTINO', 'SÁBADO VESPERTINO', 'SÁBADO TODO EL DÍA', 'DOMINGO MATUTINO', 'DOMINGO VESPERTINO', 'DOMINGO TODO EL DÍA',
-        'BECAS', 'TURNO', 'DÍAS', 'FECHA DE INICIO', 'HORARIO',
+        'BECAS', 'TURNO', 'DÍAS', 'FECHA DE INICIO', 'HORARIO', 'UBICACIÓN DE AULA',
         'MATRÍCULAS', 'CUPOS ADICIONALES', 'ADICIONALES DISPONIBLES', 'DISPONIBLES', '% AVANCE', 'ESTADO_CUPO',
       ];
       const thHtml = headers.map(
@@ -1109,6 +1173,7 @@
           r.dias || '',
           formatDateEs(r.fecha_inicio) || '',
           r.horario || '',
+          r.ubicacion || '',
           r.matriculas ?? 0,
           r.extra_enrolled ?? 0,
           r.extra_available ?? 0,
@@ -1189,6 +1254,7 @@
           dias: r.dias,
           fecha_inicio: r.fecha_inicio,
           horario: r.horario,
+          ubicacion: r.ubicacion,
           active: r.active,
           updated_at: r.updated_at,
         }));

@@ -165,6 +165,10 @@
     const detailSection = byId('detailSection');
     const detailTableBody = byId('detailTableBody');
     const auditFooter = byId('reportAuditFooter');
+    const districtLeaderName = byId('districtLeaderName');
+    const districtLeaderMeta = byId('districtLeaderMeta');
+    const districtTotalIdentified = byId('districtTotalIdentified');
+    const districtRankingList = byId('districtRankingList');
 
     const btnRefresh = byId('btnRefreshReport');
     const btnExportExcel = byId('btnExportExcel');
@@ -362,6 +366,164 @@
       addItem('Filtro aplicado', getFilterDescriptor());
     }
 
+    function computeDistrictReach(activeEnrollments) {
+      const counts = new Map();
+      let identifiedTotal = 0;
+      for (const item of activeEnrollments) {
+        const raw = String(item.district || '').trim();
+        const norm = normalizeText(raw);
+        if (!norm || norm === 'NO APLICA' || norm === 'N/A' || norm === '-') continue;
+        const label = raw.toUpperCase();
+        counts.set(label, (counts.get(label) || 0) + 1);
+        identifiedTotal += 1;
+      }
+      const list = [...counts.entries()]
+        .map(([district, count]) => ({
+          district,
+          count,
+          pct: identifiedTotal > 0 ? (count / identifiedTotal) * 100 : 0,
+        }))
+        .sort((a, b) => b.count - a.count || a.district.localeCompare(b.district, 'es'));
+      return { list, identifiedTotal };
+    }
+
+    function renderDistrictReachPanel(activeEnrollments) {
+      if (!districtRankingList) return;
+      const { list, identifiedTotal } = computeDistrictReach(activeEnrollments);
+      if (districtTotalIdentified) {
+        districtTotalIdentified.textContent = `${formatIntEs(identifiedTotal)} con distrito registrado`;
+      }
+      if (!list.length) {
+        if (districtLeaderName) districtLeaderName.textContent = 'Sin registros';
+        if (districtLeaderMeta) districtLeaderMeta.textContent = '0 matrículas (0,0% del alcance)';
+        districtRankingList.innerHTML = '<div class="district-empty">Aún no hay matrículas con distrito registrado.</div>';
+        return;
+      }
+      const leader = list[0];
+      if (districtLeaderName) districtLeaderName.textContent = leader.district;
+      if (districtLeaderMeta) {
+        districtLeaderMeta.textContent = `${formatIntEs(leader.count)} matrícula${leader.count === 1 ? '' : 's'} (${formatPercentEs(leader.count, identifiedTotal)} del alcance)`;
+      }
+      const maxCount = leader.count || 1;
+      districtRankingList.replaceChildren();
+      list.forEach((entry, idx) => {
+        const item = document.createElement('div');
+        item.className = `district-rank-item${idx === 0 ? ' is-top' : ''}`;
+        const row = document.createElement('div');
+        row.className = 'district-rank-row';
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = `${idx + 1}. ${entry.district}`;
+        const valSmall = document.createElement('small');
+        valSmall.textContent = `${formatIntEs(entry.count)} (${formatPercentEs(entry.count, identifiedTotal)})`;
+        row.append(nameSpan, valSmall);
+
+        const track = document.createElement('div');
+        track.className = 'district-bar-track';
+        const fill = document.createElement('div');
+        fill.className = 'district-bar-fill';
+        fill.style.width = `${Math.max(4, Math.round((entry.count / maxCount) * 100))}%`;
+        track.append(fill);
+
+        item.append(row, track);
+        districtRankingList.append(item);
+      });
+    }
+
+    function sortRowsByProgressDesc(rows) {
+      return [...rows].sort((a, b) => {
+        if (b.pct !== a.pct) return b.pct - a.pct;
+        if (b.enrolled !== a.enrolled) return b.enrolled - a.enrolled;
+        return a.course.localeCompare(b.course, 'es', { sensitivity: 'base' });
+      });
+    }
+
+    function renderSummaryTableRows(rows) {
+      tbody.replaceChildren();
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'empty-cell';
+        td.textContent = 'No hay cursos que coincidan con el filtro seleccionado.';
+        tr.append(td);
+        tbody.append(tr);
+        return;
+      }
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+        if (row.enrolled > 0) tr.classList.add('has-enrollments');
+
+        const tdSector = document.createElement('td');
+        tdSector.textContent = row.sectorLabel;
+        tr.append(tdSector);
+
+        const tdCourse = document.createElement('td');
+        tdCourse.textContent = row.course;
+        tr.append(tdCourse);
+
+        const tdMeta = document.createElement('td');
+        tdMeta.className = 'num-col';
+        if (state.canEditMeta) {
+          const metaInput = document.createElement('input');
+          metaInput.type = 'number';
+          metaInput.min = '0';
+          metaInput.max = '9999';
+          metaInput.className = 'meta-inline-input';
+          metaInput.value = String(row.metaBase);
+          metaInput.title = row.shiftMetaKey
+            ? `Editar meta del turno ${shiftFilter.value} para ${row.course}`
+            : 'Editar meta base general del curso';
+          metaInput.setAttribute('aria-label', `Meta base para ${row.course}`);
+          metaInput.addEventListener('change', () => {
+            const val = Math.max(0, Math.round(Number(metaInput.value) || 0));
+            if (row.shiftMetaKey && window.CLMAuth?.readShiftMetas && window.CLMAuth?.writeShiftMetas) {
+              const sMap = window.CLMAuth.readShiftMetas();
+              sMap[row.shiftMetaKey] = val;
+              window.CLMAuth.writeShiftMetas(sMap);
+            } else {
+              const map = readCustomMetas();
+              map[row.key] = val;
+              writeCustomMetas(map);
+            }
+            window.CLMAuth?.renderGlobalQuotaAlert({ enrollments: state.enrollments });
+            try {
+              const ch = new BroadcastChannel('clm2027_live_sync');
+              ch.postMessage({ type: 'META_UPDATED', at: Date.now() });
+              ch.close();
+            } catch {}
+            renderReport();
+          });
+          tdMeta.append(metaInput);
+        } else {
+          tdMeta.textContent = formatIntEs(row.metaBase);
+        }
+        tr.append(tdMeta);
+
+        const tdEnrolled = document.createElement('td');
+        tdEnrolled.className = 'num-col';
+        tdEnrolled.textContent = formatIntEs(row.enrolled);
+        tr.append(tdEnrolled);
+
+        const tdAvail = document.createElement('td');
+        tdAvail.className = 'num-col';
+        tdAvail.textContent = formatIntEs(row.available);
+        tr.append(tdAvail);
+
+        const tdPct = document.createElement('td');
+        tdPct.className = 'num-col';
+        const pctSpan = document.createElement('span');
+        const isMetaFull = row.metaBase > 0 && row.enrolled >= row.metaBase;
+        pctSpan.className = `progress-pill${isMetaFull ? ' is-full' : (row.pct >= 80 ? ' is-high' : '')}`;
+        pctSpan.textContent = isMetaFull
+          ? `META CUMPLIDA (${formatPercentEs(row.enrolled, row.metaBase)})`
+          : formatPercentEs(row.enrolled, row.metaBase);
+        tdPct.append(pctSpan);
+        tr.append(tdPct);
+
+        tbody.append(tr);
+      }
+    }
+
     function renderReport() {
       const { rows, totals, activeEnrollments } = buildSummaryData();
       state.lastRenderedRows = rows;
@@ -405,6 +567,8 @@
             : `Sin avances de matrícula: ${formatPercentEs(pct, 100)} registrado.`;
       }
 
+      renderDistrictReachPanel(activeEnrollments);
+
       // Totales en pie de tabla
       footMetaBase.textContent = formatIntEs(totals.metaBase);
       footEnrollments.textContent = formatIntEs(totals.enrolled);
@@ -412,90 +576,7 @@
       footProgress.textContent = formatPercentEs(totals.enrolled, totals.metaBase);
 
       // Cuerpo de tabla 6 columnas
-      tbody.replaceChildren();
-      if (!rows.length) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 6;
-        td.className = 'empty-cell';
-        td.textContent = 'No hay cursos que coincidan con el filtro seleccionado.';
-        tr.append(td);
-        tbody.append(tr);
-      } else {
-        for (const row of rows) {
-          const tr = document.createElement('tr');
-          if (row.enrolled > 0) tr.classList.add('has-enrollments');
-
-          const tdSector = document.createElement('td');
-          tdSector.textContent = row.sectorLabel;
-          tr.append(tdSector);
-
-          const tdCourse = document.createElement('td');
-          tdCourse.textContent = row.course;
-          tr.append(tdCourse);
-
-          const tdMeta = document.createElement('td');
-          tdMeta.className = 'num-col';
-          if (state.canEditMeta) {
-            const metaInput = document.createElement('input');
-            metaInput.type = 'number';
-            metaInput.min = '0';
-            metaInput.max = '9999';
-            metaInput.className = 'meta-inline-input';
-            metaInput.value = String(row.metaBase);
-            metaInput.title = row.shiftMetaKey
-              ? `Editar meta del turno ${shiftFilter.value} para ${row.course}`
-              : 'Editar meta base general del curso';
-            metaInput.setAttribute('aria-label', `Meta base para ${row.course}`);
-            metaInput.addEventListener('change', () => {
-              const val = Math.max(0, Math.round(Number(metaInput.value) || 0));
-              if (row.shiftMetaKey && window.CLMAuth?.readShiftMetas && window.CLMAuth?.writeShiftMetas) {
-                const sMap = window.CLMAuth.readShiftMetas();
-                sMap[row.shiftMetaKey] = val;
-                window.CLMAuth.writeShiftMetas(sMap);
-              } else {
-                const map = readCustomMetas();
-                map[row.key] = val;
-                writeCustomMetas(map);
-              }
-              window.CLMAuth?.renderGlobalQuotaAlert({ enrollments: state.enrollments });
-              try {
-                const ch = new BroadcastChannel('clm2027_live_sync');
-                ch.postMessage({ type: 'META_UPDATED', at: Date.now() });
-                ch.close();
-              } catch {}
-              renderReport();
-            });
-            tdMeta.append(metaInput);
-          } else {
-            tdMeta.textContent = formatIntEs(row.metaBase);
-          }
-          tr.append(tdMeta);
-
-          const tdEnrolled = document.createElement('td');
-          tdEnrolled.className = 'num-col';
-          tdEnrolled.textContent = formatIntEs(row.enrolled);
-          tr.append(tdEnrolled);
-
-          const tdAvail = document.createElement('td');
-          tdAvail.className = 'num-col';
-          tdAvail.textContent = formatIntEs(row.available);
-          tr.append(tdAvail);
-
-          const tdPct = document.createElement('td');
-          tdPct.className = 'num-col';
-          const pctSpan = document.createElement('span');
-          const isMetaFull = row.metaBase > 0 && row.enrolled >= row.metaBase;
-          pctSpan.className = `progress-pill${isMetaFull ? ' is-full' : (row.pct >= 80 ? ' is-high' : '')}`;
-          pctSpan.textContent = isMetaFull
-            ? `META CUMPLIDA (${formatPercentEs(row.enrolled, row.metaBase)})`
-            : formatPercentEs(row.enrolled, row.metaBase);
-          tdPct.append(pctSpan);
-          tr.append(tdPct);
-
-          tbody.append(tr);
-        }
-      }
+      renderSummaryTableRows(rows);
 
       // Tabla de detalle opcional
       const showDetail = Boolean(toggleDetail.checked);
@@ -586,13 +667,35 @@
 
     function exportToExcel() {
       renderReport();
-      const rows = state.lastRenderedRows;
+      const rows = sortRowsByProgressDesc(state.lastRenderedRows);
       const totals = state.lastTotals;
       const detail = state.lastFilteredEnrollments;
+      const districtData = computeDistrictReach(detail);
       const title = bannerTitle.textContent;
       const filterDesc = getFilterDescriptor();
       const generatedBy = state.profile?.full_name || 'Usuario autorizado';
       const generatedAt = formatDateTimeEs(new Date());
+
+      const districtSummaryHtml = districtData.list.length
+        ? `
+          <tr><td colspan="6"></td></tr>
+          <tr><td colspan="6" style="background:#1b365d;color:#ffffff;font-weight:bold;padding:6px 8px;">ALCANCE POR DISTRITO (MAYOR ALCANCE: ${escapeHtml(districtData.list[0].district)} — ${districtData.list[0].count} matrículas)</td></tr>
+          <tr>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:left;">POSICIÓN</th>
+            <th colspan="2" style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:left;">DISTRITO</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:right;">MATRÍCULAS</th>
+            <th colspan="2" style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:right;">% ALCANCE</th>
+          </tr>
+          ${districtData.list.map((d, idx) => `
+            <tr>
+              <td style="border:1px solid #b8c4d4;padding:4px 8px;">${idx + 1}</td>
+              <td colspan="2" style="border:1px solid #b8c4d4;padding:4px 8px;font-weight:${idx === 0 ? 'bold' : 'normal'};">${escapeHtml(d.district)}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 8px;text-align:right;">${d.count}</td>
+              <td colspan="2" style="border:1px solid #b8c4d4;padding:4px 8px;text-align:right;">${escapeHtml(formatPercentEs(d.count, districtData.identifiedTotal))}</td>
+            </tr>
+          `).join('')}
+        `
+        : '';
 
       const bodyRowsHtml = rows.map(r => `
         <tr>
@@ -697,6 +800,7 @@
               <td style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:right;font-weight:bold;">${totals.available}</td>
               <td style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:right;font-weight:bold;">${escapeHtml(formatPercentEs(totals.enrolled, totals.metaBase))}</td>
             </tr>
+            ${districtSummaryHtml}
             ${detailHtml}
             <tr><td colspan="6"></td></tr>
             <tr>
@@ -721,11 +825,18 @@
     }
 
     function exportToPdfOrPrint() {
+      renderReport();
+      renderSummaryTableRows(sortRowsByProgressDesc(state.lastRenderedRows));
       updateAuditFooter();
       const prevTitle = document.title;
       document.title = buildReportSlug();
+      const restoreOrder = () => {
+        document.title = prevTitle;
+        renderSummaryTableRows(state.lastRenderedRows);
+      };
+      window.addEventListener('afterprint', restoreOrder, { once: true });
       window.print();
-      setTimeout(() => { document.title = prevTitle; }, 400);
+      setTimeout(restoreOrder, 600);
     }
 
     // ========================================================================

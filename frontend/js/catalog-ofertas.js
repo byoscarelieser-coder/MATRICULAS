@@ -7,7 +7,80 @@
   if (window.CLMCatalog) return;
 
   const STORAGE_KEY = 'clm2027_offerings_catalog_v1';
+  const LOCATIONS_KEY = 'clm2027_course_locations_v1';
   const DEFAULT_BECAS = 40;
+
+  const CLASSROOM_LOCATIONS = [
+    // EDIFICIO A
+    'EDIFICIO A: LAB #1',
+    'EDIFICIO A: LAB #2',
+    'EDIFICIO A: TALLER DIBUJO ARQUITECTÓNICO',
+    // EDIFICIO B PLANTA ALTA
+    'EDIFICIO B PLANTA ALTA: LAB #3',
+    'EDIFICIO B PLANTA ALTA: LAB #4',
+    'EDIFICIO B PLANTA ALTA: LAB #5',
+    'EDIFICIO B PLANTA ALTA: AULA TEÓRICA #1',
+    'EDIFICIO B PLANTA ALTA: AULA TEÓRICA #2',
+    'EDIFICIO B PLANTA ALTA: AULA TEÓRICA #3',
+    'EDIFICIO B PLANTA ALTA: AULA TEÓRICA #4',
+    // EDIFICIO C PLANTA ALTA
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #5',
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #6',
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #7',
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #8',
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #9',
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #10',
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #11',
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #12',
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #13',
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #14',
+    'EDIFICIO C PLANTA ALTA: AULA TEÓRICA #15',
+    // EDIFICIO C PLANTA BAJA (ARTE Y CULTURA - EDITABLES)
+    'EDIFICIO C PLANTA BAJA: AULA LITERARIA',
+    'EDIFICIO C PLANTA BAJA: AULA PATRIMONIO',
+    'EDIFICIO C PLANTA BAJA: AULA DE CANTO',
+    'EDIFICIO C PLANTA BAJA: AULA DE TÍTERES',
+    'EDIFICIO C PLANTA BAJA: AULA DE FOTOGRAFÍA',
+    'EDIFICIO C PLANTA BAJA: TABLONCILLO',
+    'EDIFICIO C PLANTA BAJA: AULA DE PRODUCCIÓN',
+    'EDIFICIO C PLANTA BAJA: AULA DE MURALISMO',
+    'EDIFICIO C PLANTA BAJA: AULA DE MÚSICA',
+    'EDIFICIO C PLANTA BAJA: AULA DE TEATRO',
+    'EDIFICIO C PLANTA BAJA: AULA ARTÍSTICA',
+    'EDIFICIO C PLANTA BAJA: AULA DE BARRO',
+    // EDIFICIO D PLANTA ALTA
+    'EDIFICIO D PLANTA ALTA: LAB #6',
+    'EDIFICIO D PLANTA ALTA: LAB #7',
+    'EDIFICIO D PLANTA ALTA: AULA TEÓRICA #16',
+    'EDIFICIO D PLANTA ALTA: AULA TEÓRICA #17',
+    'EDIFICIO D PLANTA ALTA: AULA TEÓRICA #18',
+    'EDIFICIO D PLANTA ALTA: AULA TEÓRICA #19',
+    'EDIFICIO D PLANTA ALTA: AULA TEÓRICA #20',
+    // EDIFICIO D PLANTA BAJA
+    'EDIFICIO D PLANTA BAJA: TALLER DE MOTO',
+    'EDIFICIO D PLANTA BAJA: TALLER DE ELECTRICIDAD',
+    'EDIFICIO D PLANTA BAJA: TALLER DE CONSTRUCCIÓN',
+    // EDIFICIO E PLANTA ALTA
+    'EDIFICIO E PLANTA ALTA: TALLER TEXTIL',
+    // EDIFICIO E PLANTA BAJA
+    'EDIFICIO E PLANTA BAJA: TALLER SOLDADURA',
+    'EDIFICIO E PLANTA BAJA: TALLER GENERAL',
+  ];
+
+  function readLocationsMap() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LOCATIONS_KEY) || '{}');
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeLocationsMap(map) {
+    try {
+      localStorage.setItem(LOCATIONS_KEY, JSON.stringify(map || {}));
+    } catch {}
+  }
 
   // 106 cursos oficiales proporcionados por el Centro Cultural y Politécnico JCU
   // [INDICADOR, SECTOR_OFICIAL_HOJA, CURSO]
@@ -138,7 +211,7 @@
   // ARTE Y CULTURA | COMERCIO Y SERVICIO | INDUSTRIA Y CONSTRUCCIÓN
   function resolveOfficialSector(indicador, sector) {
     const indNorm = normalizeText(indicador);
-    if (indNorm.includes('ARTE') || indNorm.includes('CULTUR')) return 'ARTE Y CULTURA';
+    if (indNorm === 'AYC' || indNorm.includes('ARTE') || indNorm.includes('CULTUR')) return 'ARTE Y CULTURA';
     if (indNorm.includes('INDUSTRIA') || indNorm.includes('CONSTRUCC')) return 'INDUSTRIA Y CONSTRUCCIÓN';
     if (indNorm.includes('COMERCIO') || indNorm.includes('SERVICIO')) return 'COMERCIO Y SERVICIO';
 
@@ -150,10 +223,15 @@
   }
 
   function normalizeIndicator(indicador, sector) {
-    const norm = normalizeText(indicador || sector);
-    if (norm.includes('ARTE') || norm.includes('CULTUR')) return 'ARTE Y CULTURA';
-    if (norm.includes('INDUSTRIA') || norm.includes('CONSTRUCC')) return 'INDUSTRIA';
-    return 'COMERCIO';
+    const norm = normalizeText(indicador);
+    if (['TIC', 'CLM', 'EC', 'ING', 'AYC'].includes(norm)) return norm;
+    if (norm.includes('ARTE') || norm.includes('CULTUR')) return 'AYC';
+    if (norm.includes('INGLES') || norm.includes('ENGLISH')) return 'ING';
+    if (norm.includes('TIC') || norm.includes('COMPUT') || norm.includes('OFIMAT') || norm.includes('WEB') || norm.includes('PROGRAM')) return 'TIC';
+    if (norm.includes('COMERCIO') || norm.includes('INDUSTRIA')) return 'CLM';
+    const secNorm = normalizeText(sector);
+    if (secNorm.includes('ARTE') || secNorm.includes('CULTUR')) return 'AYC';
+    return 'CLM';
   }
 
   const SHIFT_META_DEFS = [
@@ -270,8 +348,13 @@
     const extraQuotaLimit = raw.extra_quota_limit === null || raw.extra_quota_limit === undefined || raw.extra_quota_limit === ''
       ? null : parseNonNegInt(raw.extra_quota_limit, null);
 
+    const rawId = raw.id || `cat-${Date.now()}-${fallbackIdx}`;
+    const locMap = readLocationsMap();
+    const mappedLoc = locMap[rawId] || locMap[normalizeText(curso)] || '';
+    const ubicacion = String(raw.ubicacion || raw.classroom_location || mappedLoc || '').trim().toUpperCase();
+
     return {
-      id: raw.id || `cat-${Date.now()}-${fallbackIdx}`,
+      id: rawId,
       indicador,
       sector,
       curso,
@@ -287,6 +370,7 @@
       dias: String(raw.dias || raw.class_days || '').trim().toUpperCase(),
       fecha_inicio: String(raw.fecha_inicio || raw.start_date || '').trim(),
       horario: String(raw.horario || raw.schedule_time || '').trim(),
+      ubicacion,
       active: raw.active !== false,
       updated_at: raw.updated_at || new Date().toISOString(),
     };
@@ -320,6 +404,14 @@
     const clean = (Array.isArray(list) ? list : [])
       .map((item, i) => sanitizeItem(item, i))
       .filter(item => item.curso);
+    const locMap = readLocationsMap();
+    for (const item of clean) {
+      if (item.ubicacion) {
+        locMap[item.id] = item.ubicacion;
+        locMap[normalizeText(item.curso)] = item.ubicacion;
+      }
+    }
+    writeLocationsMap(locMap);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
     } catch {}
@@ -455,6 +547,8 @@
 
   window.CLMCatalog = {
     STORAGE_KEY,
+    LOCATIONS_KEY,
+    CLASSROOM_LOCATIONS,
     DEFAULT_BECAS,
     SEED_ROWS,
     SHIFT_META_DEFS,

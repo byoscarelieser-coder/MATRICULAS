@@ -2806,3 +2806,129 @@ body.sidebar-collapsed .sidebar {
   opacity: 1;
   border-left-color: #00AEEF;
 }
+
+/* =====================================================
+   PANEL DE ALCANCE POR DISTRITO (REPORTES DE DIRECCIÓN)
+===================================================== */
+.district-reach-panel {
+  display: grid;
+  grid-template-columns: minmax(220px, 290px) 1fr;
+  gap: 14px;
+  margin: 14px 0 18px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #d5e1ef;
+  background: linear-gradient(135deg, #f8fbff 0%, #eef5fc 100%);
+}
+.district-leader-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1b365d 0%, #2b548a 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(27, 54, 93, 0.16);
+}
+.district-eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #93d5ff;
+}
+.district-leader-name {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.district-leader-meta {
+  font-size: 12px;
+  color: #e2eefc;
+}
+.district-ranking-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.district-ranking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #1e3a5f;
+}
+.district-ranking-header span {
+  font-size: 11px;
+  color: #5b6e84;
+  font-weight: 600;
+}
+.district-ranking-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px 12px;
+}
+.district-rank-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #dbe6f2;
+}
+.district-rank-item.is-top {
+  border-color: #009fe3;
+  background: #f0f9ff;
+}
+.district-rank-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #183254;
+}
+.district-rank-row small {
+  font-weight: 700;
+  color: #2b548a;
+}
+.district-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e2ecf5;
+  overflow: hidden;
+}
+.district-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #009fe3, #1b4f8c);
+}
+.district-empty {
+  font-size: 12px;
+  color: #64748b;
+  padding: 6px 0;
+}
+@media (max-width: 760px) {
+  .district-reach-panel {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .district-reach-panel {
+    break-inside: avoid;
+    background: #f8fbff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .district-leader-card {
+    background: #1b365d !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

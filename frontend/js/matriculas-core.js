@@ -572,6 +572,7 @@
         enrollment_number: val('enrollment_number_display'),
 
         // Sección I
+        person_code: val('person_code'),
         first_name: val('first_name'),
         second_name: val('second_name'),
         last_name: val('last_name'),
@@ -616,7 +617,8 @@
         schedule_time: val('schedule_time'),
         campus_classroom: val('campus_classroom') || DEFAULT_CAMPUS,
         scholarship_type: val('scholarship_type') || 'BECA NACIONAL',
-        is_repeater: Boolean(byId('is_repeater').checked),
+        classroom_location: val('classroom_location'),
+        is_repeater: Boolean(byId('is_repeater')?.checked),
         sector_name: val('sector_name'),
         class_days: val('class_days'),
 
@@ -657,7 +659,6 @@
       identification_type: () => [
         { value: '', label: '— En blanco —', isBlank: true },
         'Cédula',
-        'N° Único de persona',
         'Partida de Nacimiento',
         'Pasaporte',
         'Cédula de Residencia',
@@ -748,6 +749,10 @@
         'Técnico Especialista',
         'Universitario Incompleto',
         'Universitario Graduado',
+      ],
+      classroom_location: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        ...(window.CLMCatalog?.CLASSROOM_LOCATIONS || []),
       ],
       is_working: () => [
         { value: '', label: '— En blanco —', isBlank: true },
@@ -1080,12 +1085,14 @@
         return match;
       }
 
-      // Respaldo automático con el Catálogo Oficial CLM (106+ cursos) para detectar SECTOR, TURNO, DÍAS y HORARIO
       if (window.CLMCatalog?.findCourseMatch && courseNorm) {
         const catItem = window.CLMCatalog.findCourseMatch(byId('specialty_course')?.value, byId('shift_name')?.value);
         if (catItem) {
           const officialSector = window.CLMCatalog.resolveOfficialSector(catItem.indicador, catItem.sector);
           setSelectValue('sector_name', officialSector);
+          if (catItem.ubicacion && byId('classroom_location')) {
+            byId('classroom_location').value = catItem.ubicacion;
+          }
           if (normalizeText(catItem.turno).includes('TODOS LOS TURNOS')) return catItem;
           if (!shiftNorm) return catItem;
           if (catItem.dias) byId('class_days').value = catItem.dias;
@@ -1174,6 +1181,7 @@
         const el = byId(id);
         if (el) el.value = val ?? '';
       };
+      assign('person_code', student.person_code || '');
       assign('first_name', student.first_name || '');
       assign('second_name', student.second_name || '');
       assign('last_name', student.last_name || '');
@@ -1224,7 +1232,8 @@
       byId('schedule_time').value = row.schedule_time || '';
       byId('campus_classroom').value = row.campus_classroom || DEFAULT_CAMPUS;
       setSelectValue('scholarship_type', row.scholarship_type || 'BECA NACIONAL');
-      byId('is_repeater').checked = Boolean(row.is_repeater);
+      if (byId('classroom_location')) byId('classroom_location').value = row.classroom_location || '';
+      if (byId('is_repeater')) byId('is_repeater').checked = Boolean(row.is_repeater);
       setSelectValue('sector_name', row.sector_name || '');
       byId('class_days').value = row.class_days || '';
 
@@ -1785,6 +1794,7 @@
       const model = readFormModel();
       const studentPayload = {
         id: model.student_id,
+        person_code: model.person_code,
         identity_number: model.identity_number,
         identification_type: model.identification_type,
         first_name: model.first_name,
@@ -1830,6 +1840,7 @@
         schedule_time: model.schedule_time,
         campus_classroom: model.campus_classroom,
         scholarship_type: model.scholarship_type,
+        classroom_location: model.classroom_location,
         is_repeater: model.is_repeater,
         sector_name: model.sector_name,
         class_days: model.class_days,

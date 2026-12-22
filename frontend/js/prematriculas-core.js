@@ -85,7 +85,7 @@
     'emergency_contact_name', 'emergency_contact_relationship', 'emergency_contact_phone', 'emergency_contact_address',
     'training_type', 'specialty_course', 'technical_sector', 'modality', 'shift_name',
     'class_group', 'tentative_start_date', 'preferred_schedule', 'campus_classroom',
-    'scholarship_type', 'class_days',
+    'scholarship_type', 'classroom_location', 'class_days',
     'enrollment_channel', 'followup_contact_phone', 'observations',
   ];
 
@@ -546,7 +546,6 @@
       identification_type: () => [
         { value: '', label: '— En blanco —', isBlank: true },
         'Cédula',
-        'N° Único de persona',
         'Partida de Nacimiento',
         'Pasaporte',
         'Cédula de Residencia',
@@ -685,6 +684,10 @@
         'TELEFÓNICO',
         'EN LÍNEA',
         'OTRO',
+      ],
+      classroom_location: () => [
+        { value: '', label: '— En blanco —', isBlank: true },
+        ...(window.CLMCatalog?.CLASSROOM_LOCATIONS || []),
       ],
     };
 
@@ -1449,6 +1452,15 @@
 
     ['application_date', 'birth_date', 'tentative_start_date', 'specialty_course'].forEach(id => {
       byId(id)?.addEventListener('change', syncPrintMirrors);
+    });
+
+    byId('specialty_course')?.addEventListener('change', () => {
+      const courseName = clean(byId('specialty_course')?.value);
+      const shiftName = clean(byId('shift_name')?.value);
+      const match = window.CLMCatalog?.findCourseMatch?.(courseName, shiftName);
+      if (match?.ubicacion && byId('classroom_location')) {
+        byId('classroom_location').value = match.ubicacion;
+      }
     });
 
     byId('preNew')?.addEventListener('click', resetForm);
