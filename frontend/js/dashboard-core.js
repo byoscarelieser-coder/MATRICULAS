@@ -132,11 +132,21 @@
         }
 
         const refreshSupabaseCounts = async () => {
+          const fetchEnr = () =>
+            window.CLMAuth?.fetchAllRows
+              ? window.CLMAuth.fetchAllRows(() =>
+                  state.supabase
+                    .from('enrollments')
+                    .select('id, student_id, is_extra_quota')
+                    .eq('status', 'ACTIVA')
+                    .order('id', { ascending: true })
+                )
+              : state.supabase
+                  .from('enrollments')
+                  .select('id, student_id, is_extra_quota')
+                  .eq('status', 'ACTIVA');
           const [enrRes, catRes] = await Promise.all([
-            state.supabase
-              .from('enrollments')
-              .select('student_id, is_extra_quota')
-              .eq('status', 'ACTIVA'),
+            fetchEnr(),
             state.supabase
               .from('clm_catalog_offerings')
               .select('becas')

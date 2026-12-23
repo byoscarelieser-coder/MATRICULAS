@@ -729,7 +729,7 @@ import { generateQrSvg } from './qr-mini.js';
         : `${alertItem.course} (${alertItem.shift}) · Meta ${alertItem.regular}/${alertItem.meta} · Adic. ${alertItem.extra}/${alertItem.extraLimit}`;
 
       toast.innerHTML =
-        '<div class="clm-pt-icon" aria-hidden="true">' + iconChar + '</div>' +
+        '<div class="clm-pt-icon" aria-hidden="true"></div>' +
         '<div class="clm-pt-content">' +
           '<div class="clm-pt-top">' +
             '<span class="clm-pt-app">MATRÍCULA CLM 2027</span>' +
@@ -740,6 +740,7 @@ import { generateQrSvg } from './qr-mini.js';
         '</div>' +
         '<button type="button" class="clm-pt-close" aria-label="Cerrar">×</button>';
 
+      toast.querySelector('.clm-pt-icon').textContent = iconChar;
       toast.querySelector('.clm-pt-title').textContent = titleText;
       toast.querySelector('.clm-pt-body').textContent = bodyText;
 
@@ -856,9 +857,12 @@ import { generateQrSvg } from './qr-mini.js';
           row.querySelector('.clm-bell-msg').textContent = item.message || '';
         } else {
           row.innerHTML =
-            `<div class="clm-bell-item-row"><span class="clm-bell-item-tag">${item.exhausted ? '⛔ CUPO AGOTADO' : '⚠️ CUPOS ADICIONALES'}</span><span class="clm-bell-time">${formatTimeShort(item.at)}</span></div>` +
-            `<strong>${item.course}</strong>` +
-            `<span>Turno: ${item.shift} · Meta: ${item.regular}/${item.meta} · Adicionales: ${item.extra}/${item.extraLimit}</span>`;
+            '<div class="clm-bell-item-row"><span class="clm-bell-item-tag"></span><span class="clm-bell-time"></span></div>' +
+            '<strong class="clm-bell-title"></strong><span class="clm-bell-msg"></span>';
+          row.querySelector('.clm-bell-item-tag').textContent = item.exhausted ? '⛔ CUPO AGOTADO' : '⚠️ CUPOS ADICIONALES';
+          row.querySelector('.clm-bell-time').textContent = formatTimeShort(item.at);
+          row.querySelector('.clm-bell-title').textContent = String(item.course || 'Curso');
+          row.querySelector('.clm-bell-msg').textContent = `Turno: ${item.shift || 'General'} · Meta: ${Number(item.regular || 0)}/${Number(item.meta || 0)} · Adicionales: ${Number(item.extra || 0)}/${Number(item.extraLimit || 0)}`;
         }
         listEl.append(row);
       }
@@ -1016,6 +1020,7 @@ import { generateQrSvg } from './qr-mini.js';
         return Object.values(window.__CLM_FORM_ALERTS__ || {});
       },
     };
+    window.dispatchEvent(new CustomEvent('clm-notif-ready'));
 
     // Primera carga silenciosa, luego notifica estilo teléfono ante cualquier alerta nueva en vivo
     refreshBell(false);

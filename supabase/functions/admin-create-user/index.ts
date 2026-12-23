@@ -55,7 +55,7 @@ Deno.serve(async request => {
   const password = payload.password ?? '';
   const allowedRoles = caller.role === 'SUPERADMINISTRADOR'
     ? ['SUPERADMINISTRADOR', 'ADMINISTRADOR', 'COLABORADOR', 'AUDITOR']
-    : ['ADMINISTRADOR', 'COLABORADOR', 'AUDITOR'];
+    : ['COLABORADOR', 'AUDITOR'];
   const reservedAdmins = ['byoscarelieser@gmail.com', 'oscarelieser@gmail.com', 'oscarelieser.informatica.inatec@gmail.com'];
 
   if (

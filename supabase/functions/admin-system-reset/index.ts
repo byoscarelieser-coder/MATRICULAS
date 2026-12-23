@@ -28,6 +28,25 @@ function buildCors(request: Request) {
 const VALID_SCOPES = ['CLM', 'PREMATRICULA', 'AMBOS'] as const;
 type Scope = typeof VALID_SCOPES[number];
 
+async function fetchAllRows<T = Record<string, unknown>>(
+  // deno-lint-ignore no-explicit-any
+  buildQuery: () => any,
+  pageSize = 1000,
+  maxRows = 100000
+): Promise<{ data: T[] | null; error: { message: string } | null }> {
+  const rows: T[] = [];
+  let from = 0;
+  while (from < maxRows) {
+    const { data, error } = await buildQuery().range(from, from + pageSize - 1);
+    if (error) return { data: null, error };
+    if (!Array.isArray(data) || !data.length) break;
+    rows.push(...(data as T[]));
+    if (data.length < pageSize) break;
+    from += pageSize;
+  }
+  return { data: rows, error: null };
+}
+
 Deno.serve(async request => {
   const cors = buildCors(request);
   if (request.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -83,15 +102,17 @@ Deno.serve(async request => {
       return Response.json({ error: 'Debe indicar un motivo oficial (mínimo 5 caracteres)' }, { status: 400, headers: cors });
     }
 
-    const studentsRes = scope === 'CLM' || scope === 'AMBOS'
-      ? await admin.from('students').select('*')
-      : { data: [], error: null };
-    const enrollmentsRes = scope === 'CLM' || scope === 'AMBOS'
-      ? await admin.from('enrollments').select('*')
-      : { data: [], error: null };
-    const preRes = scope === 'PREMATRICULA' || scope === 'AMBOS'
-      ? await admin.from('technical_pre_enrollments').select('*')
-      : { data: [], error: null };
+    const [studentsRes, enrollmentsRes, preRes] = await Promise.all([
+      scope === 'CLM' || scope === 'AMBOS'
+        ? fetchAllRows(() => admin.from('students').select('*').order('id', { ascending: true }))
+        : Promise.resolve({ data: [], error: null }),
+      scope === 'CLM' || scope === 'AMBOS'
+        ? fetchAllRows(() => admin.from('enrollments').select('*').order('enrollment_number', { ascending: true }))
+        : Promise.resolve({ data: [], error: null }),
+      scope === 'PREMATRICULA' || scope === 'AMBOS'
+        ? fetchAllRows(() => admin.from('technical_pre_enrollments').select('*').order('id', { ascending: true }))
+        : Promise.resolve({ data: [], error: null }),
+    ]);
 
     if (studentsRes.error || enrollmentsRes.error || preRes.error) {
       return Response.json(
@@ -257,13 +278,13 @@ Deno.serve(async request => {
       return Response.json({ error: 'Debe indicar un motivo oficial (mínimo 5 caracteres)' }, { status: 400, headers: cors });
     }
 
-    // 1. Respaldar TODO antes del restablecimiento de fábrica (incluyendo perfiles de usuarios)
+    // 1. Respaldar TODO antes del restablecimiento de fábrica (paginado para 8,000+ registros)
     const [studentsRes, enrollmentsRes, preRes, profilesRes, catalogRes] = await Promise.all([
-      admin.from('students').select('*'),
-      admin.from('enrollments').select('*'),
-      admin.from('technical_pre_enrollments').select('*'),
-      admin.from('profiles').select('id,email,full_name,username,role,active,created_at'),
-      admin.from('clm_catalog_offerings').select('*'),
+      fetchAllRows(() => admin.from('students').select('*').order('id', { ascending: true })),
+      fetchAllRows(() => admin.from('enrollments').select('*').order('enrollment_number', { ascending: true })),
+      fetchAllRows(() => admin.from('technical_pre_enrollments').select('*').order('id', { ascending: true })),
+      fetchAllRows(() => admin.from('profiles').select('id,email,full_name,username,role,active,created_at').order('id', { ascending: true })),
+      fetchAllRows(() => admin.from('clm_catalog_offerings').select('*').order('id', { ascending: true })),
     ]);
 
     if (studentsRes.error || enrollmentsRes.error || preRes.error || profilesRes.error || catalogRes.error) {

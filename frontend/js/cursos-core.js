@@ -1221,8 +1221,13 @@
       }
 
       if (!statusBadge.textContent.includes('En tiempo real')) statusBadge.textContent = 'Sincronizando oferta…';
+      const buildEnrQuery = () =>
+        state.supabase
+          .from('enrollment_sheets_view')
+          .select('*')
+          .order('enrollment_number', { ascending: true });
       const [enrRes, catRes] = await Promise.all([
-        state.supabase.from('enrollment_sheets_view').select('*'),
+        window.CLMAuth?.fetchAllRows ? window.CLMAuth.fetchAllRows(buildEnrQuery) : buildEnrQuery(),
         state.supabase.from('clm_catalog_offerings').select('*').order('indicador').order('curso'),
       ]);
 
@@ -1234,11 +1239,6 @@
         return;
       }
       state.enrollments = enrRes.data || [];
-      const catalogByCourse = new Map(state.catalog.map(item => [window.CLMCatalog.normalizeText(item.curso), item]));
-      state.enrollments = state.enrollments.map(row => {
-        const catalogItem = catalogByCourse.get(window.CLMCatalog.normalizeText(row.specialty_course));
-        return { ...row, indicador: catalogItem?.indicador || '', sector_name: row.sector_name || catalogItem?.sector || '' };
-      });
       if (Array.isArray(catRes.data)) {
         const mapped = catRes.data.map(r => window.CLMCatalog.sanitizeItem({
           id: r.external_id || r.id,

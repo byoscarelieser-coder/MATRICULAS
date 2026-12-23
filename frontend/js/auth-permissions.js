@@ -111,7 +111,7 @@
       editEnrollments: true,
       cancelEnrollments: true,
       manageUsers: true,
-      assignRoles: ['ADMINISTRADOR', 'COLABORADOR', 'AUDITOR'], // Nunca SUPERADMINISTRADOR
+      assignRoles: ['COLABORADOR', 'AUDITOR'], // Solo SUPERADMINISTRADOR puede crear o asignar ADMINISTRADOR / SUPERADMINISTRADOR
       manageCatalog: true,
       manageQuotasAndShifts: true,
       viewAudit: true,
@@ -1633,18 +1633,49 @@
     }
   }
 
+  // Paginación determinista reutilizable para Supabase (PostgREST limita a 1,000 filas por consulta).
+  // Soporta 8,000+ hasta 100,000 registros sin truncamiento silencioso.
+  async function fetchAllRows(buildQuery, { pageSize = 1000, maxRows = 100000 } = {}) {
+    if (typeof buildQuery !== 'function') {
+      return { data: null, error: new Error('Invalid query builder') };
+    }
+    const rows = [];
+    let from = 0;
+    while (from < maxRows) {
+      const q = buildQuery();
+      const { data, error } = await q.range(from, from + pageSize - 1);
+      if (error) return { data: null, error };
+      if (!Array.isArray(data) || !data.length) break;
+      rows.push(...data);
+      if (data.length < pageSize) break;
+      from += pageSize;
+    }
+    return { data: rows, error: null };
+  }
+
   let supabaseQuotaSyncBound = false;
+  let quotaRefreshTimer = null;
+  let quotaRefreshInFlight = false;
+  let quotaRefreshQueued = false;
 
   async function refreshGlobalQuotaFromSupabase() {
     const sb = window.__CLM_SUPABASE_CLIENT__;
     if (!sb) return;
+    if (quotaRefreshInFlight) {
+      quotaRefreshQueued = true;
+      return;
+    }
+    quotaRefreshInFlight = true;
     try {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) return;
       const [enrRes, catRes] = await Promise.all([
-        sb.from('enrollment_sheets_view')
-          .select('enrollment_id, status, specialty_course, shift_name, sector_name, is_extra_quota')
-          .eq('status', 'ACTIVA'),
+        fetchAllRows(() =>
+          sb.from('enrollment_sheets_view')
+            .select('enrollment_id, status, specialty_course, shift_name, sector_name, is_extra_quota')
+            .eq('status', 'ACTIVA')
+            .order('enrollment_id', { ascending: true })
+        ),
         sb.from('clm_catalog_offerings')
           .select('*')
           .eq('active', true),
@@ -1679,7 +1710,21 @@
       if (!enrRes.error && Array.isArray(enrRes.data)) {
         renderGlobalQuotaAlert({ enrollments: enrRes.data });
       }
-    } catch {}
+    } catch {} finally {
+      quotaRefreshInFlight = false;
+      if (quotaRefreshQueued) {
+        quotaRefreshQueued = false;
+        scheduleQuotaRefresh(800);
+      }
+    }
+  }
+
+  function scheduleQuotaRefresh(delayMs = 1500) {
+    if (quotaRefreshTimer) clearTimeout(quotaRefreshTimer);
+    quotaRefreshTimer = setTimeout(() => {
+      quotaRefreshTimer = null;
+      if (!document.hidden) refreshGlobalQuotaFromSupabase();
+    }, delayMs);
   }
 
   function bindSupabaseGlobalQuotaRealtime() {
@@ -1692,10 +1737,10 @@
     try {
       sb.channel('clm-global-quota-notifications')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, () => {
-          refreshGlobalQuotaFromSupabase();
+          scheduleQuotaRefresh(1500);
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'clm_catalog_offerings' }, () => {
-          refreshGlobalQuotaFromSupabase();
+          scheduleQuotaRefresh(1000);
         })
         .subscribe();
     } catch {}
@@ -1877,5 +1922,6 @@
     getExtraQuotaLimit,
     evaluateCourseShiftQuotas,
     renderGlobalQuotaAlert,
+    fetchAllRows,
   };
 })();

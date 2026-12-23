@@ -59,18 +59,56 @@
     return (parts[0] || 'CL').slice(0, 2).toUpperCase();
   }
 
-  function normalizeShiftBucket(shiftName) {
-    const u = String(shiftName || '')
+  function normCourseKey(value) {
+    return String(value || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toUpperCase()
+      .replace(/\s+/g, ' ')
       .trim();
+  }
+
+  function normalizeShiftBucket(shiftName) {
+    const u = normCourseKey(shiftName);
     if (!u) return '';
     if (u.includes('SAB')) return 'SABATINO';
     if (u.includes('DOM')) return 'DOMINICAL';
     if (u.includes('VESP')) return 'VESPERTINO';
-    if (u.includes('MAT')) return 'MATUTINO';
+    if (u.includes('MAT') || u.includes('DIURN')) return 'MATUTINO';
     return u;
+  }
+
+  function getExtraQuotaLimitSafe(sectorOrIndicator) {
+    if (typeof window.CLMAuth?.getExtraQuotaLimit === 'function') {
+      return window.CLMAuth.getExtraQuotaLimit(sectorOrIndicator);
+    }
+    const norm = normCourseKey(sectorOrIndicator);
+    if (norm.includes('ARTE') || norm.includes('CULTUR')) return 3;
+    return 5;
+  }
+
+  async function fetchAllActiveEnrollments(sb) {
+    const buildQuery = () =>
+      sb
+        .from('enrollment_sheets_view')
+        .select('enrollment_id,specialty_course,shift_name,status,is_extra_quota')
+        .eq('status', 'ACTIVA')
+        .order('enrollment_id', { ascending: true });
+    if (typeof window.CLMAuth?.fetchAllRows === 'function') {
+      return window.CLMAuth.fetchAllRows(buildQuery, { pageSize: 1000, maxRows: 100000 });
+    }
+    const PAGE_SIZE = 1000;
+    const rows = [];
+    let from = 0;
+    while (from < 100000) {
+      const { data, error } = await buildQuery().range(from, from + PAGE_SIZE - 1);
+      if (error) return { data: null, error };
+      if (!Array.isArray(data) || !data.length) break;
+      rows.push(...data);
+      if (data.length < PAGE_SIZE) break;
+      from += PAGE_SIZE;
+    }
+    return { data: rows, error: null };
   }
 
   function showMissionToast(title, body, icon = '🏆') {
@@ -146,12 +184,22 @@
     dock.innerHTML =
       '<div class="clm-dock-panel" id="clmAiPanel" hidden>' +
         '<div class="clm-dock-head is-ai" id="clmAiHead">' +
-          '<div><strong>🤖 Alertas Inteligentes CLM</strong><small>Avisos operativos en tiempo real</small></div>' +
+          '<div><strong>🤖 Alertas Inteligentes CLM</strong><small id="clmAiSubtitle">Revisión automática cada 5 min</small></div>' +
           '<div class="clm-dock-head-actions">' +
             '<button type="button" id="clmAiRefreshBtn" title="Actualizar alertas">↻</button>' +
             '<button type="button" id="clmAiMinBtn" title="Minimizar" aria-label="Minimizar alertas">—</button>' +
             '<button type="button" id="clmAiCloseBtn" aria-label="Cerrar alertas">×</button>' +
           '</div>' +
+        '</div>' +
+        '<div class="clm-ai-toolbar" id="clmAiToolbar">' +
+          '<div class="clm-ai-tabs" id="clmAiTabs" role="tablist">' +
+            '<button type="button" class="clm-ai-tab is-active" data-ai-filter="all" role="tab" aria-selected="true">Todos <span class="clm-ai-tab-cnt" id="clmAiCntAll">0</span></button>' +
+            '<button type="button" class="clm-ai-tab" data-ai-filter="empty" role="tab" aria-selected="false">Vacíos <span class="clm-ai-tab-cnt" id="clmAiCntEmpty">0</span></button>' +
+            '<button type="button" class="clm-ai-tab" data-ai-filter="open" role="tab" aria-selected="false">Cupos <span class="clm-ai-tab-cnt" id="clmAiCntOpen">0</span></button>' +
+            '<button type="button" class="clm-ai-tab" data-ai-filter="extra" role="tab" aria-selected="false">Adic. <span class="clm-ai-tab-cnt" id="clmAiCntExtra">0</span></button>' +
+            '<button type="button" class="clm-ai-tab" data-ai-filter="done" role="tab" aria-selected="false">Llenos <span class="clm-ai-tab-cnt" id="clmAiCntDone">0</span></button>' +
+          '</div>' +
+          '<input type="search" class="clm-ai-search" id="clmAiSearchInput" autocomplete="off" placeholder="🔍 Buscar curso o turno…" aria-label="Buscar curso o turno" />' +
         '</div>' +
         '<div class="clm-dock-body" id="clmAiBody"><p class="clm-dock-muted">Revisando alertas de cursos en vivo…</p></div>' +
       '</div>' +
@@ -205,6 +253,9 @@
     const chatPanel = document.getElementById('clmChatPanel');
     const aiBody = document.getElementById('clmAiBody');
     const aiBadge = document.getElementById('clmAiBadge');
+    const aiSubtitle = document.getElementById('clmAiSubtitle');
+    const aiTabsEl = document.getElementById('clmAiTabs');
+    const aiSearchInput = document.getElementById('clmAiSearchInput');
     const chatMessagesEl = document.getElementById('clmChatMessages');
     const chatBadge = document.getElementById('clmChatBadge');
     const chatTitle = document.getElementById('clmChatTitle');
@@ -432,10 +483,160 @@
     });
 
     let lastAiAdminHtml = '';
-    let lastAiAlertsHtml = '';
     let lastAiBaseBadge = 0;
+    let aiFilter = 'all'; // 'all' | 'empty' | 'open' | 'extra' | 'done'
+    let aiSearchTerm = '';
+    let aiShowAllCards = false;
+    let lastAiState = {
+      completedList: [],
+      extraActiveList: [],
+      almostFullList: [],
+      emptyShiftsList: [],
+      inProgressList: [],
+      zeroCourses: [],
+    };
+    let aiLoadedOnce = false;
 
-    function renderFormAlertsInAi() {
+    const buildProgressBar = (current, total) => {
+      const pct = total > 0 ? Math.max(0, Math.min(100, (current / total) * 100)) : 0;
+      return `<div class="clm-ai-bar" aria-hidden="true"><span style="width:${pct.toFixed(1)}%"></span></div>`;
+    };
+
+    const matchesAiSearch = (item) => {
+      if (!aiSearchTerm) return true;
+      const hay = normCourseKey(`${item.course || ''} ${item.shift || ''} ${item.sector || ''}`);
+      return hay.includes(aiSearchTerm);
+    };
+
+    aiTabsEl?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ai-filter]');
+      if (!btn) return;
+      aiFilter = btn.dataset.aiFilter || 'all';
+      aiShowAllCards = false;
+      aiTabsEl.querySelectorAll('[data-ai-filter]').forEach(el => {
+        const active = el === btn;
+        el.classList.toggle('is-active', active);
+        el.setAttribute('aria-selected', String(active));
+      });
+      renderAiCards();
+    });
+
+    aiSearchInput?.addEventListener('input', () => {
+      aiSearchTerm = normCourseKey(aiSearchInput.value || '');
+      aiShowAllCards = false;
+      renderAiCards();
+    });
+
+    function buildAiCardList() {
+      const { extraActiveList, completedList, almostFullList, emptyShiftsList, zeroCourses, inProgressList } = lastAiState;
+      const cards = [];
+
+      const wantExtra = aiFilter === 'all' || aiFilter === 'extra';
+      const wantDone = aiFilter === 'all' || aiFilter === 'done';
+      const wantEmpty = aiFilter === 'all' || aiFilter === 'empty';
+      const wantOpen = aiFilter === 'all' || aiFilter === 'open';
+
+      if (wantExtra) {
+        for (const ex of extraActiveList.filter(matchesAiSearch)) {
+          const msg = ex.exhausted
+            ? `Turno ${esc(ex.shift)} · Hay ${ex.enr}/${ex.meta} regulares y ${ex.extraEnr}/${ex.extraLimit} adicionales. No quedan cupos.`
+            : `Turno ${esc(ex.shift)} · Hay ${ex.enr}/${ex.meta} regulares · Adicionales: hay ${ex.extraEnr} de ${ex.extraLimit}, faltan ${ex.extraRem}.`;
+          cards.push(
+            `<div class="clm-ai-alert ${ex.exhausted ? 'is-full' : 'is-hot'}">` +
+              `<div class="clm-ai-alert-tag">${ex.exhausted ? '⛔ ADICIONALES AGOTADOS' : '⚠️ CUPOS ADICIONALES EN USO'}</div>` +
+              `<strong>${esc(ex.course)}</strong>` +
+              `<p>${msg}</p>` +
+              buildProgressBar(ex.extraEnr, ex.extraLimit) +
+            `</div>`
+          );
+        }
+      }
+
+      if (wantDone) {
+        for (const d of completedList.filter(matchesAiSearch)) {
+          const extraInfo = d.extraRem > 0
+            ? ` Quedan ${d.extraRem} de ${d.extraLimit} adicional(es) disponibles.`
+            : ' Adicionales agotados.';
+          cards.push(
+            `<div class="clm-ai-alert is-win">` +
+              `<div class="clm-ai-alert-tag">🏆 MISIÓN CUMPLIDA</div>` +
+              `<strong>${esc(d.course)}</strong>` +
+              `<p>Turno ${esc(d.shift)} · Hay ${d.enr} de ${d.meta} · Faltan 0.${extraInfo}</p>` +
+              buildProgressBar(d.enr, d.meta) +
+            `</div>`
+          );
+        }
+      }
+
+      if (wantOpen) {
+        for (const a of almostFullList.filter(matchesAiSearch)) {
+          cards.push(
+            `<div class="clm-ai-alert is-hot">` +
+              `<div class="clm-ai-alert-tag">🔥 ÚLTIMOS CUPOS</div>` +
+              `<strong>${esc(a.course)}</strong>` +
+              `<p>Turno ${esc(a.shift)} · Hay ${a.enr} de ${a.meta} · Faltan solo ${a.rem} cupo(s).</p>` +
+              buildProgressBar(a.enr, a.meta) +
+            `</div>`
+          );
+        }
+      }
+
+      if (wantEmpty) {
+        for (const z of zeroCourses.filter(matchesAiSearch)) {
+          cards.push(
+            `<div class="clm-ai-alert is-zero">` +
+              `<div class="clm-ai-alert-tag">📢 CURSO VACÍO · SIN MATRÍCULAS</div>` +
+              `<strong>${esc(z.course)}</strong>` +
+              `<p>Hay 0 de ${z.meta} · Faltan ${z.meta} cupo(s). ¡Prioriza ofrecerlo!</p>` +
+              buildProgressBar(0, z.meta) +
+            `</div>`
+          );
+        }
+
+        for (const es of emptyShiftsList.filter(matchesAiSearch)) {
+          cards.push(
+            `<div class="clm-ai-alert is-zero">` +
+              `<div class="clm-ai-alert-tag">📍 TURNO VACÍO · PRIORIZAR</div>` +
+              `<strong>${esc(es.course)}</strong>` +
+              `<p>Turno ${esc(es.shift)} · Hay 0 de ${es.meta} · Faltan ${es.rem} cupo(s). ¡Prioriza matricular aquí!</p>` +
+              buildProgressBar(0, es.meta) +
+            `</div>`
+          );
+        }
+      }
+
+      if (wantOpen) {
+        for (const p of inProgressList.filter(matchesAiSearch)) {
+          cards.push(
+            `<div class="clm-ai-alert">` +
+              `<div class="clm-ai-alert-tag">📊 DÓNDE MATRICULAR</div>` +
+              `<strong>${esc(p.course)}</strong>` +
+              `<p>Turno ${esc(p.shift)} · Hay ${p.enr} de ${p.meta} · Faltan ${p.rem} cupo(s).</p>` +
+              buildProgressBar(p.enr, p.meta) +
+            `</div>`
+          );
+        }
+      }
+
+      return cards;
+    }
+
+    function updateAiTabCounts() {
+      const { extraActiveList, completedList, almostFullList, emptyShiftsList, zeroCourses, inProgressList } = lastAiState;
+      const cExtra = extraActiveList.length;
+      const cDone = completedList.length;
+      const cEmpty = zeroCourses.length + emptyShiftsList.length;
+      const cOpen = almostFullList.length + inProgressList.length;
+      const cAll = cExtra + cDone + cEmpty + cOpen;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      setTxt('clmAiCntAll', cAll);
+      setTxt('clmAiCntEmpty', cEmpty);
+      setTxt('clmAiCntOpen', cOpen);
+      setTxt('clmAiCntExtra', cExtra);
+      setTxt('clmAiCntDone', cDone);
+    }
+
+    function renderAiCards() {
       const formAlerts = Object.values(window.__CLM_FORM_ALERTS__ || {});
       const totalBadge = lastAiBaseBadge + formAlerts.length;
       if (aiBadge) {
@@ -459,14 +660,44 @@
         ? `<div class="clm-ai-dir-tag">📋 Avisos de la ficha actual</div><div class="clm-ai-alerts-feed">${formAlertsHtml}</div>`
         : '';
 
-      const combinedAlerts = formSection + (lastAiAlertsHtml || '');
-      aiBody.innerHTML = lastAiAdminHtml + (combinedAlerts || '<p class="clm-dock-muted">✅ Sin alertas pendientes. ¡Todos los cursos están activos y avanzando!</p>');
+      const allCards = buildAiCardList();
+      const shouldLimit = aiFilter === 'all' && !aiSearchTerm && !aiShowAllCards;
+      const visibleCards = shouldLimit ? allCards.slice(0, 18) : allCards;
+      const hiddenCount = allCards.length - visibleCards.length;
+
+      const cardsSection = visibleCards.length
+        ? `<div class="clm-ai-alerts-feed">${visibleCards.join('')}</div>` +
+          (hiddenCount > 0
+            ? `<button type="button" class="clm-ai-more-btn" id="clmAiShowMoreBtn">Ver ${hiddenCount} curso(s) / turno(s) más</button>`
+            : (aiShowAllCards && allCards.length > 18
+                ? `<button type="button" class="clm-ai-more-btn" id="clmAiShowLessBtn">Mostrar menos</button>`
+                : ''))
+        : (aiLoadedOnce
+            ? `<p class="clm-dock-muted">${aiSearchTerm ? 'Sin resultados para esa búsqueda.' : 'No hay elementos en esta categoría.'}</p>`
+            : '');
+
+      const combined = formSection + cardsSection;
+      aiBody.innerHTML = lastAiAdminHtml + (combined || '<p class="clm-dock-muted">✅ Sin alertas pendientes. ¡Todos los cursos están activos y avanzando!</p>');
+
+      document.getElementById('clmAiShowMoreBtn')?.addEventListener('click', () => {
+        aiShowAllCards = true;
+        renderAiCards();
+      });
+      document.getElementById('clmAiShowLessBtn')?.addEventListener('click', () => {
+        aiShowAllCards = false;
+        renderAiCards();
+        aiBody.scrollTop = 0;
+      });
+    }
+
+    function renderFormAlertsInAi() {
+      renderAiCards();
     }
 
     window.addEventListener('clm-form-alerts-changed', renderFormAlertsInAi);
 
     // ======================================================================
-    // 1. ASISTENTE INTELIGENTE (0 MATRÍCULAS · ÚLTIMOS CUPOS · MISIÓN CUMPLIDA)
+    // 1. ASISTENTE INTELIGENTE (VACÍOS · DÓNDE MATRICULAR · ADICIONALES · METAS)
     // ======================================================================
     async function runAiAnalysis(celebrateNew = true) {
       try {
@@ -476,26 +707,34 @@
         if (ctx?.mode === 'supabase' && ctx.sb) {
           const [catRes, enrRes] = await Promise.all([
             ctx.sb.from('clm_catalog_offerings').select('curso,sector,indicador,becas,meta_matutino,meta_vespertino,meta_sabatino,meta_dominical,active').eq('active', true),
-            ctx.sb.from('enrollment_sheets_view').select('specialty_course,shift_name,status,is_extra_quota').eq('status', 'ACTIVA'),
+            fetchAllActiveEnrollments(ctx.sb),
           ]);
+          if (catRes.error || enrRes.error) {
+            if (!aiLoadedOnce && aiBody) {
+              aiBody.innerHTML = '<p class="clm-dock-muted">⚠️ No se pudo consultar la oferta en este momento. Pulsa ↻ para reintentar.</p>';
+            }
+            return;
+          }
           catalog = catRes.data || [];
           enrollments = enrRes.data || [];
         } else {
-          catalog = window.CLMCatalog?.readCatalog?.() || [];
+          catalog = (window.CLMCatalog?.readCatalog?.() || []).filter(c => c.active !== false);
           enrollments = readJson('clm2027_local_enrollments_v1', []).filter(e => String(e.status || 'ACTIVA').toUpperCase() === 'ACTIVA');
         }
 
-        // Conteo por curso + turno (regulares y adicionales por separado)
+        // Conteo por curso + turno (normalizado sin tildes, regulares y adicionales separados)
         const countByCourseShift = new Map();
         const extraByCourseShift = new Map();
         const countByCourse = new Map();
+        const extraByCourse = new Map();
         let totalExtraEnrolled = 0;
         for (const e of enrollments) {
-          const c = String(e.specialty_course || '').trim().toUpperCase();
+          const c = normCourseKey(e.specialty_course);
           const s = normalizeShiftBucket(e.shift_name);
           if (!c) continue;
           if (e.is_extra_quota) {
             totalExtraEnrolled += 1;
+            extraByCourse.set(c, (extraByCourse.get(c) || 0) + 1);
             if (s) extraByCourseShift.set(`${c}||${s}`, (extraByCourseShift.get(`${c}||${s}`) || 0) + 1);
             continue;
           }
@@ -503,55 +742,129 @@
           if (s) countByCourseShift.set(`${c}||${s}`, (countByCourseShift.get(`${c}||${s}`) || 0) + 1);
         }
 
+        // Agrupar catálogo por curso normalizado (evita duplicados si hay varias filas)
+        const courseMap = new Map();
+        for (const item of catalog) {
+          const courseName = String(item.curso || '').trim();
+          const cKey = normCourseKey(courseName);
+          if (!cKey) continue;
+          if (!courseMap.has(cKey)) {
+            courseMap.set(cKey, {
+              cKey,
+              course: courseName,
+              sector: item.sector || item.indicador || '',
+              becas: 0,
+              meta_matutino: 0,
+              meta_vespertino: 0,
+              meta_sabatino: 0,
+              meta_dominical: 0,
+            });
+          }
+          const agg = courseMap.get(cKey);
+          agg.becas += Number(item.becas || 0);
+          agg.meta_matutino += Number(item.meta_matutino || 0);
+          agg.meta_vespertino += Number(item.meta_vespertino || 0);
+          agg.meta_sabatino += Number(item.meta_sabatino || 0);
+          agg.meta_dominical += Number(item.meta_dominical || 0);
+        }
+
         const completedList = [];
         const extraActiveList = [];
         const almostFullList = [];
+        const emptyShiftsList = [];
+        const inProgressList = [];
         const zeroCourses = [];
         let totalBecas = 0;
         let totalEnrolled = 0;
 
-        for (const item of catalog) {
-          const courseName = String(item.curso || '').trim();
-          const cKey = courseName.toUpperCase();
-          const becas = Number(item.becas || 0);
-          totalBecas += becas;
-          const courseEnrolled = countByCourse.get(cKey) || 0;
-          totalEnrolled += courseEnrolled;
+        for (const agg of courseMap.values()) {
+          const totalShiftMeta =
+            agg.meta_matutino + agg.meta_vespertino + agg.meta_sabatino + agg.meta_dominical;
+          const courseMeta = totalShiftMeta > 0 ? totalShiftMeta : agg.becas;
+          if (courseMeta <= 0) continue;
 
-          if (becas > 0 && courseEnrolled === 0) {
-            zeroCourses.push({ course: courseName, sector: item.sector || item.indicador || '', becas });
+          totalBecas += courseMeta;
+          const courseEnrolled = countByCourse.get(agg.cKey) || 0;
+          totalEnrolled += courseEnrolled;
+          const isCourseZero = courseEnrolled === 0;
+
+          if (isCourseZero) {
+            zeroCourses.push({
+              course: agg.course,
+              sector: agg.sector,
+              becas: agg.becas,
+              meta: courseMeta,
+            });
           }
 
-          const extraLimit = window.CLMAuth?.getExtraQuotaLimit?.(item.sector || item.indicador || '') ?? 10;
-          const shifts = [
-            { label: 'MATUTINO', meta: Number(item.meta_matutino || 0) },
-            { label: 'VESPERTINO', meta: Number(item.meta_vespertino || 0) },
-            { label: 'SABATINO', meta: Number(item.meta_sabatino || 0) },
-            { label: 'DOMINICAL', meta: Number(item.meta_dominical || 0) },
-          ];
+          const extraLimit = getExtraQuotaLimitSafe(agg.sector);
+          const shifts = totalShiftMeta > 0
+            ? [
+                { label: 'MATUTINO', meta: agg.meta_matutino },
+                { label: 'VESPERTINO', meta: agg.meta_vespertino },
+                { label: 'SABATINO', meta: agg.meta_sabatino },
+                { label: 'DOMINICAL', meta: agg.meta_dominical },
+              ]
+            : [{ label: 'GENERAL', meta: courseMeta }];
+
           for (const sh of shifts) {
             if (sh.meta <= 0) continue;
-            const enr = countByCourseShift.get(`${cKey}||${sh.label}`) || 0;
-            const extraEnr = extraByCourseShift.get(`${cKey}||${sh.label}`) || 0;
+            const enr = sh.label === 'GENERAL'
+              ? courseEnrolled
+              : (countByCourseShift.get(`${agg.cKey}||${sh.label}`) || 0);
+            const extraEnr = sh.label === 'GENERAL'
+              ? (extraByCourse.get(agg.cKey) || 0)
+              : (extraByCourseShift.get(`${agg.cKey}||${sh.label}`) || 0);
             const rem = sh.meta - enr;
             if (enr >= sh.meta) {
-              completedList.push({ id: `${cKey}||${sh.label}||${sh.meta}`, course: courseName, shift: sh.label, enr, meta: sh.meta, extraEnr, extraLimit });
+              completedList.push({
+                id: `${agg.cKey}||${sh.label}||${sh.meta}`,
+                course: agg.course,
+                shift: sh.label,
+                sector: agg.sector,
+                enr,
+                meta: sh.meta,
+                extraEnr,
+                extraLimit,
+                extraRem: Math.max(0, extraLimit - extraEnr),
+              });
               if (extraEnr > 0) {
                 extraActiveList.push({
-                  course: courseName,
+                  course: agg.course,
                   shift: sh.label,
+                  sector: agg.sector,
                   enr,
                   meta: sh.meta,
                   extraEnr,
                   extraLimit,
+                  extraRem: Math.max(0, extraLimit - extraEnr),
                   exhausted: extraEnr >= extraLimit,
                 });
               }
-            } else if (rem > 0 && rem <= 3 && enr > 0) {
-              almostFullList.push({ course: courseName, shift: sh.label, enr, meta: sh.meta, rem });
+            } else if (enr === 0) {
+              // Turno vacío dentro de un curso que SÍ tiene matrículas en otros turnos
+              if (!isCourseZero) {
+                emptyShiftsList.push({
+                  course: agg.course,
+                  shift: sh.label,
+                  sector: agg.sector,
+                  enr: 0,
+                  meta: sh.meta,
+                  rem: sh.meta,
+                });
+              }
+            } else if (rem > 0 && rem <= 3) {
+              almostFullList.push({ course: agg.course, shift: sh.label, sector: agg.sector, enr, meta: sh.meta, rem });
+            } else if (rem > 3) {
+              inProgressList.push({ course: agg.course, shift: sh.label, sector: agg.sector, enr, meta: sh.meta, rem });
             }
           }
         }
+        inProgressList.sort((a, b) => b.rem - a.rem);
+        emptyShiftsList.sort((a, b) => b.rem - a.rem);
+        zeroCourses.sort((a, b) => b.meta - a.meta);
+        almostFullList.sort((a, b) => a.rem - b.rem);
+        extraActiveList.sort((a, b) => Number(b.exhausted) - Number(a.exhausted) || a.extraRem - b.extraRem);
 
         // Celebrar "¡Misión cumplida!" solo la primera vez que cada curso+turno llega al 100%
         const canSeeGlobal = isAdminRole();
@@ -562,10 +875,10 @@
             celebrated[done.id] = new Date().toISOString();
             celChanged = true;
             if (celebrateNew) {
-              const detailText = canSeeGlobal ? ` (${done.enr}/${done.meta})` : '';
+              const detailText = ` Hay ${done.enr} de ${done.meta} · Faltan 0.`;
               showMissionToast(
                 '🏆 ¡Misión cumplida!',
-                `${done.course} (${done.shift}) completó su meta${detailText}. ¡Excelente trabajo equipo!`
+                `${done.course} (${done.shift}) completó su meta.${detailText} ¡Excelente trabajo equipo!`
               );
               const bKey = getUserBellKey(ctx?.user?.id);
               const hist = readJson(bKey, []);
@@ -575,7 +888,7 @@
                   id: bellId,
                   kind: 'welcome',
                   title: `🏆 ¡Misión cumplida! · ${done.course}`,
-                  message: `Turno ${done.shift} completó su meta${detailText}.`,
+                  message: `Turno ${done.shift} completó su meta.${detailText}`,
                   at: new Date().toISOString(),
                 });
                 writeJson(bKey, hist.slice(0, 30));
@@ -585,139 +898,114 @@
         }
         if (celChanged) writeJson(CELEBRATED_KEY, celebrated);
 
-        // Revisión periódica de la IA (cada 5 minutos): cupos regulares, adicionales y cursos en 0
+        // Revisión periódica rotativa de la IA (cada 5 minutos): recorre todos los estados sin quedarse pegada
         const REVIEW_INTERVAL_MS = 5 * 60 * 1000;
         try {
           const lastReviewAlert = Number(sessionStorage.getItem('clm2027_last_zero_alert_ts') || '0');
           if (Date.now() - lastReviewAlert > REVIEW_INTERVAL_MS) {
-            if (extraActiveList.length) {
+            const reviewQueue = [];
+            for (const ex of extraActiveList) {
+              reviewQueue.push({
+                id: `AI_REVIEW_EXTRA||${ex.course}||${ex.shift}`,
+                tag: ex.exhausted ? '⛔ CUPO AGOTADO' : '⚠️ REVISIÓN IA · ADICIONALES',
+                title: ex.exhausted ? '⛔ Revisión IA: Cupo adicional agotado' : '⚠️ Revisión IA: Cupos adicionales en uso',
+                message: ex.exhausted
+                  ? `${ex.course} (${ex.shift}) · Hay ${ex.enr}/${ex.meta} regulares y ${ex.extraEnr}/${ex.extraLimit} adicionales. No quedan cupos.`
+                  : `${ex.course} (${ex.shift}) · Hay ${ex.extraEnr} de ${ex.extraLimit} adicionales · Faltan ${ex.extraRem} adicional(es).`,
+                level: ex.exhausted ? 'danger' : 'warning',
+                icon: ex.exhausted ? '⛔' : '⚠️',
+              });
+            }
+            for (const hot of almostFullList) {
+              reviewQueue.push({
+                id: `AI_REVIEW_HOT||${hot.course}||${hot.shift}`,
+                tag: '🔥 REVISIÓN IA · ÚLTIMOS CUPOS',
+                title: 'Últimos cupos disponibles',
+                message: `${hot.course} (${hot.shift}) · Hay ${hot.enr} de ${hot.meta} · Faltan solo ${hot.rem} cupo(s).`,
+                level: 'warning',
+                icon: '🔥',
+              });
+            }
+            for (const z of zeroCourses) {
+              reviewQueue.push({
+                id: `AI_REVIEW_ZERO||${z.course}`,
+                tag: '📢 REVISIÓN IA · CURSO VACÍO',
+                title: 'Curso sin matrículas',
+                message: `«${z.course}» · Hay 0 de ${z.meta} · Faltan ${z.meta} cupo(s). ¡Prioriza ofrecerlo!`,
+                level: 'info',
+                icon: '📢',
+              });
+            }
+            for (const es of emptyShiftsList) {
+              reviewQueue.push({
+                id: `AI_REVIEW_EMPTY_SHIFT||${es.course}||${es.shift}`,
+                tag: '📍 REVISIÓN IA · TURNO VACÍO',
+                title: 'Turno sin matrículas',
+                message: `${es.course} (${es.shift}) · Hay 0 de ${es.meta} · Faltan ${es.rem} cupo(s). ¡Prioriza matricular en este turno!`,
+                level: 'info',
+                icon: '📍',
+              });
+            }
+            for (const p of inProgressList) {
+              reviewQueue.push({
+                id: `AI_REVIEW_PROG||${p.course}||${p.shift}`,
+                tag: '📊 REVISIÓN IA · DÓNDE MATRICULAR',
+                title: 'Avance de matrícula',
+                message: `${p.course} (${p.shift}) · Hay ${p.enr} de ${p.meta} · Faltan ${p.rem} cupo(s).`,
+                level: 'ok',
+                icon: '📊',
+              });
+            }
+
+            if (reviewQueue.length) {
+              const prevCursor = Number(sessionStorage.getItem('clm2027_ai_review_cursor_v1') || '0');
+              const idx = prevCursor % reviewQueue.length;
+              const nextAlert = reviewQueue[idx];
+              sessionStorage.setItem('clm2027_ai_review_cursor_v1', String((idx + 1) % reviewQueue.length));
               sessionStorage.setItem('clm2027_last_zero_alert_ts', String(Date.now()));
-              const pickExtra = extraActiveList[Math.floor(Math.random() * extraActiveList.length)];
-              const extraDetail = canSeeGlobal
-                ? ` · Regulares ${pickExtra.enr}/${pickExtra.meta} · Adicionales ${pickExtra.extraEnr}/${pickExtra.extraLimit}`
-                : '';
-              const extraTitle = pickExtra.exhausted
-                ? '⛔ Revisión IA: Cupo adicional agotado'
-                : '⚠️ Revisión IA: Cupos adicionales en uso';
-              const extraMsg = `${pickExtra.course} (${pickExtra.shift})${extraDetail}`;
               if (window.CLMNotif?.push) {
-                window.CLMNotif.push({
-                  id: `AI_REVIEW_EXTRA||${pickExtra.course}||${pickExtra.shift}`,
-                  tag: pickExtra.exhausted ? '⛔ CUPO AGOTADO' : '⚠️ REVISIÓN IA · ADICIONALES',
-                  title: extraTitle,
-                  message: extraMsg,
-                  level: pickExtra.exhausted ? 'danger' : 'warning',
-                  icon: pickExtra.exhausted ? '⛔' : '⚠️',
-                  showToast: true,
-                });
+                window.CLMNotif.push({ ...nextAlert, showToast: true });
               } else {
-                showMissionToast(extraTitle, extraMsg, pickExtra.exhausted ? '⛔' : '⚠️');
-              }
-            } else if (almostFullList.length) {
-              sessionStorage.setItem('clm2027_last_zero_alert_ts', String(Date.now()));
-              const pickHot = almostFullList[Math.floor(Math.random() * almostFullList.length)];
-              const hotDetail = canSeeGlobal ? ` (${pickHot.enr}/${pickHot.meta})` : '';
-              const hotMsg = `${pickHot.course} (${pickHot.shift}) · Faltan solo ${pickHot.rem} cupo(s)${hotDetail}.`;
-              if (window.CLMNotif?.push) {
-                window.CLMNotif.push({
-                  id: `AI_REVIEW_HOT||${pickHot.course}||${pickHot.shift}`,
-                  tag: '🔥 REVISIÓN IA · ÚLTIMOS CUPOS',
-                  title: 'Últimos cupos disponibles',
-                  message: hotMsg,
-                  level: 'warning',
-                  icon: '🔥',
-                  showToast: true,
-                });
-              } else {
-                showMissionToast('🔥 Últimos cupos disponibles', hotMsg, '🔥');
-              }
-            } else if (zeroCourses.length) {
-              sessionStorage.setItem('clm2027_last_zero_alert_ts', String(Date.now()));
-              const pick = zeroCourses[Math.floor(Math.random() * zeroCourses.length)];
-              const zeroMsg = `«${pick.course}» aún no registra matrículas. ¡Prioriza ofrecerlo a los próximos aspirantes!`;
-              if (window.CLMNotif?.push) {
-                window.CLMNotif.push({
-                  id: `AI_REVIEW_ZERO||${pick.course}`,
-                  tag: '📢 REVISIÓN IA · SIN MATRÍCULAS',
-                  title: 'Curso sin matrículas',
-                  message: zeroMsg,
-                  level: 'info',
-                  icon: '📢',
-                  showToast: true,
-                });
-              } else {
-                showMissionToast('📢 Alerta: Curso sin matrículas', zeroMsg, '📢');
+                showMissionToast(nextAlert.title, nextAlert.message, nextAlert.icon);
               }
             }
           }
         } catch {}
 
         const globalPct = totalBecas > 0 ? Math.min(100, (totalEnrolled / totalBecas) * 100) : 0;
-        lastAiBaseBadge = completedList.length + extraActiveList.length + almostFullList.length + (zeroCourses.length ? 1 : 0);
+        lastAiBaseBadge =
+          completedList.length +
+          extraActiveList.length +
+          almostFullList.length +
+          emptyShiftsList.length +
+          zeroCourses.length;
 
-        if (aiBody) {
-          // Resumen global EXCLUSIVO para Dirección (SUPERADMINISTRADOR / ADMINISTRADOR)
-          lastAiAdminHtml = canSeeGlobal
-            ? `<div class="clm-ai-dir-tag">📊 Resumen exclusivo de Dirección</div>` +
-              `<div class="clm-ai-summary">` +
-                `<div><span>Avance general</span><strong>${globalPct.toFixed(1).replace('.', ',')}%</strong></div>` +
-                `<div><span>Metas / Adic.</span><strong>${completedList.length} / ${totalExtraEnrolled}</strong></div>` +
-                `<div><span>En 0 matrículas</span><strong>${zeroCourses.length}</strong></div>` +
-              `</div>`
-            : '';
+        lastAiState = {
+          completedList,
+          extraActiveList,
+          almostFullList,
+          emptyShiftsList,
+          inProgressList,
+          zeroCourses,
+        };
+        aiLoadedOnce = true;
 
-          const alerts = [];
-
-          for (const ex of extraActiveList.slice(0, 5)) {
-            const detail = canSeeGlobal
-              ? ` · Meta ${ex.enr}/${ex.meta} · Adicionales ${ex.extraEnr}/${ex.extraLimit}`
-              : '';
-            alerts.push(
-              `<div class="clm-ai-alert ${ex.exhausted ? 'is-full' : 'is-hot'}">` +
-                `<div class="clm-ai-alert-tag">${ex.exhausted ? '⛔ ADICIONALES AGOTADOS' : '⚠️ CUPOS ADICIONALES EN USO'}</div>` +
-                `<strong>${esc(ex.course)}</strong>` +
-                `<p>Turno ${esc(ex.shift)}${detail}.</p>` +
-              `</div>`
-            );
-          }
-
-          for (const d of completedList.slice(0, 5)) {
-            const detail = canSeeGlobal ? ` (${d.enr}/${d.meta})` : '';
-            alerts.push(
-              `<div class="clm-ai-alert is-win">` +
-                `<div class="clm-ai-alert-tag">🏆 MISIÓN CUMPLIDA</div>` +
-                `<strong>${esc(d.course)}</strong>` +
-                `<p>Turno ${esc(d.shift)} completó su meta${detail}. ¡Excelente trabajo equipo!</p>` +
-              `</div>`
-            );
-          }
-
-          for (const a of almostFullList.slice(0, 5)) {
-            const detail = canSeeGlobal ? ` (${a.enr}/${a.meta})` : '';
-            alerts.push(
-              `<div class="clm-ai-alert is-hot">` +
-                `<div class="clm-ai-alert-tag">🔥 ÚLTIMOS CUPOS</div>` +
-                `<strong>${esc(a.course)}</strong>` +
-                `<p>Turno ${esc(a.shift)} · Faltan solo ${a.rem} cupo(s)${detail}.</p>` +
-              `</div>`
-            );
-          }
-
-          for (const z of zeroCourses.slice(0, 8)) {
-            alerts.push(
-              `<div class="clm-ai-alert is-zero">` +
-                `<div class="clm-ai-alert-tag">📢 ALERTA · SIN MATRÍCULAS</div>` +
-                `<strong>${esc(z.course)}</strong>` +
-                `<p>Este curso aún no tiene matrículas registradas. ¡Prioriza ofrecerlo!</p>` +
-              `</div>`
-            );
-          }
-
-          lastAiAlertsHtml = alerts.length
-            ? `<div class="clm-ai-alerts-feed">${alerts.join('')}</div>`
-            : '';
-          renderFormAlertsInAi();
+        if (aiSubtitle) {
+          aiSubtitle.textContent = `Revisado ${fmtTime(new Date().toISOString())} · cada 5 min`;
         }
+
+        // Resumen global EXCLUSIVO para Dirección (SUPERADMINISTRADOR / ADMINISTRADOR)
+        lastAiAdminHtml = canSeeGlobal
+          ? `<div class="clm-ai-dir-tag">📊 Resumen exclusivo de Dirección</div>` +
+            `<div class="clm-ai-summary">` +
+              `<div><span>Avance general</span><strong>${globalPct.toFixed(1).replace('.', ',')}%</strong></div>` +
+              `<div><span>Metas / Adic.</span><strong>${completedList.length} / ${totalExtraEnrolled}</strong></div>` +
+              `<div><span>Vacíos (C / T)</span><strong>${zeroCourses.length} / ${emptyShiftsList.length}</strong></div>` +
+            `</div>`
+          : '';
+
+        updateAiTabCounts();
+        renderAiCards();
       } catch {}
     }
 
@@ -1096,7 +1384,10 @@
               loadContactsAndMessages();
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, () => {
-              runAiAnalysis(true);
+              clearTimeout(window.__CLM_AI_DEBOUNCE_TIMER__);
+              window.__CLM_AI_DEBOUNCE_TIMER__ = setTimeout(() => {
+                if (!document.hidden) runAiAnalysis(true);
+              }, 2500);
             })
             .subscribe();
         } catch {}

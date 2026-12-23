@@ -897,10 +897,15 @@
 
   async function loadRows() {
     if (state.mode === 'supabase') {
-      const { data, error } = await state.bridge.supabase
-        .from('technical_pre_enrollments')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const buildQuery = () =>
+        state.bridge.supabase
+          .from('technical_pre_enrollments')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true });
+      const { data, error } = window.CLMAuth?.fetchAllRows
+        ? await window.CLMAuth.fetchAllRows(buildQuery)
+        : await buildQuery();
       if (error) throw error;
       state.rows = data || [];
     } else {

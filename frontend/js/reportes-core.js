@@ -616,25 +616,41 @@
           const title = complete ? 'Meta de matrícula cumplida' : totals.enrolled > 0 ? 'Matrícula en proceso' : 'Sin avances de matrícula';
           const icon = complete ? '🏆' : totals.enrolled > 0 ? '📊' : 'ℹ️';
 
-          window.CLMNotif?.setFormAlert?.('reportProgress', {
+          const payloadAlert = {
             id: 'REPORT||PROGRESS',
             tag,
             title,
             message: msg,
             level,
-          });
-          const progressKey = `${level}||${msg}`;
-          if (window.__CLM_LAST_REPORT_PROGRESS_KEY__ !== progressKey) {
-            window.__CLM_LAST_REPORT_PROGRESS_KEY__ = progressKey;
-            window.CLMNotif?.push?.({
+            icon,
+            showToast: true,
+          };
+          const dispatchProgressAlert = () => {
+            window.CLMNotif?.setFormAlert?.('reportProgress', {
               id: 'REPORT||PROGRESS',
               tag,
               title,
               message: msg,
               level,
-              icon,
-              showToast: true,
             });
+            const progressKey = `${level}||${msg}`;
+            if (window.__CLM_LAST_REPORT_PROGRESS_KEY__ !== progressKey) {
+              window.__CLM_LAST_REPORT_PROGRESS_KEY__ = progressKey;
+              window.CLMNotif?.push?.(payloadAlert);
+            }
+          };
+          if (window.CLMNotif?.push) {
+            dispatchProgressAlert();
+          } else {
+            window.__CLM_PENDING_REPORT_PROGRESS__ = dispatchProgressAlert;
+            if (!window.__CLM_REPORT_NOTIF_LISTENER__) {
+              window.__CLM_REPORT_NOTIF_LISTENER__ = true;
+              window.addEventListener('clm-notif-ready', () => {
+                const fn = window.__CLM_PENDING_REPORT_PROGRESS__;
+                window.__CLM_PENDING_REPORT_PROGRESS__ = null;
+                if (typeof fn === 'function') fn();
+              }, { once: true });
+            }
           }
         } else {
           window.CLMNotif?.clearFormAlert?.('reportProgress');
@@ -950,15 +966,17 @@
 
       if (!statusBadge.textContent.includes('En tiempo real')) statusBadge.textContent = 'Sincronizando matrículas…';
 
+      const buildEnrQuery = () =>
+        state.supabase
+          .from('enrollment_sheets_view')
+          .select('*')
+          .order('enrollment_number', { ascending: false });
       const [offeringsRes, enrollmentsRes, clmOfferingsRes] = await Promise.all([
         state.supabase
           .from('academic_offerings')
           .select('capacity, courses(name, areas(sectors(name)))')
           .eq('active', true),
-        state.supabase
-          .from('enrollment_sheets_view')
-          .select('*')
-          .order('enrollment_number', { ascending: false }),
+        window.CLMAuth?.fetchAllRows ? window.CLMAuth.fetchAllRows(buildEnrQuery) : buildEnrQuery(),
         state.supabase.from('clm_catalog_offerings').select('*').eq('active', true),
       ]);
 

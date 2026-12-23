@@ -284,8 +284,10 @@
       if (!statusBadge.textContent.includes('En tiempo real')) statusBadge.textContent = 'Sincronizando auditoría…';
       try { await state.supabase.rpc('cleanup_expired_sessions'); } catch {}
 
+      const buildCancelsQuery = () =>
+        state.supabase.from('enrollment_sheets_view').select('*').eq('status', 'ANULADA').order('enrollment_number', { ascending: false });
       const [cancelsRes, auditRes, sessionsRes, profilesRes] = await Promise.all([
-        state.supabase.from('enrollment_sheets_view').select('*').eq('status', 'ANULADA').order('cancelled_at', { ascending: false }),
+        window.CLMAuth?.fetchAllRows ? window.CLMAuth.fetchAllRows(buildCancelsQuery) : buildCancelsQuery(),
         state.supabase.from('audit_log').select('occurred_at,operation,table_name,record_id,reason,actor_id').order('occurred_at', { ascending: false }).limit(250),
         state.supabase.from('active_sessions').select('*').order('last_activity_at', { ascending: false }).limit(100),
         state.supabase.from('profiles').select('id,full_name,email,role'),
@@ -293,16 +295,18 @@
 
       const profileById = new Map((profilesRes.data || []).map(p => [p.id, p]));
 
-      state.cancellations = (cancelsRes.data || []).map(r => ({
-        enrollment_number: r.enrollment_number,
-        protagonist: [r.first_name, r.second_name, r.last_name, r.second_last_name].filter(Boolean).join(' '),
-        course: r.specialty_course || '',
-        shift: r.shift_name || '',
-        cancelled_at: r.cancelled_at,
-        reason: r.cancellation_reason || '',
-        cancelled_by: r.attending_staff_name || r.registered_by_email || '',
-        record: r,
-      }));
+      state.cancellations = (cancelsRes.data || [])
+        .map(r => ({
+          enrollment_number: r.enrollment_number,
+          protagonist: [r.first_name, r.second_name, r.last_name, r.second_last_name].filter(Boolean).join(' '),
+          course: r.specialty_course || '',
+          shift: r.shift_name || '',
+          cancelled_at: r.cancelled_at,
+          reason: r.cancellation_reason || '',
+          cancelled_by: r.attending_staff_name || r.registered_by_email || '',
+          record: r,
+        }))
+        .sort((a, b) => String(b.cancelled_at || '').localeCompare(String(a.cancelled_at || '')));
 
       state.auditRows = (auditRes.data || []).map(r => {
         const actor = profileById.get(r.actor_id);
@@ -897,10 +901,15 @@
         let clm = [];
         let pre = [];
         if (state.mode === 'supabase' && state.supabase) {
+          const buildClm = () =>
+            state.supabase.from('enrollment_sheets_view').select('*').order('enrollment_number', { ascending: true });
+          const buildPre = () =>
+            state.supabase.from('technical_pre_enrollments').select('*').order('sequence_number', { ascending: true }).order('id', { ascending: true });
           const [rClm, rPre] = await Promise.all([
-            state.supabase.from('enrollment_sheets_view').select('*').order('enrollment_number', { ascending: true }),
-            state.supabase.from('technical_pre_enrollments').select('*').order('sequence_number', { ascending: true }),
+            window.CLMAuth?.fetchAllRows ? window.CLMAuth.fetchAllRows(buildClm) : buildClm(),
+            window.CLMAuth?.fetchAllRows ? window.CLMAuth.fetchAllRows(buildPre) : buildPre(),
           ]);
+          if (rClm.error || rPre.error) throw (rClm.error || rPre.error);
           clm = rClm.data || [];
           pre = rPre.data || [];
         } else {

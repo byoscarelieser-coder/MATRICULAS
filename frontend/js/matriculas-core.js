@@ -1474,10 +1474,14 @@
 
       tbody.innerHTML = '<tr><td colspan="9" class="empty-state">Consultando Registro CLM 2027…</td></tr>';
 
-      const { data, error } = await state.supabase
-        .from('enrollment_sheets_view')
-        .select('*')
-        .order('enrollment_number', { ascending: false });
+      const buildQuery = () =>
+        state.supabase
+          .from('enrollment_sheets_view')
+          .select('*')
+          .order('enrollment_number', { ascending: false });
+      const { data, error } = window.CLMAuth?.fetchAllRows
+        ? await window.CLMAuth.fetchAllRows(buildQuery)
+        : await buildQuery();
 
       if (error) {
         tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No se pudo consultar enrollment_sheets_view. Aplique las migraciones 202612190001, 202612190002 y 202612190003 en Supabase.</td></tr>';

@@ -564,10 +564,14 @@
       }
 
       if (!statusBadge.textContent.includes('En tiempo real')) statusBadge.textContent = 'Sincronizando base…';
-      const { data, error } = await state.supabase
-        .from('enrollment_sheets_view')
-        .select('*')
-        .order('enrollment_number', { ascending: true });
+      const buildQuery = () =>
+        state.supabase
+          .from('enrollment_sheets_view')
+          .select('*')
+          .order('enrollment_number', { ascending: true });
+      const { data, error } = window.CLMAuth?.fetchAllRows
+        ? await window.CLMAuth.fetchAllRows(buildQuery)
+        : await buildQuery();
 
       if (error) {
         statusBadge.textContent = 'Error de consulta';

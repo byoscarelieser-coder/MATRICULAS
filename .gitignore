@@ -4,6 +4,7 @@ dist/
 .env.*
 !.env.example
 .supabase/
+supabase/.temp/
 0.30.0
 .vscode/
 .agents/
