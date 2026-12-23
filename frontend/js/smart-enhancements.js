@@ -703,16 +703,29 @@ import { generateQrSvg } from './qr-mini.js';
       }
 
       const isWelcome = alertItem.kind === 'welcome';
+      const isCustom = alertItem.kind === 'custom';
+      const customLevel = alertItem.level || 'info';
+      const levelClass = isWelcome
+        ? 'is-welcome'
+        : isCustom
+          ? (customLevel === 'danger' ? 'is-full' : customLevel === 'ok' ? 'is-mission' : customLevel === 'warning' ? 'is-extra' : 'is-welcome')
+          : (alertItem.exhausted ? 'is-full' : 'is-extra');
       const toast = document.createElement('article');
-      toast.className = `clm-phone-toast ${isWelcome ? 'is-welcome' : (alertItem.exhausted ? 'is-full' : 'is-extra')}`;
+      toast.className = `clm-phone-toast ${levelClass}`;
       toast.setAttribute('role', 'alert');
 
-      const iconChar = isWelcome ? '👋' : (alertItem.exhausted ? '⛔' : '⚠️');
+      const iconChar = alertItem.icon || (isWelcome
+        ? '👋'
+        : isCustom
+          ? (customLevel === 'danger' ? '⛔' : customLevel === 'ok' ? '✅' : customLevel === 'warning' ? '⚠️' : 'ℹ️')
+          : (alertItem.exhausted ? '⛔' : '⚠️'));
       const titleText = isWelcome
         ? (alertItem.title || '¡Bienvenido(a) al Sistema CLM 2027!')
-        : (alertItem.exhausted ? 'Cupo agotado' : 'Meta cumplida · Cupos adicionales');
-      const bodyText = isWelcome
-        ? (alertItem.message || 'Te damos la bienvenida al sistema institucional de Matrículas CLM 2027.')
+        : isCustom
+          ? (alertItem.title || 'Aviso del sistema')
+          : (alertItem.exhausted ? 'Cupo agotado' : 'Meta cumplida · Cupos adicionales');
+      const bodyText = (isWelcome || isCustom)
+        ? (alertItem.message || '')
         : `${alertItem.course} (${alertItem.shift}) · Meta ${alertItem.regular}/${alertItem.meta} · Adic. ${alertItem.extra}/${alertItem.extraLimit}`;
 
       toast.innerHTML =
@@ -813,8 +826,15 @@ import { generateQrSvg } from './qr-mini.js';
       for (const item of trimmed) {
         const isUnread = !readSet.has(item.id);
         const isWelcome = item.kind === 'welcome';
+        const isCustom = item.kind === 'custom';
+        const customLevel = item.level || 'info';
+        const rowClass = isWelcome
+          ? 'is-welcome'
+          : isCustom
+            ? (customLevel === 'danger' ? 'is-full' : customLevel === 'ok' ? 'is-ok' : customLevel === 'warning' ? 'is-extra' : 'is-welcome')
+            : (item.exhausted ? 'is-full' : 'is-extra');
         const row = document.createElement('div');
-        row.className = `clm-bell-item ${isWelcome ? 'is-welcome' : (item.exhausted ? 'is-full' : 'is-extra')}${isUnread ? ' is-unread' : ''}`;
+        row.className = `clm-bell-item ${rowClass}${isUnread ? ' is-unread' : ''}`;
         if (isWelcome) {
           const tagLabel = String(item.id || '').startsWith('BCAST||')
             ? '📢 COMUNICADO'
@@ -825,6 +845,14 @@ import { generateQrSvg } from './qr-mini.js';
             `<div class="clm-bell-item-row"><span class="clm-bell-item-tag">${tagLabel}</span><span class="clm-bell-time">${formatTimeShort(item.at)}</span></div>` +
             '<strong class="clm-bell-title"></strong><span class="clm-bell-msg"></span>';
           row.querySelector('.clm-bell-title').textContent = item.title || '¡Bienvenido(a) al Sistema CLM 2027!';
+          row.querySelector('.clm-bell-msg').textContent = item.message || '';
+        } else if (isCustom) {
+          row.innerHTML =
+            '<div class="clm-bell-item-row"><span class="clm-bell-item-tag"></span><span class="clm-bell-time"></span></div>' +
+            '<strong class="clm-bell-title"></strong><span class="clm-bell-msg"></span>';
+          row.querySelector('.clm-bell-item-tag').textContent = item.tag || 'ℹ️ AVISO';
+          row.querySelector('.clm-bell-time').textContent = formatTimeShort(item.at);
+          row.querySelector('.clm-bell-title').textContent = item.title || 'Aviso del sistema';
           row.querySelector('.clm-bell-msg').textContent = item.message || '';
         } else {
           row.innerHTML =
@@ -939,6 +967,56 @@ import { generateQrSvg } from './qr-mini.js';
       } catch {}
     }
 
+    // Puente global para enviar alertas a la campanita de Notificaciones y al panel de la IA
+    if (!window.__CLM_FORM_ALERTS__) window.__CLM_FORM_ALERTS__ = {};
+    window.CLMNotif = {
+      push({ id, tag, title, message, level = 'info', icon, showToast = false, markUnread = true } = {}) {
+        const entry = {
+          id: String(id || `CUSTOM||${Date.now()}`),
+          kind: 'custom',
+          tag: tag || 'ℹ️ AVISO',
+          title: title || 'Aviso del sistema',
+          message: message || '',
+          level,
+          icon,
+          at: new Date().toISOString(),
+        };
+        const hKey = getHistoryKey();
+        const rKey = getReadKey();
+        if (hKey) {
+          const history = readJson(hKey, []);
+          const idx = history.findIndex(h => h.id === entry.id);
+          const changed = idx === -1 || history[idx].message !== entry.message || history[idx].level !== entry.level || history[idx].title !== entry.title;
+          if (idx >= 0) history.splice(idx, 1);
+          history.unshift(entry);
+          writeJson(hKey, history.slice(0, 30));
+          if (changed && markUnread && rKey) {
+            const readList = readJson(rKey, []).filter(x => x !== entry.id);
+            writeJson(rKey, readList);
+          }
+        }
+        if (showToast) showPhoneNotification(entry);
+        refreshBell(false);
+      },
+      setFormAlert(slot, alertObj) {
+        if (!slot) return;
+        if (!alertObj) {
+          delete window.__CLM_FORM_ALERTS__[slot];
+        } else {
+          window.__CLM_FORM_ALERTS__[slot] = { ...alertObj, slot, at: new Date().toISOString() };
+        }
+        window.dispatchEvent(new CustomEvent('clm-form-alerts-changed'));
+      },
+      clearFormAlert(slot) {
+        if (!slot) return;
+        delete window.__CLM_FORM_ALERTS__[slot];
+        window.dispatchEvent(new CustomEvent('clm-form-alerts-changed'));
+      },
+      getFormAlerts() {
+        return Object.values(window.__CLM_FORM_ALERTS__ || {});
+      },
+    };
+
     // Primera carga silenciosa, luego notifica estilo teléfono ante cualquier alerta nueva en vivo
     refreshBell(false);
     setTimeout(checkFirstTimeWelcome, 950);
@@ -948,22 +1026,33 @@ import { generateQrSvg } from './qr-mini.js';
   }
 
   // ==========================================================================
-  // 5. MAYÚSCULAS OBLIGATORIAS + ALERTA EN MATRÍCULA Y PREMATRÍCULA
+  // 5. MAYÚSCULAS OBLIGATORIAS + ALERTA EN IA Y NOTIFICACIONES
   // ==========================================================================
   function initUppercaseEnforcement() {
     const form = byId('enrollmentForm') || byId('preForm');
     if (!form) return;
 
-    // Aviso visible en pantalla (oculto al imprimir)
-    if (!byId('clmUppercaseNotice')) {
-      const notice = document.createElement('div');
-      notice.id = 'clmUppercaseNotice';
-      notice.className = 'no-print';
-      notice.setAttribute('role', 'note');
-      notice.style.cssText =
-        'margin:0 0 8px;padding:6px 10px;border-radius:6px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:11px;font-weight:700;text-align:center;';
-      notice.textContent = '⚠️ AVISO: Todos los datos de esta ficha deben llenarse en MAYÚSCULAS (excepto correo electrónico).';
-      form.prepend(notice);
+    // Retirar cualquier banner inline si existiera y registrar el aviso en la IA + Notificaciones
+    byId('clmUppercaseNotice')?.remove();
+    const upperMsg = 'Todos los datos de esta ficha deben llenarse en MAYÚSCULAS (excepto correo electrónico).';
+    if (window.CLMNotif) {
+      window.CLMNotif.setFormAlert('uppercase', {
+        id: 'FORM||UPPERCASE_NOTICE',
+        tag: '⚠️ AVISO DE LLENADO',
+        title: 'Uso obligatorio de MAYÚSCULAS',
+        message: upperMsg,
+        level: 'warning',
+      });
+      window.CLMNotif.push({
+        id: 'FORM||UPPERCASE_NOTICE',
+        tag: '⚠️ AVISO DE LLENADO',
+        title: 'Uso obligatorio de MAYÚSCULAS',
+        message: upperMsg,
+        level: 'warning',
+        icon: '⚠️',
+        showToast: false,
+        markUnread: false,
+      });
     }
 
     let lastToastAt = 0;
@@ -972,22 +1061,17 @@ import { generateQrSvg } from './qr-mini.js';
       if (now - lastToastAt < 3500) return;
       lastToastAt = now;
 
-      let toast = byId('clmUppercaseToast');
-      if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'clmUppercaseToast';
-        toast.className = 'no-print';
-        toast.setAttribute('role', 'alert');
-        toast.style.cssText =
-          'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:2000;padding:10px 16px;border-radius:8px;background:#92400e;color:#fff;font:700 12px/1.3 "Segoe UI",Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:opacity .25s ease;pointer-events:none;';
-        document.body.append(toast);
+      if (window.CLMNotif) {
+        window.CLMNotif.push({
+          id: 'FORM||UPPERCASE_CONVERTED',
+          tag: '⚠️ AVISO DE LLENADO',
+          title: 'Texto convertido a MAYÚSCULAS',
+          message: 'Solo se permiten MAYÚSCULAS en esta ficha (excepto correo electrónico).',
+          level: 'warning',
+          icon: '⚠️',
+          showToast: true,
+        });
       }
-      toast.textContent = '⚠️ Solo se permiten MAYÚSCULAS en esta ficha. El texto fue convertido automáticamente.';
-      toast.style.opacity = '1';
-      clearTimeout(toast._hideTimer);
-      toast._hideTimer = setTimeout(() => {
-        toast.style.opacity = '0';
-      }, 2800);
     }
 
     function shouldUppercase(el) {
@@ -1032,11 +1116,11 @@ import { generateQrSvg } from './qr-mini.js';
     registerPwa();
     initSmartStudentLookup();
     initQrOnSheet();
+    initNotificationBell();
     initUppercaseEnforcement();
     initOfflineContingency();
     initDailyAutoBackup();
     initGlobalOnlinePresence();
-    initNotificationBell();
   }
 
   if (document.readyState === 'loading') {

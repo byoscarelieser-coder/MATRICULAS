@@ -597,14 +597,48 @@
       kpiTotalAvailable.textContent = formatIntEs(totals.available);
       kpiOverallProgress.textContent = formatPercentEs(totals.enrolled, totals.metaBase);
       if (reportProgressAlert) {
-        const pct = totals.metaBase > 0 ? (totals.enrolled / totals.metaBase) * 100 : 0;
-        const complete = totals.metaBase > 0 && totals.enrolled >= totals.metaBase;
-        reportProgressAlert.className = `report-progress-alert ${complete ? 'is-complete' : totals.enrolled > 0 ? 'is-progress' : 'is-empty'}`;
-        reportProgressAlert.textContent = complete
-          ? `Meta de matrícula cumplida: ${formatIntEs(totals.enrolled)} de ${formatIntEs(totals.metaBase)} (${formatPercentEs(totals.enrolled, totals.metaBase)}).`
-          : totals.enrolled > 0
-            ? `Matrícula en proceso: ${formatIntEs(totals.enrolled)} de ${formatIntEs(totals.metaBase)} (${formatPercentEs(totals.enrolled, totals.metaBase)}).`
-            : `Sin avances de matrícula: ${formatPercentEs(pct, 100)} registrado.`;
+        reportProgressAlert.hidden = true;
+        reportProgressAlert.textContent = '';
+        reportProgressAlert.className = 'report-progress-alert';
+
+        const roleUpper = String(state.profile?.role || '').toUpperCase();
+        const isDirectorRole = roleUpper === 'SUPERADMINISTRADOR' || roleUpper === 'ADMINISTRADOR';
+        if (isDirectorRole) {
+          const pct = totals.metaBase > 0 ? (totals.enrolled / totals.metaBase) * 100 : 0;
+          const complete = totals.metaBase > 0 && totals.enrolled >= totals.metaBase;
+          const msg = complete
+            ? `Meta de matrícula cumplida: ${formatIntEs(totals.enrolled)} de ${formatIntEs(totals.metaBase)} (${formatPercentEs(totals.enrolled, totals.metaBase)}).`
+            : totals.enrolled > 0
+              ? `Matrícula en proceso: ${formatIntEs(totals.enrolled)} de ${formatIntEs(totals.metaBase)} (${formatPercentEs(totals.enrolled, totals.metaBase)}).`
+              : `Sin avances de matrícula: ${formatPercentEs(pct, 100)} registrado.`;
+          const level = complete ? 'ok' : totals.enrolled > 0 ? 'warning' : 'info';
+          const tag = complete ? '🏆 META CUMPLIDA' : totals.enrolled > 0 ? '📊 AVANCE DE MATRÍCULA' : 'ℹ️ SIN AVANCES';
+          const title = complete ? 'Meta de matrícula cumplida' : totals.enrolled > 0 ? 'Matrícula en proceso' : 'Sin avances de matrícula';
+          const icon = complete ? '🏆' : totals.enrolled > 0 ? '📊' : 'ℹ️';
+
+          window.CLMNotif?.setFormAlert?.('reportProgress', {
+            id: 'REPORT||PROGRESS',
+            tag,
+            title,
+            message: msg,
+            level,
+          });
+          const progressKey = `${level}||${msg}`;
+          if (window.__CLM_LAST_REPORT_PROGRESS_KEY__ !== progressKey) {
+            window.__CLM_LAST_REPORT_PROGRESS_KEY__ = progressKey;
+            window.CLMNotif?.push?.({
+              id: 'REPORT||PROGRESS',
+              tag,
+              title,
+              message: msg,
+              level,
+              icon,
+              showToast: true,
+            });
+          }
+        } else {
+          window.CLMNotif?.clearFormAlert?.('reportProgress');
+        }
       }
 
       renderDistrictReachPanel(activeEnrollments);

@@ -704,6 +704,10 @@ nav.app-topbar .clm-bell-btn {
   border-color: #7dd3fc;
   background: #f0f9ff;
 }
+.clm-bell-item.is-ok {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+}
 .clm-bell-item-tag {
   font-size: 10px;
   font-weight: 800;
@@ -714,6 +718,9 @@ nav.app-topbar .clm-bell-btn {
 }
 .clm-bell-item.is-welcome .clm-bell-item-tag {
   color: #0369a1;
+}
+.clm-bell-item.is-ok .clm-bell-item-tag {
+  color: #047857;
 }
 .clm-bell-item strong {
   color: #0f172a;
@@ -1100,6 +1107,7 @@ nav.app-topbar .clm-bell-btn {
 .clm-ai-alert.is-win { background: #ecfdf5; border-left-color: #10b981; border-color: #a7f3d0; border-left-width: 4px; }
 .clm-ai-alert.is-hot { background: #fffbeb; border-left-color: #f59e0b; border-color: #fde68a; border-left-width: 4px; }
 .clm-ai-alert.is-zero { background: #f0f9ff; border-left-color: #0284c7; border-color: #bae6fd; border-left-width: 4px; }
+.clm-ai-alert.is-full { background: #fef2f2; border-left-color: #dc2626; border-color: #fecaca; border-left-width: 4px; }
 .clm-ai-alert-tag {
   font-size: 9.5px;
   font-weight: 800;
@@ -1108,6 +1116,7 @@ nav.app-topbar .clm-bell-btn {
 }
 .clm-ai-alert.is-win .clm-ai-alert-tag { color: #047857; }
 .clm-ai-alert.is-hot .clm-ai-alert-tag { color: #b45309; }
+.clm-ai-alert.is-full .clm-ai-alert-tag { color: #991b1b; }
 .clm-ai-alert strong { font-size: 12px; color: #0f172a; }
 .clm-ai-alert p { margin: 0; font-size: 11px; color: #334155; line-height: 1.35; }
 

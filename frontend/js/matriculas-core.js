@@ -1637,6 +1637,8 @@
       });
     }
 
+    let lastQuotaNotifKey = '';
+
     function evaluateLiveQuotaUI() {
       const alertBox = byId('sheetQuotaAlert');
       const sourceEnrollments = state.mode === 'supabase' ? state.enrollments : readLocalEnrollments();
@@ -1648,16 +1650,21 @@
         });
       }
 
-      if (!alertBox || !window.CLMAuth?.evaluateCourseShiftQuotas) return { blocked: false };
+      if (alertBox) {
+        alertBox.hidden = true;
+        alertBox.textContent = '';
+        alertBox.className = 'sheet-quota-alert no-print';
+      }
+
+      if (!window.CLMAuth?.evaluateCourseShiftQuotas) return { blocked: false };
 
       const course = (byId('specialty_course')?.value || '').trim();
       const shift = (byId('shift_name')?.value || '').trim();
       const sector = (byId('sector_name')?.value || '').trim();
 
       if (!course) {
-        alertBox.hidden = true;
-        alertBox.textContent = '';
-        alertBox.className = 'sheet-quota-alert no-print';
+        lastQuotaNotifKey = '';
+        window.CLMNotif?.clearFormAlert?.('quota');
         updatePanelStatus();
         return { blocked: false };
       }
@@ -1671,15 +1678,21 @@
       const obsEl = byId('observations');
       const autoNotice = window.CLMAuth?.EXTRA_QUOTA_NOTICE || '';
 
-      alertBox.hidden = false;
+      let notifTag = '✅ CUPOS DISPONIBLES';
+      let notifLevel = 'ok';
+      let notifIcon = '✅';
+      let notifTitle = `${course}${shift ? ` (${shift})` : ''}`;
+
       if (result.blocked) {
-        alertBox.className = 'sheet-quota-alert no-print is-blocked';
-        alertBox.textContent = `⛔ ${result.message}`;
+        notifTag = '⛔ CUPO AGOTADO';
+        notifLevel = 'danger';
+        notifIcon = '⛔';
         btnSaveSheet.disabled = true;
         setLog(`⛔ ${result.message}`, 'error');
       } else if (result.isExtraQuota) {
-        alertBox.className = 'sheet-quota-alert no-print is-extra';
-        alertBox.textContent = `⚠️ ${result.message}`;
+        notifTag = '⚠️ CUPOS ADICIONALES';
+        notifLevel = 'warning';
+        notifIcon = '⚠️';
         // Agregar automáticamente el mensaje institucional en Observaciones (si es nueva ficha o aún no está)
         if (obsEl && autoNotice && !obsEl.value.includes('CUPO ADICIONAL (FUERA DE SISTEMA)')) {
           const prev = obsEl.value.trim();
@@ -1688,13 +1701,32 @@
         updatePanelStatus();
         setLog(`⚠️ ${result.message}`, 'warning');
       } else {
-        alertBox.className = 'sheet-quota-alert no-print is-ok';
-        alertBox.textContent = `✅ ${result.message}`;
         // Si cambió a un turno con cupo regular antes de guardar, retirar solo el aviso autoinsertado
         if (!state.currentEnrollment && obsEl && autoNotice && obsEl.value.includes(autoNotice)) {
           obsEl.value = obsEl.value.replace(autoNotice, '').replace(/^\s+|\s+$/g, '');
         }
         updatePanelStatus();
+      }
+
+      const notifKey = `${course}||${shift}||${notifLevel}||${result.message}`;
+      window.CLMNotif?.setFormAlert?.('quota', {
+        id: `QUOTA||${course}||${shift}`,
+        tag: notifTag,
+        title: notifTitle,
+        message: result.message,
+        level: notifLevel,
+      });
+      if (notifKey !== lastQuotaNotifKey) {
+        lastQuotaNotifKey = notifKey;
+        window.CLMNotif?.push?.({
+          id: `QUOTA||${course}||${shift}`,
+          tag: notifTag,
+          title: notifTitle,
+          message: result.message,
+          level: notifLevel,
+          icon: notifIcon,
+          showToast: true,
+        });
       }
       return result;
     }
