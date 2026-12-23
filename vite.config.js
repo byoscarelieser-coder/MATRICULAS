@@ -28,6 +28,7 @@ export default defineConfig({
         prematriculas: resolve(process.cwd(), 'frontend/prematriculas.html'),
         prematriculaFicha: resolve(process.cwd(), 'frontend/prematricula-ficha.html'),
         prematriculaDashboard: resolve(process.cwd(), 'frontend/prematricula-dashboard.html'),
+        prematriculaControl: resolve(process.cwd(), 'frontend/prematricula-control.html'),
         prematriculaRegistro: resolve(process.cwd(), 'frontend/prematricula-registro.html'),
         prematriculaAnulaciones: resolve(process.cwd(), 'frontend/prematricula-anulaciones.html'),
         guiaUso: resolve(process.cwd(), 'frontend/guia-uso.html'),

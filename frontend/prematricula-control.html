@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243d">
+  <meta name="description" content="Control Automático de Pre-Matrículas 2027 — Carreras Técnicas sin límite de meta">
+  <title>Control Automático de Pre-Matrículas · Prematrícula Técnica</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="css/reportes.css">
+  <link rel="stylesheet" href="css/prematriculas.css">
+  <script defer src="js/auth-permissions.js" data-classic-fallback></script>
+  <script defer src="js/prematriculas-core.js" data-classic-fallback></script>
+  <script type="module" src="js/prematriculas.js"></script>
+  <link rel="stylesheet" href="css/motion.css">
+  <script type="module" src="js/motion.js"></script>
+</head>
+<body data-pre-view="control">
+  <div class="app-layout">
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand"><div class="brand-mark">PM</div><div class="brand-info"><strong>PREMATRÍCULA TÉCNICA</strong><span>Control sin límite de meta</span></div></div>
+      <nav class="sidebar-nav">
+        <span class="nav-section-title">PRINCIPAL</span>
+        <a href="panel.html" class="nav-link" data-module="inicio"><span class="nav-icon">⌂</span><span>Panel principal</span></a>
+        <a href="matriculas.html" class="nav-link" data-module="matriculas"><span class="nav-icon">▤</span><span>Matrículas CLM</span></a>
+        <a href="prematriculas.html" class="nav-link" data-module="prematriculas"><span class="nav-icon">▧</span><span>Matrícula Técnica</span></a>
+        <a href="prematricula-ficha.html" class="nav-link pre-subnav"><span class="nav-icon">📋</span><span>Hoja de Prematrícula</span></a>
+        <a href="prematricula-dashboard.html" class="nav-link pre-subnav" id="preDashboardNav"><span class="nav-icon">▦</span><span>Dashboard Técnico</span></a>
+        <a href="prematricula-control.html" class="nav-link pre-subnav active" id="preControlNav"><span class="nav-icon">📊</span><span>Control de Prematrículas</span></a>
+        <a href="prematricula-registro.html" class="nav-link pre-subnav" id="preRegistryNav"><span class="nav-icon">▤</span><span>Registro general</span></a>
+        <a href="prematricula-anulaciones.html" class="nav-link pre-subnav" id="preCancellationsNav"><span class="nav-icon">⊘</span><span>Anulaciones</span></a>
+        <a href="estudiantes.html" class="nav-link" data-module="estudiantes"><span class="nav-icon">♙</span><span>Estudiantes CLM</span></a>
+        <a href="reportes.html" class="nav-link" data-module="reportes"><span class="nav-icon">▥</span><span>Reportes CLM</span></a>
+        <a href="guia-uso.html" class="nav-link" data-module="documentos"><span class="nav-icon">▤</span><span>Guía de uso</span></a>
+        <span class="nav-section-title">ADMINISTRACIÓN</span>
+        <a href="usuarios.html" class="nav-link" data-module="usuarios"><span class="nav-icon">♙</span><span>Usuarios</span></a>
+        <a href="permisos.html" class="nav-link" data-module="permisos"><span class="nav-icon">♧</span><span>Permisos</span></a>
+        <a href="auditoria.html" class="nav-link" data-module="auditoria"><span class="nav-icon">◷</span><span>Auditoría CLM</span></a>
+      </nav>
+      <div class="sidebar-footer"><span>CONTROL PRE-MATRÍCULAS</span><small>Sin límite de meta</small></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar no-print">
+        <div><span class="breadcrumb">Formación técnica / Control automático</span><h1>Control Automático de Pre-Matrículas 2027</h1></div>
+        <div class="topbar-right"><span class="connection-status" id="preConnectionStatus">Iniciando…</span><div class="topbar-user"><div class="user-avatar" id="preUserAvatar">US</div><div class="topbar-user-info"><strong id="preUserName">Cargando sesión…</strong><span id="preUserRole">—</span></div></div><button type="button" class="logout-button" id="preLogout">Finalizar sesión</button></div>
+      </header>
+      <section class="page-content pre-page"></section>
+    </main>
+  </div>
+
+  <div class="pre-modal-backdrop" id="preControlModal" hidden>
+    <section class="pre-modal pre-dashboard pre-control-sheet" role="dialog" aria-modal="true" aria-label="Control Automático de Pre-Matrículas 2027">
+      <div class="toolbar-card no-print">
+        <div class="toolbar-top">
+          <div class="toolbar-title">
+            <h2>CONTROL AUTOMÁTICO DE PRE-MATRÍCULAS <span id="preControlYear">2027</span></h2>
+            <p>Conteo automático por Técnico General, Técnico Especialista, sexo, estado y turno — sin límite de meta.</p>
+          </div>
+          <div class="export-actions">
+            <button type="button" class="action-btn btn-refresh" id="btnPreControlRefresh">↻ Actualizar</button>
+            <button type="button" class="action-btn btn-excel" id="btnPreControlExportCsv">📊 Exportar CSV</button>
+            <button type="button" class="action-btn btn-pdf" id="btnPreControlPrint">🖨 PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="pre-dashboard-block">
+        <h3>RESUMEN GENERAL DE PRE-MATRÍCULAS 2027</h3>
+        <div class="pre-dashboard-kpis" id="preCtrlSummaryKpis"></div>
+      </section>
+
+      <section class="pre-dashboard-block">
+        <h3>DISTRIBUCIÓN POR SEXO</h3>
+        <div class="pre-dashboard-kpis pre-ctrl-sex-kpis" id="preCtrlSexKpis"></div>
+      </section>
+
+      <section class="pre-dashboard-block">
+        <h3>CONTROL POR TÉCNICO GENERAL</h3>
+        <div class="pre-table-wrap">
+          <table class="pre-ctrl-table">
+            <thead>
+              <tr>
+                <th>TÉCNICO / ESPECIALIDAD</th>
+                <th>TOTAL</th>
+                <th>PRE-MATRICULADO</th>
+                <th>CONFIRMADO</th>
+                <th>PENDIENTE</th>
+                <th>NO CONTINÚA</th>
+                <th>VARONES</th>
+                <th>MUJERES</th>
+                <th>ANULADAS</th>
+              </tr>
+            </thead>
+            <tbody id="preCtrlGeneralBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pre-dashboard-block">
+        <h3>CONTROL POR TÉCNICO ESPECIALISTA</h3>
+        <div class="pre-table-wrap">
+          <table class="pre-ctrl-table">
+            <thead>
+              <tr>
+                <th>TÉCNICO / ESPECIALIDAD</th>
+                <th>TOTAL</th>
+                <th>PRE-MATRICULADO</th>
+                <th>CONFIRMADO</th>
+                <th>PENDIENTE</th>
+                <th>NO CONTINÚA</th>
+                <th>VARONES</th>
+                <th>MUJERES</th>
+                <th>ANULADAS</th>
+              </tr>
+            </thead>
+            <tbody id="preCtrlSpecialistBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pre-dashboard-block">
+        <h3>CONTROL GLOBAL DE PRE-MATRÍCULAS POR TURNO</h3>
+        <div class="pre-table-wrap">
+          <table class="pre-ctrl-table">
+            <thead>
+              <tr>
+                <th>CONCEPTO</th>
+                <th>MATUTINO</th>
+                <th>VESPERTINO</th>
+                <th>SABATINO</th>
+                <th>DOMINICAL</th>
+                <th>TOTAL</th>
+              </tr>
+            </thead>
+            <tbody id="preCtrlGlobalShiftBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pre-dashboard-block">
+        <h3>CONTROL DE PRE-MATRÍCULAS POR TÉCNICO Y TURNO</h3>
+        <div class="pre-table-wrap">
+          <table class="pre-ctrl-table">
+            <thead>
+              <tr>
+                <th>TÉCNICO / ESPECIALIDAD</th>
+                <th>MATUTINO</th>
+                <th>VESPERTINO</th>
+                <th>SABATINO</th>
+                <th>DOMINICAL</th>
+                <th>TOTAL</th>
+              </tr>
+            </thead>
+            <tbody id="preCtrlCareerShiftBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </div>
+</body>
+</html>

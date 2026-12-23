@@ -1372,8 +1372,168 @@
     URL.revokeObjectURL(url);
   }
 
+  function renderPreControlDashboard() {
+    const summaryEl = byId('preCtrlSummaryKpis');
+    if (!summaryEl) return;
+    if (byId('preControlYear')) byId('preControlYear').textContent = String(yearNow());
+
+    const rows = state.rows || [];
+    const activeRows = rows.filter(r => r.status !== 'ANULADA');
+    const preRows = rows.filter(r => r.status === 'PRE_MATRICULADO');
+    const confRows = rows.filter(r => r.status === 'CONFIRMADA');
+    const noContRows = rows.filter(r => r.status === 'NO_CONTINUA');
+    const cancRows = rows.filter(r => r.status === 'ANULADA');
+
+    const generalCareers = [
+      ...TECHNICAL_OFFER['COMERCIO Y SERVICIO']['TÉCNICO GENERAL'],
+      ...TECHNICAL_OFFER['INDUSTRIA Y CONSTRUCCIÓN']['TÉCNICO GENERAL'],
+    ];
+    const specialistCareers = [
+      ...TECHNICAL_OFFER['COMERCIO Y SERVICIO']['TÉCNICO ESPECIALISTA'],
+      ...TECHNICAL_OFFER['INDUSTRIA Y CONSTRUCCIÓN']['TÉCNICO ESPECIALISTA'],
+    ];
+    const allCareers = [...generalCareers, ...specialistCareers];
+
+    const isGen = r => (r.training_type || inferTrainingType(r.specialty_course)) === 'TÉCNICO GENERAL';
+    const isSpec = r => (r.training_type || inferTrainingType(r.specialty_course)) === 'TÉCNICO ESPECIALISTA';
+    const isMale = r => normalize(r.sex) === 'masculino';
+    const isFemale = r => normalize(r.sex) === 'femenino';
+
+    const summaryKpis = [
+      ['TOTAL PRE-MATRÍCULAS', activeRows.length],
+      ['TÉCNICOS GENERALES', activeRows.filter(isGen).length],
+      ['TÉCNICOS ESPECIALISTAS', activeRows.filter(isSpec).length],
+      ['PRE-MATRICULADOS', preRows.length],
+      ['CONFIRMADAS', confRows.length],
+      ['PENDIENTES', preRows.length],
+      ['NO CONTINÚA', noContRows.length],
+      ['ANULADAS', cancRows.length],
+    ];
+    summaryEl.innerHTML = summaryKpis.map(([l, v]) => `<article><span>${escapeHtml(l)}</span><strong>${v}</strong></article>`).join('');
+
+    const sexEl = byId('preCtrlSexKpis');
+    if (sexEl) {
+      const sexKpis = [
+        ['TOTAL VARONES', activeRows.filter(isMale).length],
+        ['TOTAL MUJERES', activeRows.filter(isFemale).length],
+        ['GENERAL VARONES', activeRows.filter(r => isGen(r) && isMale(r)).length],
+        ['GENERAL MUJERES', activeRows.filter(r => isGen(r) && isFemale(r)).length],
+        ['ESPECIALISTA VARONES', activeRows.filter(r => isSpec(r) && isMale(r)).length],
+        ['ESPECIALISTA MUJERES', activeRows.filter(r => isSpec(r) && isFemale(r)).length],
+      ];
+      sexEl.innerHTML = sexKpis.map(([l, v]) => `<article><span>${escapeHtml(l)}</span><strong>${v}</strong></article>`).join('');
+    }
+
+    const buildCareerStats = career => {
+      const cRows = rows.filter(r => normalize(r.specialty_course) === normalize(career));
+      const cAct = cRows.filter(r => r.status !== 'ANULADA');
+      const pre = cRows.filter(r => r.status === 'PRE_MATRICULADO').length;
+      const conf = cRows.filter(r => r.status === 'CONFIRMADA').length;
+      const pend = pre;
+      const noCont = cRows.filter(r => r.status === 'NO_CONTINUA').length;
+      const men = cAct.filter(isMale).length;
+      const women = cAct.filter(isFemale).length;
+      const canc = cRows.filter(r => r.status === 'ANULADA').length;
+      return { total: cAct.length, pre, conf, pend, noCont, men, women, canc };
+    };
+
+    const renderCareerGroup = (targetId, careers, extraRowsHtml = '') => {
+      const tb = byId(targetId);
+      if (!tb) return;
+      const sums = { total: 0, pre: 0, conf: 0, pend: 0, noCont: 0, men: 0, women: 0, canc: 0 };
+      const html = careers.map(c => {
+        const s = buildCareerStats(c);
+        Object.keys(sums).forEach(k => { sums[k] += s[k]; });
+        return `<tr><td>${escapeHtml(c)}</td><td>${s.total}</td><td>${s.pre}</td><td>${s.conf}</td><td>${s.pend}</td><td>${s.noCont}</td><td>${s.men}</td><td>${s.women}</td><td>${s.canc}</td></tr>`;
+      }).join('');
+      tb.innerHTML = `${html}<tr class="pre-dashboard-total"><th>TOTAL</th><th>${sums.total}</th><th>${sums.pre}</th><th>${sums.conf}</th><th>${sums.pend}</th><th>${sums.noCont}</th><th>${sums.men}</th><th>${sums.women}</th><th>${sums.canc}</th></tr>${extraRowsHtml}`;
+    };
+
+    renderCareerGroup('preCtrlGeneralBody', generalCareers);
+
+    const unmappedCancelled = cancRows.filter(r => !allCareers.some(c => normalize(c) === normalize(r.specialty_course))).length;
+    const specialistExtra = `<tr><td>ANULACIONES SIN ESPECIALIDAD IDENTIFICADA</td><td>${unmappedCancelled}</td><td colspan="7">—</td></tr><tr class="pre-dashboard-total"><th>TOTAL HISTÓRICO (ACTIVAS + ANULADAS)</th><th>${rows.length}</th><th colspan="7">—</th></tr>`;
+    renderCareerGroup('preCtrlSpecialistBody', specialistCareers, specialistExtra);
+
+    const matchShift = (r, shKey) => {
+      const sh = normalizeUpper(r.shift_name);
+      if (shKey === 'SABATINO') return sh === 'SABADO' || sh === 'SABATINO';
+      if (shKey === 'DOMINICAL') return sh === 'DOMINGO' || sh === 'DOMINICAL';
+      return sh === shKey;
+    };
+    const shifts = ['MATUTINO', 'VESPERTINO', 'SABATINO', 'DOMINICAL'];
+
+    const globalShiftBody = byId('preCtrlGlobalShiftBody');
+    if (globalShiftBody) {
+      const gCounts = shifts.map(sh => activeRows.filter(r => matchShift(r, sh)).length);
+      const gTotal = gCounts.reduce((a, b) => a + b, 0);
+      globalShiftBody.innerHTML = `<tr class="pre-dashboard-total"><th>TOTAL GENERAL</th>${gCounts.map(v => `<th>${v}</th>`).join('')}<th>${gTotal}</th></tr>`;
+    }
+
+    const careerShiftBody = byId('preCtrlCareerShiftBody');
+    if (careerShiftBody) {
+      const sTotals = [0, 0, 0, 0, 0];
+      const rowsHtml = allCareers.map(c => {
+        const cAct = activeRows.filter(r => normalize(r.specialty_course) === normalize(c));
+        const vals = shifts.map(sh => cAct.filter(r => matchShift(r, sh)).length);
+        const tot = vals.reduce((a, b) => a + b, 0);
+        vals.forEach((v, i) => { sTotals[i] += v; });
+        sTotals[4] += tot;
+        return `<tr><td>${escapeHtml(c)}</td>${vals.map(v => `<td>${v}</td>`).join('')}<td><strong>${tot}</strong></td></tr>`;
+      }).join('');
+      careerShiftBody.innerHTML = `${rowsHtml}<tr class="pre-dashboard-total"><th>TOTAL GENERAL</th>${sTotals.map(v => `<th>${v}</th>`).join('')}<th>${sTotals[4]}</th></tr>`;
+    }
+  }
+
+  function exportPreControlCsv() {
+    const rows = state.rows || [];
+    const activeRows = rows.filter(r => r.status !== 'ANULADA');
+    const allCareers = [
+      ...TECHNICAL_OFFER['COMERCIO Y SERVICIO']['TÉCNICO GENERAL'],
+      ...TECHNICAL_OFFER['INDUSTRIA Y CONSTRUCCIÓN']['TÉCNICO GENERAL'],
+      ...TECHNICAL_OFFER['COMERCIO Y SERVICIO']['TÉCNICO ESPECIALISTA'],
+      ...TECHNICAL_OFFER['INDUSTRIA Y CONSTRUCCIÓN']['TÉCNICO ESPECIALISTA'],
+    ];
+    const headers = ['CARRERA TÉCNICA', 'TOTAL ACTIVAS', 'PRE-MATRICULADO', 'CONFIRMADO', 'NO CONTINÚA', 'VARONES', 'MUJERES', 'ANULADAS', 'MATUTINO', 'VESPERTINO', 'SABATINO', 'DOMINICAL'];
+    const matchShift = (r, shKey) => {
+      const sh = normalizeUpper(r.shift_name);
+      if (shKey === 'SABATINO') return sh === 'SABADO' || sh === 'SABATINO';
+      if (shKey === 'DOMINICAL') return sh === 'DOMINGO' || sh === 'DOMINICAL';
+      return sh === shKey;
+    };
+    const data = allCareers.map(c => {
+      const cRows = rows.filter(r => normalize(r.specialty_course) === normalize(c));
+      const cAct = cRows.filter(r => r.status !== 'ANULADA');
+      return [
+        c,
+        cAct.length,
+        cRows.filter(r => r.status === 'PRE_MATRICULADO').length,
+        cRows.filter(r => r.status === 'CONFIRMADA').length,
+        cRows.filter(r => r.status === 'NO_CONTINUA').length,
+        cAct.filter(r => normalize(r.sex) === 'masculino').length,
+        cAct.filter(r => normalize(r.sex) === 'femenino').length,
+        cRows.filter(r => r.status === 'ANULADA').length,
+        cAct.filter(r => matchShift(r, 'MATUTINO')).length,
+        cAct.filter(r => matchShift(r, 'VESPERTINO')).length,
+        cAct.filter(r => matchShift(r, 'SABATINO')).length,
+        cAct.filter(r => matchShift(r, 'DOMINICAL')).length,
+      ];
+    });
+    const csv = '\ufeff' + [headers, ...data].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `CONTROL_PREMATRICULAS_${yearNow()}_${localDate()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function renderDashboard() {
     renderTechOfferDashboard();
+    renderPreControlDashboard();
     const kpiContainer = byId('preDashboardKpis');
     if (!kpiContainer) return;
     const isPreMode = state.dashMode === 'prematricula';
@@ -1888,7 +2048,7 @@
     const standaloneView = document.body.dataset.preView;
     if (standaloneView) {
       document.querySelector('.pre-page')?.setAttribute('hidden', '');
-      const targetId = { dashboard: 'preDashboardModal', registro: 'preRegistryModal', anulaciones: 'preCancellationsModal' }[standaloneView];
+      const targetId = { dashboard: 'preDashboardModal', control: 'preControlModal', registro: 'preRegistryModal', anulaciones: 'preCancellationsModal' }[standaloneView];
       const targetEl = targetId ? byId(targetId) : null;
       const mainContent = document.querySelector('.main-content');
       if (targetEl) {
@@ -1901,9 +2061,10 @@
         targetEl.classList.add('pre-page-view');
       }
       const viewTitle = ({
-        dashboard: 'Dashboard de Prematrícula',
-        registro: 'Registro general de pre-matrículas',
-        anulaciones: 'Anulaciones de pre-matrícula',
+        dashboard: 'Dashboard de Carreras Técnicas',
+        control: 'Control Automático de Pre-Matrículas 2027',
+        registro: 'Registro general de Carreras Técnicas',
+        anulaciones: 'Anulaciones de Carreras Técnicas',
       }[standaloneView] || 'Prematrícula Técnica');
       document.title = `${viewTitle} · Prematrícula Técnica`;
       const topH1 = document.querySelector('.topbar h1');
@@ -1911,7 +2072,7 @@
       const topBreadcrumb = document.querySelector('.topbar .breadcrumb');
       if (topBreadcrumb) topBreadcrumb.textContent = `Formación técnica / ${viewTitle}`;
       document.querySelectorAll('.pre-subnav').forEach(link => {
-        link.classList.toggle('active', link.id === ({ dashboard: 'preDashboardNav', registro: 'preRegistryNav', anulaciones: 'preCancellationsNav' }[standaloneView]));
+        link.classList.toggle('active', link.id === ({ dashboard: 'preDashboardNav', control: 'preControlNav', registro: 'preRegistryNav', anulaciones: 'preCancellationsNav' }[standaloneView]));
       });
     } else {
       const params = new URLSearchParams(window.location.search);
@@ -2032,6 +2193,10 @@
     byId('preOpenList')?.addEventListener('click', () => { window.location.href = 'prematricula-registro.html'; });
     byId('preRegistryNav')?.addEventListener('click', event => { event.preventDefault(); window.location.href = 'prematricula-registro.html'; });
     byId('preDashboardNav')?.addEventListener('click', event => { event.preventDefault(); window.location.href = 'prematricula-dashboard.html'; });
+    byId('preControlNav')?.addEventListener('click', event => { event.preventDefault(); window.location.href = 'prematricula-control.html'; });
+    byId('btnPreControlRefresh')?.addEventListener('click', () => loadRows().catch(error => feedback(`No se pudo actualizar: ${error.message || error}`, 'error')));
+    byId('btnPreControlExportCsv')?.addEventListener('click', exportPreControlCsv);
+    byId('btnPreControlPrint')?.addEventListener('click', () => window.print());
     byId('preDashboardClose')?.addEventListener('click', () => {
       if (document.body.dataset.preView) window.location.href = 'prematriculas.html';
       else byId('preDashboardModal').hidden = true;

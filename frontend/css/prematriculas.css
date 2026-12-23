@@ -206,3 +206,7 @@ body[data-pre-view] #preCancellationsModal .pre-dashboard-tools { display:none!i
 .pre-tech-table .shift-meta-inline { width:62px; text-align:center; padding:4px 5px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; color:#0f172a; background:#fff; }
 .pre-tech-table .shift-cell-sub { display:block; margin-top:2px; font-size:10px; color:#475569; font-weight:600; }
 @media (max-width:1050px) { .pre-sector-dashboard-grid { grid-template-columns:1fr; } }
+.pre-ctrl-sex-kpis { grid-template-columns:repeat(6,minmax(120px,1fr)); }
+.pre-ctrl-table th, .pre-ctrl-table td { text-align:center; vertical-align:middle; }
+.pre-ctrl-table td:first-child, .pre-ctrl-table th:first-child { text-align:left; font-weight:600; }
+@media (max-width:1050px) { .pre-ctrl-sex-kpis { grid-template-columns:repeat(3,minmax(100px,1fr)); } }
