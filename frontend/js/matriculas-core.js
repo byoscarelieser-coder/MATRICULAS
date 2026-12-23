@@ -622,6 +622,12 @@
         sector_name: val('sector_name'),
         class_days: val('class_days'),
 
+        // Carrera Técnica vinculada a Arte y Cultura obligatorio (sistemas.tecnacional.edu.ni)
+        is_technical_career_student: byId('is_technical_career_student')?.value === 'SI',
+        technical_career_name: byId('is_technical_career_student')?.value === 'SI' ? val('technical_career_name').toUpperCase() : '',
+        technical_career_group_code: byId('is_technical_career_student')?.value === 'SI' ? val('technical_career_group_code').toUpperCase() : '',
+        technical_career_shift: byId('is_technical_career_student')?.value === 'SI' ? val('technical_career_shift').toUpperCase() : '',
+
         // Sección IV
         documents_presented: readDocumentsFromForm(),
 
@@ -1150,19 +1156,253 @@
       syncSheetDecorations();
     }
 
+    // ========================================================================
+    // VINCULACIÓN MANUAL CON CARRERAS TÉCNICAS (sistemas.tecnacional.edu.ni)
+    // Solo se muestra en sector ARTE Y CULTURA (o al editar una ficha ya marcada)
+    // ========================================================================
+    const OFFICIAL_TECHNICAL_CAREERS = [
+      {
+        label: 'COMERCIO Y SERVICIO — TÉCNICO GENERAL',
+        prefix: 'TG',
+        items: [
+          'TÉCNICO GENERAL EN COMPUTACIÓN',
+          'TÉCNICO GENERAL EN ADMINISTRACIÓN',
+          'TÉCNICO GENERAL EN CONTABILIDAD',
+          'TÉCNICO GENERAL EN RECURSOS HUMANOS',
+          'TÉCNICO GENERAL EN GESTIÓN ADUANERAS',
+        ],
+      },
+      {
+        label: 'COMERCIO Y SERVICIO — TÉCNICO ESPECIALISTA',
+        prefix: 'TE',
+        items: [
+          'TÉCNICO ESPECIALISTA EN MARKETING Y PUBLICIDAD',
+          'TÉCNICO ESPECIALISTA EN DISEÑO GRÁFICO',
+          'TÉCNICO ESPECIALISTA EN PROGRAMACIÓN',
+          'TÉCNICO ESPECIALISTA EN BANCA Y FINANZAS',
+        ],
+      },
+      {
+        label: 'INDUSTRIA Y CONSTRUCCIÓN — TÉCNICO GENERAL',
+        prefix: 'TG',
+        items: [
+          'TÉCNICO GENERAL EN CORTE Y SOLDADURA',
+          'TÉCNICO GENERAL EN ELECTRICIDAD INDUSTRIAL',
+          'TÉCNICO GENERAL EN MOTOCICLETA',
+          'TÉCNICO GENERAL EN MAESTRO DE OBRA VERTICALES',
+          'TÉCNICO GENERAL EN TOPOGRAFÍA',
+          'TÉCNICO GENERAL EN DISEÑO, CORTE Y CONFECCIÓN',
+        ],
+      },
+      {
+        label: 'INDUSTRIA Y CONSTRUCCIÓN — TÉCNICO ESPECIALISTA',
+        prefix: 'TE',
+        items: ['TÉCNICO ESPECIALISTA EN DIBUJO ARQUITECTÓNICO'],
+      },
+    ];
+    const TECH_CAREER_OBS_PREFIX = 'CARRERA TÉCNICA (ARTE OBLIGATORIO):';
+    const TECH_GROUP_CODE_REGEX = /^(TG|TE)-[A-Z0-9]{2,10}-\d{2}-\d{4}$/i;
+    let lastTechConflictKey = '';
+
+    function populateTechnicalCareerSelect() {
+      const sel = byId('technical_career_name');
+      if (!sel || sel.dataset.populated === '1') return;
+      sel.dataset.populated = '1';
+      for (const group of OFFICIAL_TECHNICAL_CAREERS) {
+        const og = document.createElement('optgroup');
+        og.label = group.label;
+        for (const name of group.items) {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          opt.dataset.prefix = group.prefix;
+          og.append(opt);
+        }
+        sel.append(og);
+      }
+    }
+    populateTechnicalCareerSelect();
+
+    function getShiftOverlapTokens(shiftStr) {
+      const u = String(shiftStr || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase();
+      const tokens = [];
+      if (u.includes('MATUTIN') || u.includes('DIURN')) tokens.push('MATUTINO');
+      if (u.includes('VESPERTIN')) tokens.push('VESPERTINO');
+      if (u.includes('SAB')) tokens.push('SABATINO');
+      if (u.includes('DOM')) tokens.push('DOMINICAL');
+      return tokens;
+    }
+
+    function syncTechnicalCareerObservation() {
+      const obsEl = byId('observations');
+      if (!obsEl) return;
+      const isTech = byId('is_technical_career_student')?.value === 'SI';
+      const career = (byId('technical_career_name')?.value || '').trim().toUpperCase();
+      const groupCode = (byId('technical_career_group_code')?.value || '').trim().toUpperCase();
+      const techShift = (byId('technical_career_shift')?.value || '').trim().toUpperCase();
+
+      const lines = String(obsEl.value || '')
+        .split(/\r?\n/)
+        .filter(line => !line.trim().toUpperCase().startsWith(TECH_CAREER_OBS_PREFIX));
+
+      if (isTech && (career || groupCode)) {
+        const parts = [];
+        if (career) parts.push(career);
+        if (groupCode) parts.push(`GRUPO: ${groupCode}`);
+        if (techShift) parts.push(`TURNO: ${techShift}`);
+        lines.unshift(`${TECH_CAREER_OBS_PREFIX} ${parts.join(' | ')}`);
+      }
+      const nextVal = lines.join('\n').replace(/^\s+|\s+$/g, '');
+      if (obsEl.value !== nextVal) obsEl.value = nextVal;
+    }
+
+    function updateTechGroupCodeHint() {
+      const hintEl = byId('techGroupCodeHint');
+      const codeEl = byId('technical_career_group_code');
+      if (!hintEl || !codeEl) return;
+      const code = codeEl.value.trim().toUpperCase();
+      if (!code) {
+        hintEl.className = 'tech-group-hint no-print';
+        hintEl.innerHTML = 'Formato: <strong>TG-XXXXX-02-2027</strong> o <strong>TE-XXXXX-01-2027</strong>';
+        return;
+      }
+      if (TECH_GROUP_CODE_REGEX.test(code)) {
+        hintEl.className = 'tech-group-hint no-print is-valid';
+        hintEl.textContent = `✅ Código válido: ${code}`;
+      } else {
+        hintEl.className = 'tech-group-hint no-print is-invalid';
+        hintEl.textContent = '⚠️ Use el formato TG-XXXXX-02-2027 o TE-XXXXX-01-2027';
+      }
+    }
+
+    function checkTechnicalShiftConflict() {
+      const isTech = byId('is_technical_career_student')?.value === 'SI';
+      const techShift = (byId('technical_career_shift')?.value || '').trim().toUpperCase();
+      const artShift = (byId('shift_name')?.value || '').trim().toUpperCase();
+      if (!isTech || !techShift || !artShift) {
+        lastTechConflictKey = '';
+        window.CLMNotif?.clearFormAlert?.('techShiftConflict');
+        return;
+      }
+      const tTokens = getShiftOverlapTokens(techShift);
+      const aTokens = getShiftOverlapTokens(artShift);
+      const overlap = tTokens.filter(t => aTokens.includes(t));
+      if (!overlap.length) {
+        lastTechConflictKey = '';
+        window.CLMNotif?.clearFormAlert?.('techShiftConflict');
+        return;
+      }
+      const msg = `El turno del curso de Arte (${artShift}) coincide con el turno de la Carrera Técnica (${techShift}). Verifique que no haya choque de horario.`;
+      window.CLMNotif?.setFormAlert?.('techShiftConflict', {
+        id: 'FORM||TECH_SHIFT_CONFLICT',
+        tag: '⚠️ POSIBLE CHOQUE DE HORARIO',
+        title: 'Turno Arte vs. Carrera Técnica',
+        message: msg,
+        level: 'warning',
+      });
+      const key = `${techShift}||${artShift}`;
+      if (key !== lastTechConflictKey) {
+        lastTechConflictKey = key;
+        window.CLMNotif?.push?.({
+          id: 'FORM||TECH_SHIFT_CONFLICT',
+          tag: '⚠️ POSIBLE CHOQUE DE HORARIO',
+          title: 'Turno Arte vs. Carrera Técnica',
+          message: msg,
+          level: 'warning',
+          icon: '⚠️',
+          showToast: true,
+        });
+      }
+    }
+
+    function syncTechnicalCareerUI() {
+      const box = byId('technicalCareerBox');
+      const detailsRow = byId('technicalCareerDetailsRow');
+      const flagSel = byId('is_technical_career_student');
+      const shiftSel = byId('technical_career_shift');
+      if (!box || !flagSel) return;
+
+      const isArte = normalizeOfficialSector(byId('sector_name')?.value || '') === 'ARTE Y CULTURA';
+      const isTech = flagSel.value === 'SI';
+      const showBox = isArte || isTech;
+
+      box.hidden = !showBox;
+      if (detailsRow) detailsRow.hidden = !isTech;
+      if (shiftSel) shiftSel.disabled = !isTech;
+      updateTechGroupCodeHint();
+      checkTechnicalShiftConflict();
+    }
+
+    byId('is_technical_career_student')?.addEventListener('change', () => {
+      if (byId('is_technical_career_student').value !== 'SI') {
+        if (byId('technical_career_name')) byId('technical_career_name').value = '';
+        if (byId('technical_career_group_code')) byId('technical_career_group_code').value = '';
+        if (byId('technical_career_shift')) byId('technical_career_shift').value = '';
+      }
+      syncTechnicalCareerUI();
+      syncTechnicalCareerObservation();
+    });
+
+    byId('technical_career_name')?.addEventListener('change', () => {
+      const sel = byId('technical_career_name');
+      const codeEl = byId('technical_career_group_code');
+      const chosen = sel?.value || '';
+      const expectedPrefix = chosen.startsWith('TÉCNICO ESPECIALISTA') ? 'TE' : chosen.startsWith('TÉCNICO GENERAL') ? 'TG' : '';
+      if (codeEl && expectedPrefix) {
+        const cur = codeEl.value.trim().toUpperCase();
+        if (!cur || cur === 'TG-' || cur === 'TE-') {
+          codeEl.value = `${expectedPrefix}-`;
+        } else if (/^(TG|TE)-/.test(cur)) {
+          codeEl.value = cur.replace(/^(TG|TE)-/, `${expectedPrefix}-`);
+        }
+        codeEl.placeholder = expectedPrefix === 'TE' ? 'TE-XXXXX-01-2027' : 'TG-XXXXX-02-2027';
+      }
+      updateTechGroupCodeHint();
+      syncTechnicalCareerObservation();
+    });
+
+    byId('technical_career_group_code')?.addEventListener('input', () => {
+      const codeEl = byId('technical_career_group_code');
+      if (codeEl) {
+        const up = codeEl.value.toUpperCase();
+        if (up !== codeEl.value) codeEl.value = up;
+      }
+      updateTechGroupCodeHint();
+      syncTechnicalCareerObservation();
+    });
+
+    byId('technical_career_shift')?.addEventListener('change', () => {
+      checkTechnicalShiftConflict();
+      syncTechnicalCareerObservation();
+    });
+
     byId('shift_name')?.addEventListener('change', () => {
       applyShiftAutofill();
       evaluateLiveQuotaUI();
+      checkTechnicalShiftConflict();
     });
-    byId('shift_name')?.addEventListener('input', evaluateLiveQuotaUI);
+    byId('shift_name')?.addEventListener('input', () => {
+      evaluateLiveQuotaUI();
+      checkTechnicalShiftConflict();
+    });
     byId('class_days')?.addEventListener('change', applyClassDaysAutofill);
     byId('specialty_course')?.addEventListener('change', () => {
       syncOfferingMatchFromCourseAndShift();
       syncSheetDecorations();
       evaluateLiveQuotaUI();
+      syncTechnicalCareerUI();
     });
-    byId('specialty_course')?.addEventListener('input', evaluateLiveQuotaUI);
-    byId('sector_name')?.addEventListener('change', evaluateLiveQuotaUI);
+    byId('specialty_course')?.addEventListener('input', () => {
+      evaluateLiveQuotaUI();
+      syncTechnicalCareerUI();
+    });
+    byId('sector_name')?.addEventListener('change', () => {
+      evaluateLiveQuotaUI();
+      syncTechnicalCareerUI();
+    });
 
     byId('home_municipality')?.addEventListener('change', () => {
       const deptInput = byId('home_department');
@@ -1238,6 +1478,14 @@
       setSelectValue('sector_name', row.sector_name || '');
       byId('class_days').value = row.class_days || '';
 
+      if (byId('is_technical_career_student')) {
+        byId('is_technical_career_student').value = row.is_technical_career_student ? 'SI' : 'NO';
+      }
+      setSelectValue('technical_career_name', row.technical_career_name || '');
+      if (byId('technical_career_group_code')) byId('technical_career_group_code').value = row.technical_career_group_code || '';
+      setSelectValue('technical_career_shift', row.technical_career_shift || '');
+      syncTechnicalCareerUI();
+
       const docs = row.documents_presented || {};
       for (const key of DOCUMENT_KEYS) {
         const input = form.querySelector(`input[name="doc_${key}"]`);
@@ -1279,6 +1527,13 @@
       setSelectValue('modality', 'PRESENCIAL');
       setSelectValue('shift_name', '');
       byId('class_days').value = '';
+      if (byId('is_technical_career_student')) byId('is_technical_career_student').value = 'NO';
+      if (byId('technical_career_name')) byId('technical_career_name').value = '';
+      if (byId('technical_career_group_code')) byId('technical_career_group_code').value = '';
+      if (byId('technical_career_shift')) byId('technical_career_shift').value = '';
+      lastTechConflictKey = '';
+      window.CLMNotif?.clearFormAlert?.('techShiftConflict');
+      syncTechnicalCareerUI();
       byId('campus_classroom').value = DEFAULT_CAMPUS;
       setSelectValue('scholarship_type', 'BECA NACIONAL');
       setSelectValue('enrollment_channel', 'PRESENCIAL');
@@ -1653,6 +1908,7 @@
           offerings: state.offerings,
         });
       }
+      syncTechnicalCareerUI();
 
       if (alertBox) {
         alertBox.hidden = true;
@@ -1903,6 +2159,10 @@
         is_repeater: model.is_repeater,
         sector_name: model.sector_name,
         class_days: model.class_days,
+        is_technical_career_student: Boolean(model.is_technical_career_student),
+        technical_career_name: model.technical_career_name || null,
+        technical_career_group_code: model.technical_career_group_code || null,
+        technical_career_shift: model.technical_career_shift || null,
         documents_presented: model.documents_presented,
         enrollment_channel: model.enrollment_channel,
         management_status: model.management_status,
@@ -1912,6 +2172,21 @@
         observations: model.observations,
       };
       return { studentPayload, enrollmentPayload };
+    }
+
+    function validateTechnicalCareerFields() {
+      if (byId('is_technical_career_student')?.value !== 'SI') return null;
+      const career = (byId('technical_career_name')?.value || '').trim();
+      const groupCode = (byId('technical_career_group_code')?.value || '').trim().toUpperCase();
+      if (!career) {
+        byId('technical_career_name')?.focus();
+        return 'Seleccione la Carrera Técnica que cursa el protagonista.';
+      }
+      if (!groupCode || !TECH_GROUP_CODE_REGEX.test(groupCode)) {
+        byId('technical_career_group_code')?.focus();
+        return 'Ingrese un código de grupo válido con el formato TG-XXXXX-02-2027 o TE-XXXXX-01-2027.';
+      }
+      return null;
     }
 
     function validateRequiredFields() {
@@ -1928,6 +2203,12 @@
           return false;
         }
       }
+      const techErr = validateTechnicalCareerFields();
+      if (techErr) {
+        setLog(`⚠️ ${techErr}`, 'warning');
+        return false;
+      }
+      syncTechnicalCareerObservation();
       return true;
     }
 
@@ -1939,6 +2220,12 @@
       }
       syncFollowupContactField();
 
+      const techErrOnCreate = validateTechnicalCareerFields();
+      if (techErrOnCreate) {
+        setLog(`⚠️ ${techErrOnCreate}`, 'warning');
+        return;
+      }
+      syncTechnicalCareerObservation();
       const { studentPayload, enrollmentPayload } = buildPayloads();
       const quotaOrDupError = checkDuplicateAndQuota(studentPayload, enrollmentPayload);
       if (quotaOrDupError) {
@@ -2102,6 +2389,13 @@
         editReasonFeedback.hidden = false;
         return;
       }
+      const techErrOnEdit = validateTechnicalCareerFields();
+      if (techErrOnEdit) {
+        editReasonFeedback.textContent = techErrOnEdit;
+        editReasonFeedback.hidden = false;
+        return;
+      }
+      syncTechnicalCareerObservation();
       const { studentPayload, enrollmentPayload } = buildPayloads();
       const quotaErrOnEdit = checkDuplicateAndQuota(
         studentPayload,

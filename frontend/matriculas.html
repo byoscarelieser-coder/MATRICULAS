@@ -466,6 +466,65 @@
           </tbody>
         </table>
 
+        <!-- VINCULACIÓN MANUAL CON CARRERA TÉCNICA (sistemas.tecnacional.edu.ni) — SOLO ARTE Y CULTURA -->
+        <table class="sheet-table sheet-tech-career-table" id="technicalCareerBox" hidden>
+          <colgroup>
+            <col class="col-l1">
+            <col class="col-v1">
+            <col class="col-gap">
+            <col class="col-l2">
+            <col class="col-v2">
+          </colgroup>
+          <tbody>
+            <tr class="section-bar section-bar-tech">
+              <th colspan="5">VINCULACIÓN CARRERA TÉCNICA — ARTE OBLIGATORIO (sistemas.tecnacional.edu.ni)</th>
+            </tr>
+            <tr>
+              <th scope="row">¿CURSA CARRERA TÉCNICA?</th>
+              <td class="cell-input">
+                <select id="is_technical_career_student" name="is_technical_career_student" class="sheet-control text-center" aria-label="¿Cursa carrera técnica en sistemas.tecnacional.edu.ni?">
+                  <option value="NO">NO</option>
+                  <option value="SI">SÍ (ARTE OBLIGATORIO)</option>
+                </select>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">TURNO CARRERA TÉCNICA</th>
+              <td class="cell-input">
+                <select id="technical_career_shift" name="technical_career_shift" class="sheet-control text-center" aria-label="Turno de la carrera técnica" disabled>
+                  <option value=""></option>
+                  <option value="MATUTINO">MATUTINO</option>
+                  <option value="VESPERTINO">VESPERTINO</option>
+                  <option value="SABATINO">SABATINO</option>
+                  <option value="DOMINICAL">DOMINICAL</option>
+                  <option value="SÁBADO Y DOMINGO">SÁBADO Y DOMINGO</option>
+                </select>
+              </td>
+            </tr>
+            <tr id="technicalCareerDetailsRow" hidden>
+              <th scope="row">CARRERA TÉCNICA</th>
+              <td class="cell-input">
+                <select id="technical_career_name" name="technical_career_name" class="sheet-control text-center" aria-label="Carrera técnica que estudia">
+                  <option value="">Seleccione la carrera técnica…</option>
+                </select>
+              </td>
+              <td class="cell-gap"></td>
+              <th scope="row">CÓDIGO DE GRUPO</th>
+              <td class="cell-input">
+                <input
+                  type="text"
+                  id="technical_career_group_code"
+                  name="technical_career_group_code"
+                  class="sheet-control text-center"
+                  maxlength="24"
+                  placeholder="TG-XXXXX-02-2027"
+                  aria-label="Código de grupo de la carrera técnica (TG-XXXXX-02-2027 o TE-XXXXX-01-2027)"
+                >
+                <div id="techGroupCodeHint" class="tech-group-hint no-print">Formato: <strong>TG-XXXXX-02-2027</strong> o <strong>TE-XXXXX-01-2027</strong></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
         <!-- ALERTA EN VIVO DE META POR CURSO Y TURNO (SE OCULTA AL IMPRIMIR) -->
         <div class="sheet-quota-alert no-print" id="sheetQuotaAlert" hidden role="alert" aria-live="polite"></div>
 

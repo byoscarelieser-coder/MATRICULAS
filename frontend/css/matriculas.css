@@ -859,6 +859,35 @@ textarea.sheet-followup-area {
   border: 1px solid #a7f3d0;
 }
 
+.sheet-tech-career-table {
+  margin-top: 6px;
+}
+
+.sheet-tech-career-table tr.section-bar-tech th {
+  background: linear-gradient(90deg, #0d4b7a 0%, #15578c 100%);
+  color: #ffffff;
+  font-size: 9.5px;
+  letter-spacing: 0.4px;
+}
+
+.tech-group-hint {
+  font-size: 9px;
+  color: #475569;
+  text-align: center;
+  padding: 2px 4px 1px;
+  line-height: 1.2;
+}
+
+.tech-group-hint.is-valid {
+  color: #047857;
+  font-weight: 700;
+}
+
+.tech-group-hint.is-invalid {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
 /* =====================================================
    PANEL DERECHO: MATRÍCULAS CLM 2027
 ===================================================== */
