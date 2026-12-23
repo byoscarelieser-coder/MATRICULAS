@@ -124,24 +124,51 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 5. Paginación de noticias (3 por vista para evitar exceso de scroll)
-  const newsCards = Array.from(document.querySelectorAll('[data-news-page]'));
+  // 5. Filtrado por año (2026, 2025, 2024, 2023 · Inauguración) + paginación de 3 en 3
+  const newsCards = Array.from(document.querySelectorAll('[data-news-year]'));
+  const newsYearTabs = Array.from(document.querySelectorAll('.news-year-tab'));
   const newsPrev = document.getElementById('newsPrev');
   const newsNext = document.getElementById('newsNext');
   const newsPageLabel = document.getElementById('newsPageLabel');
+  const NEWS_PER_PAGE = 3;
+  let activeNewsYear = 'todos';
   let newsPage = 0;
-  const totalNewsPages = 2;
 
-  const renderNewsPage = (page) => {
-    newsPage = (page + totalNewsPages) % totalNewsPages;
-    newsCards.forEach((c) => {
-      c.classList.toggle('is-hidden', Number(c.dataset.newsPage) !== newsPage);
-    });
-    if (newsPageLabel) newsPageLabel.textContent = `${newsPage + 1} / ${totalNewsPages}`;
+  const getFilteredNewsCards = () =>
+    activeNewsYear === 'todos'
+      ? newsCards
+      : newsCards.filter((c) => c.dataset.newsYear === activeNewsYear);
+
+  const renderNewsPage = (page = 0) => {
+    const filtered = getFilteredNewsCards();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / NEWS_PER_PAGE));
+    newsPage = ((page % totalPages) + totalPages) % totalPages;
+    const start = newsPage * NEWS_PER_PAGE;
+    const end = start + NEWS_PER_PAGE;
+
+    newsCards.forEach((c) => c.classList.add('is-hidden'));
+    filtered.slice(start, end).forEach((c) => c.classList.remove('is-hidden'));
+
+    if (newsPageLabel) newsPageLabel.textContent = `${newsPage + 1} / ${totalPages}`;
+    if (newsPrev) newsPrev.disabled = totalPages <= 1;
+    if (newsNext) newsNext.disabled = totalPages <= 1;
   };
+
+  newsYearTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeNewsYear = tab.dataset.year || 'todos';
+      newsYearTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      renderNewsPage(0);
+    });
+  });
 
   if (newsPrev) newsPrev.addEventListener('click', () => renderNewsPage(newsPage - 1));
   if (newsNext) newsNext.addEventListener('click', () => renderNewsPage(newsPage + 1));
+  renderNewsPage(0);
 
   // 6. Filtros y Lightbox de infraestructura
   const filterBtns = Array.from(document.querySelectorAll('.gallery-filter'));

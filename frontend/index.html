@@ -82,11 +82,25 @@
                   class="hero__card-slide"
                   loading="lazy"
                 />
+                <img
+                  src="assets/portal/infra-extra-c.png"
+                  alt="Espacios educativos y talleres actualizados del Centro Cultural y Politécnico José Coronel Urtecho"
+                  class="hero__card-slide"
+                  loading="lazy"
+                />
+                <img
+                  src="assets/portal/news-3705.jpg"
+                  alt="Noche de Artes Escénicas con protagonistas del centro"
+                  class="hero__card-slide"
+                  loading="lazy"
+                />
                 <div class="hero__slider-dots" id="heroSliderDots" aria-label="Indicador de fotografías">
                   <button type="button" class="hero__dot is-active" data-slide="0" aria-label="Fotografía 1"></button>
                   <button type="button" class="hero__dot" data-slide="1" aria-label="Fotografía 2"></button>
                   <button type="button" class="hero__dot" data-slide="2" aria-label="Fotografía 3"></button>
                   <button type="button" class="hero__dot" data-slide="3" aria-label="Fotografía 4"></button>
+                  <button type="button" class="hero__dot" data-slide="4" aria-label="Fotografía 5"></button>
+                  <button type="button" class="hero__dot" data-slide="5" aria-label="Fotografía 6"></button>
                 </div>
               </div>
               <span class="hero__float-badge hero__float-badge--top">
@@ -250,7 +264,7 @@
             <p class="section__subtitle">Haz clic en cualquier fotografía para abrirla en pantalla completa.</p>
           </div>
           <div class="gallery-filters" role="group" aria-label="Filtrar espacios">
-            <button type="button" class="gallery-filter is-active" data-filter="todos" aria-pressed="true">Todos (10)</button>
+            <button type="button" class="gallery-filter is-active" data-filter="todos" aria-pressed="true">Todos (14)</button>
             <button type="button" class="gallery-filter" data-filter="arquitectura" aria-pressed="false">Arquitectura</button>
             <button type="button" class="gallery-filter" data-filter="talleres" aria-pressed="false">Talleres y Aulas</button>
             <button type="button" class="gallery-filter" data-filter="arte" aria-pressed="false">Arte y Cultura</button>
@@ -307,6 +321,26 @@
             <img src="assets/portal/taller-extra-5.png" alt="Lobby interior con mural artístico de colores" loading="lazy" />
             <span class="gallery-card__caption"><span class="gallery-card__tag">Áreas Comunes</span><span class="gallery-card__title">Lobby y Murales</span></span>
           </button>
+
+          <button type="button" class="gallery-card" data-category="talleres" data-title="Laboratorios de Computación" data-caption="Equipos modernos para formación técnica en informática, diseño y programación">
+            <img src="assets/portal/infra-espacios-5.png" alt="Laboratorio de computación del sector Comercio y Servicios" loading="lazy" />
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Talleres</span><span class="gallery-card__title">Laboratorio de Cómputo</span></span>
+          </button>
+
+          <button type="button" class="gallery-card" data-category="talleres" data-title="Taller de Electricidad Industrial" data-caption="Prácticas guiadas bajo el modelo aprender haciendo (70% práctica, 30% teoría)">
+            <img src="assets/portal/taller-extra-6.png" alt="Taller de electricidad industrial equipado" loading="lazy" />
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Talleres</span><span class="gallery-card__title">Electricidad Industrial</span></span>
+          </button>
+
+          <button type="button" class="gallery-card" data-category="arte" data-title="Salón de Artes Plásticas" data-caption="Espacio creativo para pintura, dibujo y muralismo nicaragüense">
+            <img src="assets/portal/infra-espacios-4.png" alt="Salón de artes plásticas y pintura" loading="lazy" />
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Arte y Cultura</span><span class="gallery-card__title">Artes Plásticas</span></span>
+          </button>
+
+          <button type="button" class="gallery-card" data-category="arquitectura" data-title="Campus y Recorrido Institucional" data-caption="Instalaciones renovadas y espacios de convivencia educativa en Km 4.5 Carretera Norte">
+            <img src="assets/portal/infra-extra-c.png" alt="Vista actualizada de instalaciones del Centro Cultural y Politécnico José Coronel Urtecho" loading="lazy" />
+            <span class="gallery-card__caption"><span class="gallery-card__tag">Arquitectura</span><span class="gallery-card__title">Campus Actualizado</span></span>
+          </button>
         </div>
       </div>
     </section>
@@ -318,9 +352,9 @@
       <div class="container">
         <header class="section__header section__header--row reveal">
           <div>
-            <p class="section__eyebrow">Vida institucional</p>
+            <p class="section__eyebrow">Vida institucional · 2023 – 2026</p>
             <h2 class="section__title" id="title-vida">Actividades educativas, culturales y comunitarias</h2>
-            <p class="section__subtitle">Publicaciones reales verificadas en el portal oficial del Tecnológico Nacional (INATEC).</p>
+            <p class="section__subtitle">Publicaciones, reportajes y videos verificados de INATEC, El 19 Digital y medios oficiales (Canales 2, 4, 6, 8 y 13).</p>
           </div>
           <div class="news-controls" aria-label="Cambiar página de noticias">
             <button type="button" class="news-nav-btn" id="newsPrev" aria-label="Noticias anteriores">‹</button>
@@ -329,78 +363,176 @@
           </div>
         </header>
 
+        <div class="news-year-tabs reveal" id="newsYearTabs" role="tablist" aria-label="Filtrar historia y noticias por año">
+          <button type="button" class="news-year-tab is-active" data-year="todos" role="tab" aria-selected="true">Todos</button>
+          <button type="button" class="news-year-tab" data-year="2026" role="tab" aria-selected="false">2026</button>
+          <button type="button" class="news-year-tab" data-year="2025" role="tab" aria-selected="false">2025</button>
+          <button type="button" class="news-year-tab" data-year="2024" role="tab" aria-selected="false">2024</button>
+          <button type="button" class="news-year-tab" data-year="2023" role="tab" aria-selected="false">2023 · Inauguración</button>
+        </div>
+
         <div class="news-grid reveal" id="newsGrid">
-          <article class="news-card" data-news-page="0">
+          <!-- ==================== 2026 ==================== -->
+          <article class="news-card" data-news-year="2026">
             <div class="news-card__media">
               <img src="assets/portal/news-3713.jpg" alt="Cuarta graduación del Centro Cultural y Politécnico José Coronel Urtecho" loading="lazy" />
             </div>
             <div class="news-card__body">
-              <p class="news-card__meta">Graduación · INATEC</p>
+              <p class="news-card__meta">2026 · Graduación · INATEC</p>
               <h3 class="news-card__title">Cuarta graduación del Centro Cultural y Politécnico José Coronel Urtecho</h3>
               <p class="news-card__desc">La comunidad educativa celebró con alegría y orgullo familiar el logro de nuevos protagonistas egresados.</p>
               <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3713" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
 
-          <article class="news-card" data-news-page="0">
+          <article class="news-card" data-news-year="2026">
+            <div class="news-card__media">
+              <img src="assets/portal/arte-puertas-abiertas.jpg" alt="Inicio del Ciclo Académico 2026 con más de 2,500 jóvenes de primer ingreso" loading="lazy" />
+            </div>
+            <div class="news-card__body">
+              <p class="news-card__meta">2026 · El 19 Digital · Canal 2</p>
+              <h3 class="news-card__title">Bienvenida al Ciclo Académico 2026 (+2,500 jóvenes de primer ingreso)</h3>
+              <p class="news-card__desc">Con festival cultural y recreativo, el centro proyectó atender a más de 13,000 protagonistas en carreras técnicas, arte y cultura.</p>
+              <a class="news-card__source" href="https://www.el19digital.com/" target="_blank" rel="noopener noreferrer">Ver cobertura en El 19 Digital →</a>
+            </div>
+          </article>
+
+          <article class="news-card" data-news-year="2026">
+            <div class="news-card__media">
+              <img src="assets/portal/centro-fachada-2.jpg" alt="Tercer Aniversario del Centro Cultural y Politécnico José Coronel Urtecho" loading="lazy" />
+            </div>
+            <div class="news-card__body">
+              <p class="news-card__meta">2026 · 3.er Aniversario · Video Canal 4</p>
+              <h3 class="news-card__title">3 años transformando vidas: Tercer Aniversario y Expo Tec</h3>
+              <p class="news-card__desc">Ferias tecnológicas, murales colectivos y exhibiciones artísticas conmemorando tres años del centro en el Día Nacional de la Paz.</p>
+              <a class="news-card__source" href="https://www.youtube.com/results?search_query=Centro+Cultural+y+Politecnico+Jose+Coronel+Urtecho+3+aniversario+Canal+4" target="_blank" rel="noopener noreferrer">▶ Ver reportaje en Canal 4 →</a>
+            </div>
+          </article>
+
+          <article class="news-card" data-news-year="2026">
+            <div class="news-card__media">
+              <img src="assets/portal/arte-laboratorio.jpg" alt="Feria vocacional Conociendo mis oportunidades hacia la Oferta 2027" loading="lazy" />
+            </div>
+            <div class="news-card__body">
+              <p class="news-card__meta">2026 · Oferta 2027 · El 19 Digital</p>
+              <h3 class="news-card__title">Festival «Conociendo mis oportunidades» y presentación de oferta 2027</h3>
+              <p class="news-card__desc">En coordinación con MINED, se presentó a estudiantes de secundaria la oferta gratuita ampliada con carreras como Gestión Aduanera.</p>
+              <a class="news-card__source" href="https://www.facebook.com/CentroCulturalJCU" target="_blank" rel="noopener noreferrer">Ver en CentroCulturalJCU →</a>
+            </div>
+          </article>
+
+          <!-- ==================== 2025 ==================== -->
+          <article class="news-card" data-news-year="2025">
             <div class="news-card__media">
               <img src="assets/portal/news-3705.jpg" alt="IV Noche de Artes Escénicas Los gajes del artista" loading="lazy" />
             </div>
             <div class="news-card__body">
-              <p class="news-card__meta">Artes Escénicas · INATEC</p>
+              <p class="news-card__meta">2025 · Artes Escénicas · INATEC</p>
               <h3 class="news-card__title">IV Noche de Artes Escénicas «Los gajes del artista»</h3>
               <p class="news-card__desc">Más de 135 protagonistas demostraron en escena las habilidades artísticas adquiridas en los talleres del centro.</p>
               <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3705" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
 
-          <article class="news-card" data-news-page="0">
+          <article class="news-card" data-news-year="2025">
             <div class="news-card__media">
               <img src="assets/portal/news-3671.jpg" alt="Conferencia magistral del Maestro Ronald Abud Vivas" loading="lazy" />
             </div>
             <div class="news-card__body">
-              <p class="news-card__meta">Conferencia Cultural · INATEC</p>
+              <p class="news-card__meta">2025 · Conferencia Cultural · INATEC</p>
               <h3 class="news-card__title">Maestro Ronald Abud Vivas imparte conferencia sobre el Ballet Folclórico</h3>
               <p class="news-card__desc">Encuentro dedicado al arte, la identidad y la historia de la danza tradicional junto a la comunidad educativa.</p>
               <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3671" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
 
-          <article class="news-card is-hidden" data-news-page="1">
+          <article class="news-card" data-news-year="2025">
+            <div class="news-card__media">
+              <img src="assets/portal/infra-extra-c.png" alt="Segundo aniversario Abril Más Allá de Todas las Victorias" loading="lazy" />
+            </div>
+            <div class="news-card__body">
+              <p class="news-card__meta">2025 · 2.º Aniversario · Video Canal 6 y 8</p>
+              <h3 class="news-card__title">Segundo Aniversario: «Abril Más Allá de Todas las Victorias»</h3>
+              <p class="news-card__desc">Recitales poéticos, ligas del saber y ciclos de conferencias sobre identidad cultural y producción audiovisual.</p>
+              <a class="news-card__source" href="https://www.youtube.com/results?search_query=Centro+Cultural+y+Politecnico+Jose+Coronel+Urtecho+2025" target="_blank" rel="noopener noreferrer">▶ Ver videos oficiales 2025 →</a>
+            </div>
+          </article>
+
+          <!-- ==================== 2024 ==================== -->
+          <article class="news-card" data-news-year="2024">
             <div class="news-card__media">
               <img src="assets/portal/news-3637.jpg" alt="Entrega de 690 certificados a egresados de cursos técnicos" loading="lazy" />
             </div>
             <div class="news-card__body">
-              <p class="news-card__meta">Certificación · INATEC</p>
+              <p class="news-card__meta">2024 · Certificación · INATEC</p>
               <h3 class="news-card__title">Entrega de 690 certificados a egresados de cursos técnicos</h3>
               <p class="news-card__desc">Protagonistas culminaron satisfactoriamente su proceso de capacitación gratuita en un acto lleno de orgullo institucional.</p>
               <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3637" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
 
-          <article class="news-card is-hidden" data-news-page="1">
+          <article class="news-card" data-news-year="2024">
             <div class="news-card__media">
               <img src="assets/portal/news-3604.jpg" alt="Estudiantes en concierto de trova e identidad latinoamericana" loading="lazy" />
             </div>
             <div class="news-card__body">
-              <p class="news-card__meta">Música · INATEC</p>
+              <p class="news-card__meta">2024 · Música · INATEC</p>
               <h3 class="news-card__title">Concierto de trova en homenaje a la identidad latinoamericana</h3>
               <p class="news-card__desc">Estudiantes de los cursos musicales compartieron su aprendizaje y repertorio ante la comunidad educativa.</p>
               <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3604" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
 
-          <article class="news-card is-hidden" data-news-page="1">
+          <article class="news-card" data-news-year="2024">
             <div class="news-card__media">
               <img src="assets/portal/news-3483.png" alt="Reconocimiento a maestros del Centro Cultural y Politécnico José Coronel Urtecho" loading="lazy" />
             </div>
             <div class="news-card__body">
-              <p class="news-card__meta">Docencia · INATEC</p>
+              <p class="news-card__meta">2024 · Docencia · INATEC · Canal 13</p>
               <h3 class="news-card__title">Maestros del centro reciben reconocimiento por su trayectoria artística</h3>
               <p class="news-card__desc">Integrantes del Teatro de Títeres Guachipilín, docentes del centro, fueron distinguidos por su aporte cultural.</p>
               <a class="news-card__source" href="https://www.tecnacional.edu.ni/centro/centro-cultural-politecnico-jose-coronel-urtecho-no-volvera-el-pasado-managua/noticias/3483" target="_blank" rel="noopener noreferrer">Ver publicación oficial →</a>
             </div>
           </article>
+
+          <!-- ==================== 2023 · INAUGURACIÓN ==================== -->
+          <article class="news-card" data-news-year="2023">
+            <div class="news-card__media">
+              <img src="assets/portal/hero-fachada.jpg" alt="Inauguración oficial del Centro Cultural y Politécnico José Coronel Urtecho el 19 de abril de 2023" loading="lazy" />
+            </div>
+            <div class="news-card__body">
+              <p class="news-card__meta">2023 · Inauguración · 19 de abril</p>
+              <h3 class="news-card__title">Inauguración oficial «¡No Volverá el Pasado!» (Día Nacional de la Paz)</h3>
+              <p class="news-card__desc">El 19 de abril de 2023 abrió sus puertas con 49 ambientes didácticos y más de 210 cursos gratuitos para 13,000 jóvenes y adultos al año.</p>
+              <a class="news-card__source" href="https://www.tecnacional.edu.ni/noticias/monumental-centro-cultural-y-politecnico-jose-coronel-urtecho-en-fotografia/" target="_blank" rel="noopener noreferrer">Ver galería histórica INATEC →</a>
+            </div>
+          </article>
+
+          <article class="news-card" data-news-year="2023">
+            <div class="news-card__media">
+              <img src="assets/portal/infra-espacios-7.png" alt="Festival cultural La Alegría de Vivir en Paz en la apertura 2023" loading="lazy" />
+            </div>
+            <div class="news-card__body">
+              <p class="news-card__meta">2023 · Video Archivo · TN8 · Canal 4</p>
+              <h3 class="news-card__title">Festival «La Alegría de Vivir en Paz» y cobertura inaugural</h3>
+              <p class="news-card__desc">Exposiciones de pintura, fotografía, canto y poesía reportadas por El 19 Digital, Canal 4, TN8 (Canal 8), Canal 6 y Viva Nicaragua (Canal 13).</p>
+              <a class="news-card__source" href="https://www.youtube.com/results?search_query=Inauguran+Centro+Cultural+y+Politecnico+Jose+Coronel+Urtecho+2023" target="_blank" rel="noopener noreferrer">▶ Ver videos de inauguración 2023 →</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="media-strip reveal" aria-label="Medios de comunicación oficiales">
+          <p class="media-strip__title">Medios oficiales y redes institucionales:</p>
+          <div class="media-strip__links">
+            <a href="https://www.el19digital.com/" target="_blank" rel="noopener noreferrer" class="media-pill">El 19 Digital</a>
+            <a href="https://www.facebook.com/TecNacional" target="_blank" rel="noopener noreferrer" class="media-pill">Facebook TecNacional</a>
+            <a href="https://www.facebook.com/CentroCulturalJCU" target="_blank" rel="noopener noreferrer" class="media-pill">Facebook CentroCulturalJCU</a>
+            <a href="https://www.youtube.com/results?search_query=Canal+2+Nicaragua+Jose+Coronel+Urtecho" target="_blank" rel="noopener noreferrer" class="media-pill">Canal 2</a>
+            <a href="https://www.youtube.com/results?search_query=Canal+4+Nicaragua+Jose+Coronel+Urtecho" target="_blank" rel="noopener noreferrer" class="media-pill">Canal 4</a>
+            <a href="https://www.youtube.com/results?search_query=Canal+6+Nicaragua+Jose+Coronel+Urtecho" target="_blank" rel="noopener noreferrer" class="media-pill">Canal 6</a>
+            <a href="https://www.youtube.com/results?search_query=TN8+Canal+8+Jose+Coronel+Urtecho" target="_blank" rel="noopener noreferrer" class="media-pill">Canal 8 (TN8)</a>
+            <a href="https://www.youtube.com/results?search_query=Viva+Nicaragua+Canal+13+Jose+Coronel+Urtecho" target="_blank" rel="noopener noreferrer" class="media-pill">Canal 13</a>
+          </div>
         </div>
 
         <div class="social-strip reveal">
