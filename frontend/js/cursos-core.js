@@ -1269,6 +1269,44 @@
         return { ...row, indicador: catalogItem?.indicador || row.indicador || '', sector_name: row.sector_name || catalogItem?.sector || '' };
       });
 
+      // Aplicación única automática en Supabase (solo actualiza cursos existentes, no crea duplicados)
+      const SYNC_KEY = 'clm2027_ayc_extra_applied_v1';
+      if (state.perms?.manageCatalog && state.catalog.length && !localStorage.getItem(SYNC_KEY)) {
+        const aycMap = window.CLMCatalog.AYC_SHIFT_METAS || {};
+        const nowIso = new Date().toISOString();
+        const changedItems = [];
+        const updatedCatalog = state.catalog.map(it => {
+          const normName = window.CLMCatalog.normalizeText(it.curso);
+          const ayc = aycMap[normName];
+          const officialSector = window.CLMCatalog.resolveOfficialSector(it.indicador, it.sector);
+          const targetExtra = officialSector === 'ARTE Y CULTURA' ? 3 : 5;
+          const nextRaw = {
+            ...it,
+            extra_quota_limit: targetExtra,
+            updated_at: nowIso,
+          };
+          if (ayc) {
+            nextRaw.meta_matutino = ayc.mat;
+            nextRaw.meta_vespertino = ayc.vesp;
+            nextRaw.meta_sab_matutino = ayc.sab_mat;
+            nextRaw.meta_sab_vespertino = ayc.sab_vesp;
+            nextRaw.meta_sab_todo = ayc.sab_todo;
+            nextRaw.meta_dom_matutino = ayc.dom_mat;
+            nextRaw.meta_dom_vespertino = ayc.dom_vesp;
+            nextRaw.meta_dom_todo = ayc.dom_todo;
+          }
+          const sanitized = window.CLMCatalog.sanitizeItem(nextRaw);
+          changedItems.push(sanitized);
+          return sanitized;
+        });
+
+        const syncRes = await syncCatalogToSupabase(changedItems);
+        if (syncRes.ok) {
+          state.catalog = window.CLMCatalog.writeCatalog(updatedCatalog, false);
+          try { localStorage.setItem(SYNC_KEY, '1'); } catch {}
+        }
+      }
+
       statusBadge.textContent = 'En tiempo real';
       renderTable();
     }

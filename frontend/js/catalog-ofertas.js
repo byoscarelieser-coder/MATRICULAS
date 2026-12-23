@@ -616,6 +616,7 @@
     DEFAULT_BECAS,
     SEED_ROWS,
     SHIFT_META_DEFS,
+    AYC_SHIFT_METAS,
     normalizeText,
     normalizeIndicator,
     resolveOfficialSector,
