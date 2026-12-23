@@ -486,6 +486,11 @@ button {
   position: relative;
 }
 
+.official-sheet input[type="text"]:not(#email),
+.official-sheet textarea:not(.pre-obs-textarea) {
+  text-transform: uppercase;
+}
+
 .cell-with-action .sheet-control {
   padding-right: 58px;
 }
@@ -1577,7 +1582,12 @@ textarea.sheet-followup-area {
     display: none !important;
   }
 
-  .cell-with-action .sheet-control {
+  .official-sheet input[type="text"]:not(#email),
+.official-sheet textarea:not(.pre-obs-textarea) {
+  text-transform: uppercase;
+}
+
+.cell-with-action .sheet-control {
     padding-right: 3px !important;
   }
 
@@ -1766,8 +1776,9 @@ textarea.sheet-followup-area {
   }
 
   #clmQrBox svg {
-    width: 64px !important;
-    height: 64px !important;
+    width: 96px !important;
+    height: 96px !important;
+    display: block !important;
   }
 
   /* Ocultar flechas de selects al imprimir */

@@ -224,24 +224,25 @@ import { generateQrSvg } from './qr-mini.js';
           '<strong>VERIFICACIÓN OFICIAL INATEC · JCU 2027</strong><br>' +
           '<span id="clmQrCaption">Código QR único de esta matrícula para verificación institucional.</span>' +
         '</div>' +
-        '<div id="clmQrBox" style="flex:0 0 auto;background:#fff;padding:0;line-height:0;"></div>';
+        '<div id="clmQrBox" style="flex:0 0 auto;background:#fff;padding:4px;border:1px solid #e2e8f0;border-radius:4px;line-height:0;"></div>';
       footer.insertAdjacentElement('afterend', wrap);
     }
 
     function updateQr() {
       const box = byId('clmQrBox');
       if (!box) return;
-      const num = (isClm ? byId('enrollment_number_display')?.value : byId('prePrintCode')?.value) || 'PENDIENTE';
-      const ced = byId('identity_number')?.value || 'S/C';
+      const cleanVal = v => String(v || '').replace(/\s+/g, ' ').trim();
+      const num = cleanVal(isClm ? byId('enrollment_number_display')?.value : byId('prePrintCode')?.value) || 'PENDIENTE';
+      const ced = cleanVal(byId('identity_number')?.value) || 'S/C';
       const nom = [
         byId('first_name')?.value,
         byId('second_name')?.value,
         byId('last_name')?.value,
         byId('second_last_name')?.value,
-      ].filter(Boolean).join(' ') || 'PROTAGONISTA';
-      const cur = byId('specialty_course')?.value || 'SIN CURSO';
-      const tur = byId('shift_name')?.value || 'SIN TURNO';
-      const ini = (isClm ? byId('course_start_date')?.value : byId('tentative_start_date')?.value) || '2027';
+      ].map(cleanVal).filter(Boolean).join(' ') || 'PROTAGONISTA';
+      const cur = cleanVal(byId('specialty_course')?.value) || 'SIN CURSO';
+      const tur = cleanVal(byId('shift_name')?.value) || 'SIN TURNO';
+      const ini = cleanVal(isClm ? byId('course_start_date')?.value : byId('tentative_start_date')?.value) || '2027';
       const payload = [
         `INATEC JCU ${isClm ? 'CLM 2027' : 'PRE 2027'}`,
         `Folio: ${num}`,
@@ -251,7 +252,7 @@ import { generateQrSvg } from './qr-mini.js';
         `Turno: ${tur}`,
         `Inicio: ${ini}`,
       ].join('\n');
-      box.innerHTML = generateQrSvg(payload, 66);
+      box.innerHTML = generateQrSvg(payload, 108);
       const cap = byId('clmQrCaption');
       if (cap) {
         cap.textContent = `Matrícula N.° ${num} · ${nom} · ${cur} (${tur})`;
@@ -946,10 +947,92 @@ import { generateQrSvg } from './qr-mini.js';
     window.addEventListener('focus', () => refreshBell(true));
   }
 
+  // ==========================================================================
+  // 5. MAYÚSCULAS OBLIGATORIAS + ALERTA EN MATRÍCULA Y PREMATRÍCULA
+  // ==========================================================================
+  function initUppercaseEnforcement() {
+    const form = byId('enrollmentForm') || byId('preForm');
+    if (!form) return;
+
+    // Aviso visible en pantalla (oculto al imprimir)
+    if (!byId('clmUppercaseNotice')) {
+      const notice = document.createElement('div');
+      notice.id = 'clmUppercaseNotice';
+      notice.className = 'no-print';
+      notice.setAttribute('role', 'note');
+      notice.style.cssText =
+        'margin:0 0 8px;padding:6px 10px;border-radius:6px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:11px;font-weight:700;text-align:center;';
+      notice.textContent = '⚠️ AVISO: Todos los datos de esta ficha deben llenarse en MAYÚSCULAS (excepto correo electrónico).';
+      form.prepend(notice);
+    }
+
+    let lastToastAt = 0;
+    function showUppercaseAlert() {
+      const now = Date.now();
+      if (now - lastToastAt < 3500) return;
+      lastToastAt = now;
+
+      let toast = byId('clmUppercaseToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'clmUppercaseToast';
+        toast.className = 'no-print';
+        toast.setAttribute('role', 'alert');
+        toast.style.cssText =
+          'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:2000;padding:10px 16px;border-radius:8px;background:#92400e;color:#fff;font:700 12px/1.3 "Segoe UI",Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:opacity .25s ease;pointer-events:none;';
+        document.body.append(toast);
+      }
+      toast.textContent = '⚠️ Solo se permiten MAYÚSCULAS en esta ficha. El texto fue convertido automáticamente.';
+      toast.style.opacity = '1';
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2800);
+    }
+
+    function shouldUppercase(el) {
+      if (!el || el.disabled || el.readOnly) return false;
+      const tag = el.tagName;
+      if (tag === 'TEXTAREA') return true;
+      if (tag !== 'INPUT') return false;
+      const type = String(el.type || 'text').toLowerCase();
+      if (type !== 'text' && type !== 'search') return false;
+      if (el.id === 'email' || el.name === 'email') return false;
+      return true;
+    }
+
+    form.addEventListener('input', e => {
+      const el = e.target;
+      if (!shouldUppercase(el)) return;
+      const original = el.value;
+      if (!original) return;
+      const upper = original.toUpperCase();
+      if (upper !== original) {
+        const start = el.selectionStart;
+        const end = el.selectionEnd;
+        el.value = upper;
+        if (typeof start === 'number' && typeof end === 'number') {
+          try { el.setSelectionRange(start, end); } catch {}
+        }
+        if (e.isTrusted) showUppercaseAlert();
+      }
+    });
+
+    // Normalizar también cualquier valor prellenado al guardar
+    form.addEventListener('submit', () => {
+      form.querySelectorAll('input, textarea').forEach(el => {
+        if (!shouldUppercase(el)) return;
+        const upper = String(el.value || '').toUpperCase();
+        if (upper !== el.value) el.value = upper;
+      });
+    }, true);
+  }
+
   function bootAll() {
     registerPwa();
     initSmartStudentLookup();
     initQrOnSheet();
+    initUppercaseEnforcement();
     initOfflineContingency();
     initDailyAutoBackup();
     initGlobalOnlinePresence();

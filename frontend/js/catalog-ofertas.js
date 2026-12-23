@@ -260,25 +260,89 @@
     return 'MATUTINO';
   }
 
+  // Metas consolidadas de Arte y Cultura (hoja AYC 2027): suma de becas por turno
+  const AYC_SHIFT_METAS = {
+    'COMPOSICION MUSICAL': { mat: 20, vesp: 20, sab_mat: 0, sab_vesp: 10, sab_todo: 0, dom_mat: 0, dom_vesp: 10, dom_todo: 0 },
+    'TECNICA BASICA DE CANTO': { mat: 20, vesp: 20, sab_mat: 20, sab_vesp: 20, sab_todo: 0, dom_mat: 20, dom_vesp: 20, dom_todo: 0 },
+    'COMPOSICION COREOGRAFICA': { mat: 0, vesp: 0, sab_mat: 10, sab_vesp: 0, sab_todo: 0, dom_mat: 0, dom_vesp: 0, dom_todo: 0 },
+    'APRECIACION DE LA MUSICA NICARAGUENSE': { mat: 10, vesp: 10, sab_mat: 10, sab_vesp: 0, sab_todo: 0, dom_mat: 10, dom_vesp: 0, dom_todo: 0 },
+    'CREACION DE PODCAST': { mat: 10, vesp: 10, sab_mat: 0, sab_vesp: 10, sab_todo: 0, dom_mat: 10, dom_vesp: 0, dom_todo: 0 },
+    'PRODUCCION DE EVENTOS CULTURALES': { mat: 10, vesp: 0, sab_mat: 0, sab_vesp: 0, sab_todo: 0, dom_mat: 0, dom_vesp: 0, dom_todo: 0 },
+    'ESCENOGRAFIA': { mat: 0, vesp: 10, sab_mat: 0, sab_vesp: 10, sab_todo: 0, dom_mat: 0, dom_vesp: 0, dom_todo: 0 },
+    'MAQUILLAJE ARTISTICO': { mat: 30, vesp: 20, sab_mat: 0, sab_vesp: 0, sab_todo: 10, dom_mat: 0, dom_vesp: 0, dom_todo: 10 },
+    'MAQUILLAJE TEATRAL': { mat: 20, vesp: 20, sab_mat: 0, sab_vesp: 0, sab_todo: 10, dom_mat: 0, dom_vesp: 0, dom_todo: 10 },
+    'TECNICA DE FOTOGRAFIA': { mat: 20, vesp: 20, sab_mat: 0, sab_vesp: 0, sab_todo: 20, dom_mat: 0, dom_vesp: 0, dom_todo: 10 },
+    'DIBUJO Y PINTURA ARTISTICAS': { mat: 50, vesp: 50, sab_mat: 0, sab_vesp: 0, sab_todo: 20, dom_mat: 0, dom_vesp: 0, dom_todo: 30 },
+    'PRODUCCION DE AUDIO Y SONIDO': { mat: 10, vesp: 10, sab_mat: 10, sab_vesp: 0, sab_todo: 0, dom_mat: 0, dom_vesp: 10, dom_todo: 0 },
+    'DIRECCION DE COROS ARTISTICOS': { mat: 0, vesp: 10, sab_mat: 0, sab_vesp: 0, sab_todo: 0, dom_mat: 0, dom_vesp: 0, dom_todo: 0 },
+    'TECNICAS DE NARRACION ORAL ESCENICA': { mat: 10, vesp: 10, sab_mat: 0, sab_vesp: 10, sab_todo: 0, dom_mat: 0, dom_vesp: 10, dom_todo: 0 },
+    'ELABORACION DE TITERES': { mat: 0, vesp: 10, sab_mat: 10, sab_vesp: 0, sab_todo: 0, dom_mat: 0, dom_vesp: 10, dom_todo: 0 },
+    'RITMO POPULARES': { mat: 10, vesp: 0, sab_mat: 0, sab_vesp: 0, sab_todo: 0, dom_mat: 0, dom_vesp: 0, dom_todo: 0 },
+    'TECNICAS DE MANIPULACION DE TITERES': { mat: 10, vesp: 0, sab_mat: 0, sab_vesp: 0, sab_todo: 0, dom_mat: 10, dom_vesp: 0, dom_todo: 0 },
+    'DANZA FOLCLORICA SONES Y MARIMBA': { mat: 10, vesp: 10, sab_mat: 0, sab_vesp: 10, sab_todo: 0, dom_mat: 10, dom_vesp: 0, dom_todo: 0 },
+    'DANZA CONTEMPORANEA': { mat: 0, vesp: 10, sab_mat: 0, sab_vesp: 0, sab_todo: 0, dom_mat: 0, dom_vesp: 10, dom_todo: 0 },
+    'TECNICAS DE TEATRO': { mat: 10, vesp: 10, sab_mat: 10, sab_vesp: 0, sab_todo: 0, dom_mat: 10, dom_vesp: 0, dom_todo: 0 },
+    'ELABORACION DE BARRO': { mat: 20, vesp: 20, sab_mat: 10, sab_vesp: 10, sab_todo: 0, dom_mat: 10, dom_vesp: 10, dom_todo: 0 },
+    'PINTURA PRIMITIVISMA': { mat: 10, vesp: 10, sab_mat: 0, sab_vesp: 0, sab_todo: 10, dom_mat: 0, dom_vesp: 0, dom_todo: 10 },
+    'GUIA DEL PATRIMONIO HISTORICAS Y CULTURAL': { mat: 10, vesp: 0, sab_mat: 0, sab_vesp: 0, sab_todo: 0, dom_mat: 0, dom_vesp: 0, dom_todo: 0 },
+    'ELABORACION DE MASCARAS EXPRESIVAS': { mat: 10, vesp: 10, sab_mat: 0, sab_vesp: 10, sab_todo: 0, dom_mat: 0, dom_vesp: 0, dom_todo: 0 },
+    'TECNICAS PARA LA CREACION POETICA Y NARRATIVA': { mat: 0, vesp: 10, sab_mat: 10, sab_vesp: 0, sab_todo: 0, dom_mat: 0, dom_vesp: 0, dom_todo: 0 },
+    'NARRACION DE CUENTOS': { mat: 0, vesp: 0, sab_mat: 0, sab_vesp: 0, sab_todo: 0, dom_mat: 10, dom_vesp: 0, dom_todo: 0 },
+  };
+
   function buildSeedCatalog() {
     const now = new Date().toISOString();
-    return SEED_ROWS.map(([indicador, sector, curso], idx) => ({
-      id: `cat-${String(idx + 1).padStart(3, '0')}`,
-      indicador,
-      sector,
-      curso,
-      meta_matutino: 20,
-      meta_vespertino: 20,
-      meta_sabatino: 0,
-      meta_dominical: 0,
-      becas: DEFAULT_BECAS,
-      turno: '',
-      dias: '',
-      fecha_inicio: '',
-      horario: '',
-      active: true,
-      updated_at: now,
-    }));
+    return SEED_ROWS.map(([indicador, sector, curso], idx) => {
+      const officialSector = resolveOfficialSector(indicador, sector);
+      const extraQuotaLimit = officialSector === 'ARTE Y CULTURA' ? 3 : 5;
+      const ayc = AYC_SHIFT_METAS[normalizeText(curso)];
+      if (ayc) {
+        const meta_sabatino = ayc.sab_mat + ayc.sab_vesp + ayc.sab_todo;
+        const meta_dominical = ayc.dom_mat + ayc.dom_vesp + ayc.dom_todo;
+        return {
+          id: `cat-${String(idx + 1).padStart(3, '0')}`,
+          indicador,
+          sector,
+          curso,
+          meta_matutino: ayc.mat,
+          meta_vespertino: ayc.vesp,
+          meta_sab_matutino: ayc.sab_mat,
+          meta_sab_vespertino: ayc.sab_vesp,
+          meta_sab_todo: ayc.sab_todo,
+          meta_sabatino,
+          meta_dom_matutino: ayc.dom_mat,
+          meta_dom_vespertino: ayc.dom_vesp,
+          meta_dom_todo: ayc.dom_todo,
+          meta_dominical,
+          becas: ayc.mat + ayc.vesp + meta_sabatino + meta_dominical,
+          extra_quota_limit: extraQuotaLimit,
+          turno: '',
+          dias: '',
+          fecha_inicio: '',
+          horario: '',
+          active: true,
+          updated_at: now,
+        };
+      }
+      return {
+        id: `cat-${String(idx + 1).padStart(3, '0')}`,
+        indicador,
+        sector,
+        curso,
+        meta_matutino: 20,
+        meta_vespertino: 20,
+        meta_sabatino: 0,
+        meta_dominical: 0,
+        becas: DEFAULT_BECAS,
+        extra_quota_limit: extraQuotaLimit,
+        turno: '',
+        dias: '',
+        fecha_inicio: '',
+        horario: '',
+        active: true,
+        updated_at: now,
+      };
+    });
   }
 
   function parseNonNegInt(val, fallback = 0) {

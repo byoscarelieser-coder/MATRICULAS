@@ -59,8 +59,25 @@ const VERSIONS = [
   [8, 242, 24, 2, [6, 24, 42]],
 ];
 
+function encodeUtf8Safe(text, maxBytes) {
+  const encoder = new TextEncoder();
+  const str = String(text || '');
+  let bytes = encoder.encode(str);
+  if (bytes.length <= maxBytes) return bytes;
+  // Truncar por carácter (code point) para evitar secuencias UTF-8 incompletas
+  const chars = Array.from(str);
+  while (chars.length > 0) {
+    chars.pop();
+    bytes = encoder.encode(chars.join(''));
+    if (bytes.length <= maxBytes) return bytes;
+  }
+  return new Uint8Array(0);
+}
+
 function encodeBytes(text) {
-  const utf8 = new TextEncoder().encode(String(text || '').slice(0, 150));
+  const maxVer = VERSIONS[VERSIONS.length - 1];
+  const maxDataCap = maxVer[1] - maxVer[2] * maxVer[3];
+  const utf8 = encodeUtf8Safe(text, Math.max(0, maxDataCap - 2));
   let ver = 1;
   while (ver < VERSIONS.length) {
     const [, total, ecPer, blocks] = VERSIONS[ver];
@@ -72,7 +89,7 @@ function encodeBytes(text) {
 
   const [, total, ecPer, blocks] = VERSIONS[ver];
   const dataCap = total - ecPer * blocks;
-  const payload = utf8.slice(0, Math.max(0, dataCap - 2));
+  const payload = utf8.length + 2 <= dataCap ? utf8 : encodeUtf8Safe(text, Math.max(0, dataCap - 2));
 
   const bits = [];
   const pushBits = (val, len) => {
@@ -228,20 +245,26 @@ function buildMatrix(text) {
   return mat;
 }
 
-export function generateQrSvg(text, pxSize = 84) {
+export function generateQrSvg(text, pxSize = 108) {
   const mat = buildMatrix(text);
   const n = mat.length;
   const quiet = 4;
   const total = n + quiet * 2;
   let d = '';
   for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
-      if (mat[r][c] === 1) {
-        d += `M${c + quiet},${r + quiet}h1v1h-1z`;
+    let runStart = -1;
+    for (let c = 0; c <= n; c++) {
+      const dark = c < n && mat[r][c] === 1;
+      if (dark && runStart === -1) {
+        runStart = c;
+      } else if (!dark && runStart !== -1) {
+        const len = c - runStart;
+        d += `M${runStart + quiet},${r + quiet}h${len}v1h-${len}z`;
+        runStart = -1;
       }
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${pxSize}" height="${pxSize}" shape-rendering="crispEdges" role="img" aria-label="Código QR de verificación"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${d}" fill="#000000"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${pxSize}" height="${pxSize}" shape-rendering="crispEdges" style="display:block;max-width:none;" role="img" aria-label="Código QR de verificación"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${d}" fill="#000000"/></svg>`;
 }
 
 if (typeof window !== 'undefined') {
