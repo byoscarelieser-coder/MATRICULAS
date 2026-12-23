@@ -138,6 +138,8 @@
           let activeEnrCount = 0;
           let activeCoursesCount = 0;
           let availableSpots = 0;
+          let technicalPrematriculas = 0;
+          let technicalMatriculas = 0;
 
           if (!summaryRes.error && summaryRes.data && typeof summaryRes.data === 'object') {
             const s = summaryRes.data;
@@ -147,6 +149,8 @@
             const totalBecas = Number(s.total_becas) || 0;
             const regularActive = Number(s.regular_active) || 0;
             availableSpots = Math.max(0, totalBecas - regularActive);
+            technicalPrematriculas = Number(s.technical_prematriculas) || 0;
+            technicalMatriculas = Number(s.technical_matriculas) || 0;
           } else {
             const fetchEnr = () =>
               window.CLMAuth?.fetchAllRows
@@ -161,15 +165,26 @@
                     .from('enrollments')
                     .select('id, student_id, is_extra_quota')
                     .eq('status', 'ACTIVA');
-            const [enrRes, catRes] = await Promise.all([
+            const [enrRes, catRes, techPreRes] = await Promise.all([
               fetchEnr(),
               state.supabase
                 .from('clm_catalog_offerings')
                 .select('becas')
                 .eq('active', true),
+              window.CLMAuth?.fetchAllRows
+                ? window.CLMAuth.fetchAllRows(() =>
+              state.supabase
+                .from('technical_pre_enrollments')
+                .select('status')
+                .eq('academic_year', window.CLMYear?.academicYear?.() || 2027)
+                  )
+                : state.supabase
+              .from('technical_pre_enrollments')
+              .select('status')
+              .eq('academic_year', window.CLMYear?.academicYear?.() || 2027),
             ]);
 
-            if (enrRes.error || catRes.error) {
+            if (enrRes.error || catRes.error || techPreRes.error) {
               status.querySelector('strong').textContent = 'No se pudieron cargar los indicadores';
               status.querySelector('p').textContent = 'La conexión existe, pero las tablas o permisos RLS aún no están listos.';
               return false;
@@ -177,19 +192,40 @@
 
             const activeEnr = Array.isArray(enrRes.data) ? enrRes.data : [];
             const activeCourses = Array.isArray(catRes.data) ? catRes.data : [];
+            const technicalRows = Array.isArray(techPreRes.data) ? techPreRes.data : [];
             uniqueStudents = new Set(activeEnr.map(r => r.student_id).filter(Boolean)).size;
             activeEnrCount = activeEnr.length;
             activeCoursesCount = activeCourses.length;
             const totalBecas = activeCourses.reduce((sum, r) => sum + (Number(r.becas) || 0), 0);
             const regularActive = activeEnr.filter(r => !r.is_extra_quota).length;
             availableSpots = Math.max(0, totalBecas - regularActive);
+            technicalPrematriculas = technicalRows.filter(r => r.status === 'PRE_MATRICULADO').length;
+            technicalMatriculas = technicalRows.filter(r => r.status === 'CONFIRMADA').length;
           }
+
+          let technicalMeta = 0;
+          try {
+            const technicalCatalog = JSON.parse(localStorage.getItem('technical_career_offer_catalog_v1') || '[]');
+            if (Array.isArray(technicalCatalog)) {
+              technicalMeta = technicalCatalog.reduce((sum, item) =>
+                sum
+                + (Number(item.meta_matutino) || 0)
+                + (Number(item.meta_vespertino) || 0)
+                + (Number(item.meta_sabado) || 0)
+                + (Number(item.meta_domingo) || 0),
+              0);
+            }
+          } catch {}
+          const technicalAvailableSpots = Math.max(0, technicalMeta - technicalMatriculas);
 
           const values = {
             studentCount: uniqueStudents.toLocaleString('es-ES'),
             enrollmentCount: activeEnrCount.toLocaleString('es-ES'),
             courseCount: activeCoursesCount.toLocaleString('es-ES'),
             offeringCount: availableSpots.toLocaleString('es-ES'),
+            technicalPrematriculaCount: technicalPrematriculas.toLocaleString('es-ES'),
+            technicalMatriculaCount: technicalMatriculas.toLocaleString('es-ES'),
+            technicalAvailableSpots: technicalAvailableSpots.toLocaleString('es-ES'),
           };
           for (const [id, val] of Object.entries(values)) {
             const el = document.getElementById(id);
@@ -212,6 +248,7 @@
             .channel('clm2027-dashboard-live')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, scheduleRefresh)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'clm_catalog_offerings' }, scheduleRefresh)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'technical_pre_enrollments' }, scheduleRefresh)
             .subscribe();
         } catch {}
         window.addEventListener('focus', scheduleRefresh);
@@ -254,17 +291,42 @@
         } catch {
           localEnrollments = [];
         }
+        let technicalRows = [];
+        try {
+          technicalRows = JSON.parse(localStorage.getItem('technical_pre_enrollments_local_v1') || '[]');
+        } catch {}
         const activeEnrollments = localEnrollments.filter(r => (r.status || 'ACTIVA') === 'ACTIVA');
         const uniqueStudents = new Set(
           activeEnrollments.map(r => (r.identity_number || `${r.first_name} ${r.last_name}`).toUpperCase())
         ).size;
+        const technicalPrematriculas = technicalRows.filter(r => r.status === 'PRE_MATRICULADO').length;
+        const technicalMatriculas = technicalRows.filter(r => r.status === 'CONFIRMADA').length;
+        let technicalMeta = 0;
+        try {
+          const technicalCatalog = JSON.parse(localStorage.getItem('technical_career_offer_catalog_v1') || '[]');
+          if (Array.isArray(technicalCatalog)) {
+            technicalMeta = technicalCatalog.reduce((sum, item) =>
+              sum
+              + (Number(item.meta_matutino) || 0)
+              + (Number(item.meta_vespertino) || 0)
+              + (Number(item.meta_sabado) || 0)
+              + (Number(item.meta_domingo) || 0),
+            0);
+          }
+        } catch {}
 
         const sEl = document.getElementById('studentCount');
         const eEl = document.getElementById('enrollmentCount');
         const cEl = document.getElementById('courseCount');
         const oEl = document.getElementById('offeringCount');
+        const tpEl = document.getElementById('technicalPrematriculaCount');
+        const tmEl = document.getElementById('technicalMatriculaCount');
+        const tsEl = document.getElementById('technicalAvailableSpots');
         if (sEl) sEl.textContent = String(uniqueStudents);
         if (eEl) eEl.textContent = String(activeEnrollments.length);
+        if (tpEl) tpEl.textContent = String(technicalPrematriculas);
+        if (tmEl) tmEl.textContent = String(technicalMatriculas);
+        if (tsEl) tsEl.textContent = String(Math.max(0, technicalMeta - technicalMatriculas));
 
         if (window.CLMCatalog?.readCatalog) {
           const cat = window.CLMCatalog.readCatalog().filter(i => i.active !== false);
@@ -285,7 +347,7 @@
         liveChannel.addEventListener('message', refreshLocalCounts);
       }
       window.addEventListener('storage', e => {
-        if (!e.key || ['clm2027_local_enrollments_v1', 'clm2027_offerings_catalog_v1'].includes(e.key)) {
+        if (!e.key || ['clm2027_local_enrollments_v1', 'clm2027_offerings_catalog_v1', 'technical_pre_enrollments_local_v1', 'technical_career_offer_catalog_v1'].includes(e.key)) {
           refreshLocalCounts();
         }
       });
