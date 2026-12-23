@@ -1151,20 +1151,22 @@
       const shLabel = String(r.shift_name || 'SIN TURNO').trim().toUpperCase();
       const shBucket = resolveShiftBucketKey(shLabel) || 'SIN TURNO';
       const secLabel = resolveCourseSectorForQuota(cLabel, r.sector_name);
-      const isExtra = Boolean(r.is_extra_quota);
+      const hasAggregated = r.regular_count !== undefined || r.extra_count !== undefined;
+      const addReg = hasAggregated ? (Number(r.regular_count) || 0) : (r.is_extra_quota ? 0 : 1);
+      const addExtra = hasAggregated ? (Number(r.extra_count) || 0) : (r.is_extra_quota ? 1 : 0);
 
       if (!byCourse.has(cNorm)) {
         byCourse.set(cNorm, { course: cLabel, sector: secLabel, regular: 0, extra: 0 });
       }
-      if (isExtra) byCourse.get(cNorm).extra += 1;
-      else byCourse.get(cNorm).regular += 1;
+      byCourse.get(cNorm).regular += addReg;
+      byCourse.get(cNorm).extra += addExtra;
 
       const csKey = `${cNorm}||${shBucket}`;
       if (!byCourseShift.has(csKey)) {
         byCourseShift.set(csKey, { course: cLabel, shift: shBucket, sector: secLabel, regular: 0, extra: 0 });
       }
-      if (isExtra) byCourseShift.get(csKey).extra += 1;
-      else byCourseShift.get(csKey).regular += 1;
+      byCourseShift.get(csKey).regular += addReg;
+      byCourseShift.get(csKey).extra += addExtra;
     }
 
     const reachedList = []; // Completamente agotados (meta + adicionales)
@@ -1657,8 +1659,10 @@
   let quotaRefreshTimer = null;
   let quotaRefreshInFlight = false;
   let quotaRefreshQueued = false;
+  let lastCatalogSyncAt = 0;
+  const CATALOG_SYNC_TTL_MS = 5 * 60 * 1000;
 
-  async function refreshGlobalQuotaFromSupabase() {
+  async function refreshGlobalQuotaFromSupabase({ forceCatalog = false } = {}) {
     const sb = window.__CLM_SUPABASE_CLIENT__;
     if (!sb) return;
     if (quotaRefreshInFlight) {
@@ -1669,18 +1673,26 @@
     try {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) return;
-      const [enrRes, catRes] = await Promise.all([
-        fetchAllRows(() =>
+      const shouldSyncCatalog = forceCatalog || (Date.now() - lastCatalogSyncAt > CATALOG_SYNC_TTL_MS);
+
+      const quotaPromise = sb.rpc('get_enrollment_quota_counts').then(res => {
+        if (!res.error && Array.isArray(res.data)) return res;
+        return fetchAllRows(() =>
           sb.from('enrollment_sheets_view')
             .select('enrollment_id, status, specialty_course, shift_name, sector_name, is_extra_quota')
             .eq('status', 'ACTIVA')
             .order('enrollment_id', { ascending: true })
-        ),
-        sb.from('clm_catalog_offerings')
-          .select('*')
-          .eq('active', true),
+        );
+      });
+
+      const [enrRes, catRes] = await Promise.all([
+        quotaPromise,
+        shouldSyncCatalog
+          ? sb.from('clm_catalog_offerings').select('*').eq('active', true)
+          : Promise.resolve({ data: null, error: null }),
       ]);
       if (!catRes.error && Array.isArray(catRes.data) && catRes.data.length && window.CLMCatalog?.sanitizeItem && window.CLMCatalog?.writeCatalog) {
+        lastCatalogSyncAt = Date.now();
         const synced = catRes.data.map((row, idx) => window.CLMCatalog.sanitizeItem({
           id: row.external_id || row.id,
           indicador: row.indicador,
@@ -1714,16 +1726,16 @@
       quotaRefreshInFlight = false;
       if (quotaRefreshQueued) {
         quotaRefreshQueued = false;
-        scheduleQuotaRefresh(800);
+        scheduleQuotaRefresh(2500);
       }
     }
   }
 
-  function scheduleQuotaRefresh(delayMs = 1500) {
+  function scheduleQuotaRefresh(delayMs = 4000, forceCatalog = false) {
     if (quotaRefreshTimer) clearTimeout(quotaRefreshTimer);
     quotaRefreshTimer = setTimeout(() => {
       quotaRefreshTimer = null;
-      if (!document.hidden) refreshGlobalQuotaFromSupabase();
+      if (!document.hidden) refreshGlobalQuotaFromSupabase({ forceCatalog });
     }, delayMs);
   }
 
@@ -1733,21 +1745,22 @@
     if (!sb) return;
     supabaseQuotaSyncBound = true;
 
-    refreshGlobalQuotaFromSupabase();
+    refreshGlobalQuotaFromSupabase({ forceCatalog: true });
     try {
       sb.channel('clm-global-quota-notifications')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, () => {
-          scheduleQuotaRefresh(1500);
+          scheduleQuotaRefresh(4000, false);
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'clm_catalog_offerings' }, () => {
-          scheduleQuotaRefresh(1000);
+          scheduleQuotaRefresh(1500, true);
         })
         .subscribe();
     } catch {}
 
+    // Respaldo de sincronización cada 5 minutos (Realtime ya actualiza al instante)
     window.setInterval(() => {
-      if (!document.hidden) refreshGlobalQuotaFromSupabase();
-    }, 30000);
+      if (!document.hidden) refreshGlobalQuotaFromSupabase({ forceCatalog: false });
+    }, 300000);
   }
 
   function initGlobalQuotaAlertWatcher() {

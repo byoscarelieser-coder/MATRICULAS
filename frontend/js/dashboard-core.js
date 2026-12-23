@@ -132,44 +132,63 @@
         }
 
         const refreshSupabaseCounts = async () => {
-          const fetchEnr = () =>
-            window.CLMAuth?.fetchAllRows
-              ? window.CLMAuth.fetchAllRows(() =>
-                  state.supabase
+          // Ruta rápida (~200 bytes): evita descargar miles de filas solo para contar KPIs
+          const summaryRes = await state.supabase.rpc('get_dashboard_summary');
+          let uniqueStudents = 0;
+          let activeEnrCount = 0;
+          let activeCoursesCount = 0;
+          let availableSpots = 0;
+
+          if (!summaryRes.error && summaryRes.data && typeof summaryRes.data === 'object') {
+            const s = summaryRes.data;
+            uniqueStudents = Number(s.unique_students) || 0;
+            activeEnrCount = Number(s.active_enrollments) || 0;
+            activeCoursesCount = Number(s.active_courses) || 0;
+            const totalBecas = Number(s.total_becas) || 0;
+            const regularActive = Number(s.regular_active) || 0;
+            availableSpots = Math.max(0, totalBecas - regularActive);
+          } else {
+            const fetchEnr = () =>
+              window.CLMAuth?.fetchAllRows
+                ? window.CLMAuth.fetchAllRows(() =>
+                    state.supabase
+                      .from('enrollments')
+                      .select('id, student_id, is_extra_quota')
+                      .eq('status', 'ACTIVA')
+                      .order('id', { ascending: true })
+                  )
+                : state.supabase
                     .from('enrollments')
                     .select('id, student_id, is_extra_quota')
-                    .eq('status', 'ACTIVA')
-                    .order('id', { ascending: true })
-                )
-              : state.supabase
-                  .from('enrollments')
-                  .select('id, student_id, is_extra_quota')
-                  .eq('status', 'ACTIVA');
-          const [enrRes, catRes] = await Promise.all([
-            fetchEnr(),
-            state.supabase
-              .from('clm_catalog_offerings')
-              .select('becas')
-              .eq('active', true),
-          ]);
+                    .eq('status', 'ACTIVA');
+            const [enrRes, catRes] = await Promise.all([
+              fetchEnr(),
+              state.supabase
+                .from('clm_catalog_offerings')
+                .select('becas')
+                .eq('active', true),
+            ]);
 
-          if (enrRes.error || catRes.error) {
-            status.querySelector('strong').textContent = 'No se pudieron cargar los indicadores';
-            status.querySelector('p').textContent = 'La conexión existe, pero las tablas o permisos RLS aún no están listos.';
-            return false;
+            if (enrRes.error || catRes.error) {
+              status.querySelector('strong').textContent = 'No se pudieron cargar los indicadores';
+              status.querySelector('p').textContent = 'La conexión existe, pero las tablas o permisos RLS aún no están listos.';
+              return false;
+            }
+
+            const activeEnr = Array.isArray(enrRes.data) ? enrRes.data : [];
+            const activeCourses = Array.isArray(catRes.data) ? catRes.data : [];
+            uniqueStudents = new Set(activeEnr.map(r => r.student_id).filter(Boolean)).size;
+            activeEnrCount = activeEnr.length;
+            activeCoursesCount = activeCourses.length;
+            const totalBecas = activeCourses.reduce((sum, r) => sum + (Number(r.becas) || 0), 0);
+            const regularActive = activeEnr.filter(r => !r.is_extra_quota).length;
+            availableSpots = Math.max(0, totalBecas - regularActive);
           }
-
-          const activeEnr = Array.isArray(enrRes.data) ? enrRes.data : [];
-          const activeCourses = Array.isArray(catRes.data) ? catRes.data : [];
-          const uniqueStudents = new Set(activeEnr.map(r => r.student_id).filter(Boolean)).size;
-          const totalBecas = activeCourses.reduce((sum, r) => sum + (Number(r.becas) || 0), 0);
-          const regularActive = activeEnr.filter(r => !r.is_extra_quota).length;
-          const availableSpots = Math.max(0, totalBecas - regularActive);
 
           const values = {
             studentCount: uniqueStudents.toLocaleString('es-ES'),
-            enrollmentCount: activeEnr.length.toLocaleString('es-ES'),
-            courseCount: activeCourses.length.toLocaleString('es-ES'),
+            enrollmentCount: activeEnrCount.toLocaleString('es-ES'),
+            courseCount: activeCoursesCount.toLocaleString('es-ES'),
             offeringCount: availableSpots.toLocaleString('es-ES'),
           };
           for (const [id, val] of Object.entries(values)) {

@@ -698,22 +698,38 @@
 
     // ======================================================================
     // 1. ASISTENTE INTELIGENTE (VACÍOS · DÓNDE MATRICULAR · ADICIONALES · METAS)
+    //    Usa RPC agregada get_enrollment_quota_counts (~2 KB) + caché de catálogo
     // ======================================================================
+    let cachedAiCatalog = null;
+    let cachedAiCatalogAt = 0;
+    const AI_CATALOG_TTL_MS = 5 * 60 * 1000;
+
     async function runAiAnalysis(celebrateNew = true) {
       try {
         let catalog = [];
         let enrollments = [];
 
         if (ctx?.mode === 'supabase' && ctx.sb) {
+          const needCat = !cachedAiCatalog || (Date.now() - cachedAiCatalogAt > AI_CATALOG_TTL_MS);
+          const enrPromise = ctx.sb.rpc('get_enrollment_quota_counts').then(res => {
+            if (!res.error && Array.isArray(res.data)) return res;
+            return fetchAllActiveEnrollments(ctx.sb);
+          });
           const [catRes, enrRes] = await Promise.all([
-            ctx.sb.from('clm_catalog_offerings').select('curso,sector,indicador,becas,meta_matutino,meta_vespertino,meta_sabatino,meta_dominical,active').eq('active', true),
-            fetchAllActiveEnrollments(ctx.sb),
+            needCat
+              ? ctx.sb.from('clm_catalog_offerings').select('curso,sector,indicador,becas,meta_matutino,meta_vespertino,meta_sabatino,meta_dominical,active').eq('active', true)
+              : Promise.resolve({ data: cachedAiCatalog, error: null }),
+            enrPromise,
           ]);
           if (catRes.error || enrRes.error) {
             if (!aiLoadedOnce && aiBody) {
               aiBody.innerHTML = '<p class="clm-dock-muted">⚠️ No se pudo consultar la oferta en este momento. Pulsa ↻ para reintentar.</p>';
             }
             return;
+          }
+          if (needCat && Array.isArray(catRes.data)) {
+            cachedAiCatalog = catRes.data;
+            cachedAiCatalogAt = Date.now();
           }
           catalog = catRes.data || [];
           enrollments = enrRes.data || [];
@@ -722,7 +738,7 @@
           enrollments = readJson('clm2027_local_enrollments_v1', []).filter(e => String(e.status || 'ACTIVA').toUpperCase() === 'ACTIVA');
         }
 
-        // Conteo por curso + turno (normalizado sin tildes, regulares y adicionales separados)
+        // Conteo por curso + turno (soporta tanto filas agrupadas RPC como filas individuales)
         const countByCourseShift = new Map();
         const extraByCourseShift = new Map();
         const countByCourse = new Map();
@@ -732,14 +748,19 @@
           const c = normCourseKey(e.specialty_course);
           const s = normalizeShiftBucket(e.shift_name);
           if (!c) continue;
-          if (e.is_extra_quota) {
-            totalExtraEnrolled += 1;
-            extraByCourse.set(c, (extraByCourse.get(c) || 0) + 1);
-            if (s) extraByCourseShift.set(`${c}||${s}`, (extraByCourseShift.get(`${c}||${s}`) || 0) + 1);
-            continue;
+          const hasAgg = e.regular_count !== undefined || e.extra_count !== undefined;
+          const addReg = hasAgg ? (Number(e.regular_count) || 0) : (e.is_extra_quota ? 0 : 1);
+          const addExtra = hasAgg ? (Number(e.extra_count) || 0) : (e.is_extra_quota ? 1 : 0);
+
+          if (addExtra > 0) {
+            totalExtraEnrolled += addExtra;
+            extraByCourse.set(c, (extraByCourse.get(c) || 0) + addExtra);
+            if (s) extraByCourseShift.set(`${c}||${s}`, (extraByCourseShift.get(`${c}||${s}`) || 0) + addExtra);
           }
-          countByCourse.set(c, (countByCourse.get(c) || 0) + 1);
-          if (s) countByCourseShift.set(`${c}||${s}`, (countByCourseShift.get(`${c}||${s}`) || 0) + 1);
+          if (addReg > 0) {
+            countByCourse.set(c, (countByCourse.get(c) || 0) + addReg);
+            if (s) countByCourseShift.set(`${c}||${s}`, (countByCourseShift.get(`${c}||${s}`) || 0) + addReg);
+          }
         }
 
         // Agrupar catálogo por curso normalizado (evita duplicados si hay varias filas)
@@ -1387,15 +1408,16 @@
               clearTimeout(window.__CLM_AI_DEBOUNCE_TIMER__);
               window.__CLM_AI_DEBOUNCE_TIMER__ = setTimeout(() => {
                 if (!document.hidden) runAiAnalysis(true);
-              }, 2500);
+              }, 5000);
             })
             .subscribe();
         } catch {}
       }
 
+      // Revisión automática cada 5 minutos (Realtime ya refresca cuando hay nuevas matrículas)
       setInterval(() => {
         if (!document.hidden) runAiAnalysis(true);
-      }, 30000);
+      }, 300000);
     }
 
     setTimeout(boot, 800);
