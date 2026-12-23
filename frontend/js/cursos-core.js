@@ -1224,8 +1224,8 @@
       const buildEnrQuery = () =>
         state.supabase
           .from('enrollment_sheets_view')
-          .select('*')
-          .order('enrollment_number', { ascending: true });
+          .select('enrollment_id,specialty_course,shift_name,sector_name,status,sex,is_extra_quota')
+          .order('enrollment_id', { ascending: true });
       const [enrRes, catRes] = await Promise.all([
         window.CLMAuth?.fetchAllRows ? window.CLMAuth.fetchAllRows(buildEnrQuery) : buildEnrQuery(),
         state.supabase.from('clm_catalog_offerings').select('*').order('indicador').order('curso'),

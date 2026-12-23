@@ -1729,10 +1729,18 @@
 
       tbody.innerHTML = '<tr><td colspan="9" class="empty-state">Consultando Registro CLM 2027…</td></tr>';
 
+      const ENROLLMENT_LIST_COLUMNS = [
+        'enrollment_id', 'enrollment_number', 'enrollment_date', 'registered_at',
+        'status', 'management_status', 'student_id',
+        'first_name', 'second_name', 'last_name', 'second_last_name',
+        'identity_number', 'specialty_course', 'shift_name', 'sector_name',
+        'is_repeater', 'is_extra_quota', 'attending_staff_name', 'registered_by_email',
+      ].join(',');
+
       const buildQuery = () =>
         state.supabase
           .from('enrollment_sheets_view')
-          .select('*')
+          .select(ENROLLMENT_LIST_COLUMNS)
           .order('enrollment_number', { ascending: false });
       const { data, error } = window.CLMAuth?.fetchAllRows
         ? await window.CLMAuth.fetchAllRows(buildQuery)
@@ -1746,6 +1754,19 @@
       state.enrollments = data || [];
       renderEnrollmentsList();
       evaluateLiveQuotaUI();
+    }
+
+    async function fetchFullEnrollmentRow(row) {
+      if (!row || state.mode !== 'supabase' || !state.supabase || !row.enrollment_id) return row;
+      // Si ya tiene el registro completo (ej. observaciones/documentos), evitar otra llamada
+      if (row.documents_presented !== undefined && row.birth_date !== undefined) return row;
+      const { data, error } = await state.supabase
+        .from('enrollment_sheets_view')
+        .select('*')
+        .eq('enrollment_id', row.enrollment_id)
+        .maybeSingle();
+      if (error || !data) return row;
+      return data;
     }
 
     function renderEnrollmentsList() {
@@ -1818,10 +1839,13 @@
         loadBtn.type = 'button';
         loadBtn.className = 'row-btn';
         loadBtn.textContent = 'Cargar en ficha';
-        loadBtn.addEventListener('click', () => {
-          populateFullEnrollment(row);
+        loadBtn.addEventListener('click', async () => {
+          loadBtn.disabled = true;
+          const fullRow = await fetchFullEnrollmentRow(row);
+          loadBtn.disabled = false;
+          populateFullEnrollment(fullRow);
           closeRegistryModal();
-          setLog(`Ficha N.° ${formatEnrollmentNumber(row.enrollment_number)} cargada.`, 'success');
+          setLog(`Ficha N.° ${formatEnrollmentNumber(fullRow.enrollment_number)} cargada.`, 'success');
         });
         wrap.append(loadBtn);
 
@@ -1829,8 +1853,11 @@
         printBtn.type = 'button';
         printBtn.className = 'row-btn';
         printBtn.textContent = 'Imprimir';
-        printBtn.addEventListener('click', () => {
-          populateFullEnrollment(row);
+        printBtn.addEventListener('click', async () => {
+          printBtn.disabled = true;
+          const fullRow = await fetchFullEnrollmentRow(row);
+          printBtn.disabled = false;
+          populateFullEnrollment(fullRow);
           closeRegistryModal();
           setTimeout(() => window.print(), 120);
         });
@@ -1841,9 +1868,12 @@
           cancelBtn.type = 'button';
           cancelBtn.className = 'row-btn danger';
           cancelBtn.textContent = 'Anular';
-          cancelBtn.addEventListener('click', () => {
+          cancelBtn.addEventListener('click', async () => {
+            cancelBtn.disabled = true;
+            const fullRow = await fetchFullEnrollmentRow(row);
+            cancelBtn.disabled = false;
             closeRegistryModal();
-            populateFullEnrollment(row);
+            populateFullEnrollment(fullRow);
             openCancelModal();
           });
           wrap.append(cancelBtn);
