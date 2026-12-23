@@ -885,6 +885,95 @@ a {
   border-color: rgba(214, 181, 109, 0.55);
 }
 
+/* Galería de videos y publicaciones incrustadas de Facebook */
+.fb-showcase {
+  margin-top: 1.5rem;
+}
+
+.fb-embed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.fb-embed-card {
+  background: var(--surface-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.fb-embed-frame {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f1f5f9;
+}
+
+.fb-embed-frame iframe {
+  max-width: 100%;
+  border-radius: 10px;
+}
+
+.fb-embed-link {
+  margin-top: 0;
+  font-size: 0.8rem;
+}
+
+.fb-embed-card--link {
+  justify-content: center;
+  text-align: center;
+  min-height: 220px;
+  background: linear-gradient(135deg, #071b33 0%, #15578c 100%);
+  border-color: rgba(0, 200, 232, 0.4);
+  color: #ffffff;
+}
+
+.fb-link-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1rem 0.75rem;
+}
+
+.fb-link-box__tag {
+  font-family: var(--font-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan-glow);
+}
+
+.fb-link-box h4 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  margin: 0;
+  color: #ffffff;
+}
+
+.fb-link-box p {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #dbeafe;
+  margin: 0;
+}
+
+.fb-link-box code {
+  background: rgba(255, 255, 255, 0.16);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
 .news-card__media img {
   width: 100%;
   height: 100%;
