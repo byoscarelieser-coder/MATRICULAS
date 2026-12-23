@@ -15,9 +15,11 @@
     VESPERTINO: { dias: 'LUNES A VIERNES', fecha: '2027-01-25', horario: '1:00 pm - 5:00 pm' },
     'SABADO (MATUTINO)': { dias: 'SÁBADO', fecha: '2027-01-30', horario: '8:00 am - 12:00 pm' },
     'SABADO (VESPERTINO)': { dias: 'SÁBADO', fecha: '2027-01-30', horario: '1:00 pm - 5:00 pm' },
+    'SABADO (8:00 AM - 4:00 PM)': { dias: 'SÁBADO', fecha: '2027-01-30', horario: '8:00 am - 4:00 pm' },
     'SABADO (TODO EL DIA)': { dias: 'SÁBADO', fecha: '2027-01-30', horario: '8:00 am - 5:00 pm' },
     'DOMINGO (MATUTINO)': { dias: 'DOMINGO', fecha: '2027-01-31', horario: '8:00 am - 12:00 pm' },
     'DOMINGO (VESPERTINO)': { dias: 'DOMINGO', fecha: '2027-01-31', horario: '1:00 pm - 5:00 pm' },
+    'DOMINGO (8:00 AM - 4:00 PM)': { dias: 'DOMINGO', fecha: '2027-01-31', horario: '8:00 am - 4:00 pm' },
     'DOMINGO (TODO EL DIA)': { dias: 'DOMINGO', fecha: '2027-01-31', horario: '8:00 am - 5:00 pm' },
   };
 

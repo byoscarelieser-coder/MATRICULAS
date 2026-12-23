@@ -79,7 +79,7 @@
 
           <div class="sheet-title-block">
             <p class="sheet-course-banner" id="preCourseBanner"></p>
-            <h1 class="sheet-main-title">FICHA PRE-MATRÍCULA <span id="prePrintYear">2027</span></h1>
+            <h1 class="sheet-main-title" id="preSheetMainTitle">FICHA PRE-MATRÍCULA <span id="prePrintYear">2027</span></h1>
             <p class="sheet-center-name">Centro Cultural y Politécnico José Coronel Urtecho</p>
             <p class="sheet-center-motto">¡No Volverá el Pasado!</p>
           </div>
@@ -113,13 +113,13 @@
           </colgroup>
           <tbody>
             <tr>
-              <th scope="row">FECHA DE PRE-MATRÍCULA</th>
+              <th scope="row" id="preMetaDateLabel">FECHA DE PRE-MATRÍCULA</th>
               <td class="cell-input">
                 <input type="date" id="application_date" name="application_date" class="sheet-control text-center" required aria-label="Fecha de pre-matrícula">
                 <input type="hidden" id="application_date_print">
                 <span class="print-only-val text-center" data-print="application_date"></span>
               </td>
-              <th scope="row">N.° PRE-MATRÍCULA</th>
+              <th scope="row" id="preMetaCodeLabel">N.° PRE-MATRÍCULA</th>
               <td class="cell-input">
                 <input type="text" id="prePrintCode" name="pre_code_display" class="sheet-control text-center" readonly value="SE ASIGNA AL GUARDAR" aria-label="Número de pre-matrícula">
                 <span class="print-only-val text-center" data-print="prePrintCode"></span>
@@ -539,7 +539,7 @@
         <table class="sheet-table sheet-obs-table">
           <thead>
             <tr class="section-bar">
-              <th>V. OBSERVACIONES / INFORMACIÓN ADICIONAL (Pre-Matrícula Provisional):</th>
+              <th id="preObsSectionLabel">V. OBSERVACIONES / INFORMACIÓN ADICIONAL (Pre-Matrícula Provisional):</th>
             </tr>
           </thead>
           <tbody>
@@ -561,7 +561,7 @@
           <div class="signature-col">
             <div class="signature-name" id="preAttendingSignature">&nbsp;</div>
             <div class="signature-line"></div>
-            <span class="signature-label">FIRMA Y SELLO DEL RESPONSABLE DE PRE-MATRÍCULA</span>
+            <span class="signature-label" id="preStaffSignatureLabel">FIRMA Y SELLO DEL RESPONSABLE DE PRE-MATRÍCULA</span>
           </div>
         </footer>
 
@@ -639,6 +639,11 @@
         <button type="button" class="panel-btn btn-print" id="prePrint">
           <span class="btn-ico" aria-hidden="true">🖨</span>
           <span>IMPRIMIR CARTA</span>
+        </button>
+
+        <button type="button" class="panel-btn btn-print" id="prePrintEnrollmentSheet" style="background:linear-gradient(135deg,#0f766e,#0d9488);border-color:#0f766e;" title="Imprimir como Ficha de Matrícula normal (solo Carreras Técnicas)">
+          <span class="btn-ico" aria-hidden="true">📋</span>
+          <span>FICHA DE MATRÍCULA (TÉCNICA)</span>
         </button>
 
         <button type="button" class="panel-btn btn-logout" id="preLogout">

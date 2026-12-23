@@ -1030,7 +1030,7 @@
       const canConfirm = row.status === 'PRE_MATRICULADO';
       const canTransfer = row.status !== 'ANULADA';
       return `<tr>
-        ${cell(formatCode(row))}${cell(row.application_date)}${cell(row.first_name)}${cell(row.second_name)}${cell(row.last_name)}${cell(row.second_last_name)}${cell(row.identity_number)}${cell(row.phone)}${cell(row.email)}${cell(row.home_department)}${cell(row.home_municipality)}${cell(row.training_type)}${cell(row.specialty_course)}${cell(row.modality)}${cell(row.shift_name)}<td><span class="pre-state${row.status === 'ANULADA' || row.status === 'NO_CONTINUA' ? ' cancelled' : ''}">${escapeHtml(statusLabel(row.status))}</span></td>${cell(pending)}${cell(row.observations)}${cell(row.birth_date)}${cell(row.nationality)}${cell(row.sex)}${cell(row.marital_status)}${cell(row.academic_level)}${cell(row.community_neighborhood)}${cell(row.residence_area)}${cell(row.address)}${cell(row.disability_condition)}${cell(row.emergency_contact_name)}${cell(row.emergency_contact_relationship)}${cell(row.emergency_contact_phone)}${cell(row.emergency_contact_address)}${cell(row.class_group)}${cell(row.tentative_start_date)}${cell(row.preferred_schedule)}${cell(row.campus_classroom)}${cell(row.enrollment_channel)}${cell(row.attending_staff_name)}${cell(row.followup_contact_phone)}${cell(hasDocGroup(docs, 'cedula') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'diploma') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'photo') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'other') ? 'SÍ' : 'NO')}${cell(dateTime(row.cancelled_at))}${cell(row.cancellation_reason)}${cell(row.cancelled_by_name || row.cancelled_by)}${cell(prior)}<td class="pre-row-actions"><button type="button" class="pre-row-action" data-pre-load="${escapeHtml(row.id)}">Cargar ficha</button><button type="button" class="pre-row-action" data-pre-print="${escapeHtml(row.id)}">Imprimir</button>${canConfirm ? `<button type="button" class="pre-row-action" style="background:#dcfce7;color:#166534;border-color:#86efac;" data-pre-confirm="${escapeHtml(row.id)}">✓ Confirmar</button>` : ''}${canTransfer ? `<button type="button" class="pre-row-action" style="background:#e0f2fe;color:#075985;border-color:#7dd3fc;" data-pre-to-clm="${escapeHtml(row.id)}">→ Pasar a CLM</button>` : ''}</td>
+        ${cell(formatCode(row))}${cell(row.application_date)}${cell(row.first_name)}${cell(row.second_name)}${cell(row.last_name)}${cell(row.second_last_name)}${cell(row.identity_number)}${cell(row.phone)}${cell(row.email)}${cell(row.home_department)}${cell(row.home_municipality)}${cell(row.training_type)}${cell(row.specialty_course)}${cell(row.modality)}${cell(row.shift_name)}<td><span class="pre-state${row.status === 'ANULADA' || row.status === 'NO_CONTINUA' ? ' cancelled' : ''}">${escapeHtml(statusLabel(row.status))}</span></td>${cell(pending)}${cell(row.observations)}${cell(row.birth_date)}${cell(row.nationality)}${cell(row.sex)}${cell(row.marital_status)}${cell(row.academic_level)}${cell(row.community_neighborhood)}${cell(row.residence_area)}${cell(row.address)}${cell(row.disability_condition)}${cell(row.emergency_contact_name)}${cell(row.emergency_contact_relationship)}${cell(row.emergency_contact_phone)}${cell(row.emergency_contact_address)}${cell(row.class_group)}${cell(row.tentative_start_date)}${cell(row.preferred_schedule)}${cell(row.campus_classroom)}${cell(row.enrollment_channel)}${cell(row.attending_staff_name)}${cell(row.followup_contact_phone)}${cell(hasDocGroup(docs, 'cedula') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'diploma') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'photo') ? 'SÍ' : 'NO')}${cell(hasDocGroup(docs, 'other') ? 'SÍ' : 'NO')}${cell(dateTime(row.cancelled_at))}${cell(row.cancellation_reason)}${cell(row.cancelled_by_name || row.cancelled_by)}${cell(prior)}<td class="pre-row-actions"><button type="button" class="pre-row-action" data-pre-load="${escapeHtml(row.id)}">Cargar ficha</button><button type="button" class="pre-row-action" data-pre-print="${escapeHtml(row.id)}">Imprimir</button><button type="button" class="pre-row-action" style="background:#ccfbf1;color:#115e59;border-color:#5eead4;" data-pre-print-ficha="${escapeHtml(row.id)}">Ficha Matrícula</button>${canConfirm ? `<button type="button" class="pre-row-action" style="background:#dcfce7;color:#166534;border-color:#86efac;" data-pre-confirm="${escapeHtml(row.id)}">✓ Confirmar</button>` : ''}${canTransfer ? `<button type="button" class="pre-row-action" style="background:#e0f2fe;color:#075985;border-color:#7dd3fc;" data-pre-to-clm="${escapeHtml(row.id)}">→ Pasar a CLM</button>` : ''}</td>
       </tr>`;
     }).join('');
     body.querySelectorAll('[data-pre-load]').forEach(button => button.addEventListener('click', () => {
@@ -1052,6 +1052,22 @@
         return;
       }
       populate(row);
+      applyEnrollmentSheetPrintMode(false);
+      if (byId('preRegistryModal')) byId('preRegistryModal').hidden = true;
+      window.setTimeout(() => window.print(), 120);
+    }));
+    body.querySelectorAll('[data-pre-print-ficha]').forEach(button => button.addEventListener('click', () => {
+      const row = state.rows.find(item => item.id === button.dataset.prePrintFicha);
+      if (!row) return;
+      if (!isTechnicalCareerRecord(row.specialty_course, row.training_type)) {
+        return feedback('La Ficha de Matrícula desde Prematrícula aplica únicamente a Carreras Técnicas.', 'error');
+      }
+      if (document.body.dataset.preView) {
+        window.location.href = `prematriculas.html?cargar=${encodeURIComponent(row.id)}&imprimir_ficha=1`;
+        return;
+      }
+      populate(row);
+      applyEnrollmentSheetPrintMode(true);
       if (byId('preRegistryModal')) byId('preRegistryModal').hidden = true;
       window.setTimeout(() => window.print(), 120);
     }));
@@ -1445,6 +1461,10 @@
         if (found) {
           populate(found);
           if (params.get('imprimir') === '1') {
+            applyEnrollmentSheetPrintMode(false);
+            window.setTimeout(() => window.print(), 180);
+          } else if (params.get('imprimir_ficha') === '1' && isTechnicalCareerRecord(found.specialty_course, found.training_type)) {
+            applyEnrollmentSheetPrintMode(true);
             window.setTimeout(() => window.print(), 180);
           }
         }
@@ -1594,7 +1614,43 @@
     byId('preCloseAuditDetail')?.addEventListener('click', () => { byId('preAuditDetailModal').hidden = true; });
     byId('preAuditDetailModal')?.addEventListener('click', e => { if (e.target === byId('preAuditDetailModal')) byId('preAuditDetailModal').hidden = true; });
 
+    function isTechnicalCareerRecord(courseName, trainingType) {
+      const course = clean(courseName).toUpperCase();
+      const tType = clean(trainingType).toUpperCase();
+      if (!course) return false;
+      if (tType === 'TECNICO GENERAL' || tType === 'TECNICO ESPECIALISTA') return true;
+      return Boolean(inferTrainingType(course) || inferSector(course));
+    }
+
+    function applyEnrollmentSheetPrintMode(active) {
+      const titleEl = byId('preSheetMainTitle');
+      const dateLabelEl = byId('preMetaDateLabel');
+      const codeLabelEl = byId('preMetaCodeLabel');
+      const obsLabelEl = byId('preObsSectionLabel');
+      const sigLabelEl = byId('preStaffSignatureLabel');
+      const bannerEl = byId('preCourseBanner');
+      if (active) {
+        if (titleEl) titleEl.innerHTML = `FICHA DE MATRÍCULA <span id="prePrintYear">${yearNow()}</span>`;
+        if (dateLabelEl) dateLabelEl.textContent = 'FECHA DE MATRÍCULA';
+        if (codeLabelEl) codeLabelEl.textContent = 'N.° MATRÍCULA';
+        if (obsLabelEl) obsLabelEl.textContent = 'V. OBSERVACIONES / INFORMACIÓN ADICIONAL:';
+        if (sigLabelEl) sigLabelEl.textContent = 'FIRMA Y SELLO DEL RESPONSABLE DE MATRÍCULA';
+        if (bannerEl) {
+          const career = clean(byId('specialty_course')?.value).toUpperCase();
+          bannerEl.textContent = career ? `CARRERA TÉCNICA: ${career}` : 'CARRERA TÉCNICA';
+        }
+      } else {
+        if (titleEl) titleEl.innerHTML = `FICHA PRE-MATRÍCULA <span id="prePrintYear">${yearNow()}</span>`;
+        if (dateLabelEl) dateLabelEl.textContent = 'FECHA DE PRE-MATRÍCULA';
+        if (codeLabelEl) codeLabelEl.textContent = 'N.° PRE-MATRÍCULA';
+        if (obsLabelEl) obsLabelEl.textContent = 'V. OBSERVACIONES / INFORMACIÓN ADICIONAL (Pre-Matrícula Provisional):';
+        if (sigLabelEl) sigLabelEl.textContent = 'FIRMA Y SELLO DEL RESPONSABLE DE PRE-MATRÍCULA';
+        syncPrintMirrors();
+      }
+    }
+
     byId('prePrint')?.addEventListener('click', async () => {
+      applyEnrollmentSheetPrintMode(false);
       // Si es una pre-matrícula nueva sin guardar, guardarla primero automáticamente en su registro
       if (!state.current) {
         if (!canRegister()) return feedback('Su rol no permite crear pre-matrículas.', 'error');
@@ -1613,6 +1669,36 @@
       }
       syncPrintMirrors();
       window.setTimeout(() => window.print(), 120);
+    });
+
+    byId('prePrintEnrollmentSheet')?.addEventListener('click', async () => {
+      const courseName = byId('specialty_course')?.value || '';
+      const trainingType = byId('training_type')?.value || '';
+      if (!isTechnicalCareerRecord(courseName, trainingType)) {
+        return feedback('Seleccione una Carrera Técnica en Especialidad / Curso para imprimir la Ficha de Matrícula.', 'error');
+      }
+      if (!state.current) {
+        if (!canRegister()) return feedback('Su rol no permite crear pre-matrículas.', 'error');
+        if (byId('preForm') && !byId('preForm').reportValidity()) return;
+        const printBtn = byId('prePrintEnrollmentSheet');
+        if (printBtn) printBtn.disabled = true;
+        try {
+          const payload = collectForm();
+          await afterWrite(await createRecord(payload), 'Pre-matrícula guardada para Ficha de Matrícula');
+        } catch (error) {
+          feedback(`No se pudo guardar antes de imprimir: ${error.message || error}`, 'error');
+          if (printBtn) printBtn.disabled = false;
+          return;
+        }
+        if (printBtn) printBtn.disabled = false;
+      }
+      syncPrintMirrors();
+      applyEnrollmentSheetPrintMode(true);
+      window.setTimeout(() => window.print(), 120);
+    });
+
+    window.addEventListener('afterprint', () => {
+      applyEnrollmentSheetPrintMode(false);
     });
     window.addEventListener('beforeprint', () => {
       syncPrintMirrors();

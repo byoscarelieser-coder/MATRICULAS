@@ -808,9 +808,11 @@
           { value: 'VESPERTINO', label: 'VESPERTINO', meta: '1:00 pm - 5:00 pm · 25/01/2027' },
           { value: 'SÁBADO (MATUTINO)', label: 'SÁBADO (MATUTINO)', meta: '8:00 am - 12:00 pm · 30/01/2027' },
           { value: 'SÁBADO (VESPERTINO)', label: 'SÁBADO (VESPERTINO)', meta: '1:00 pm - 5:00 pm · 30/01/2027' },
+          { value: 'SÁBADO (8:00 AM - 4:00 PM)', label: 'SÁBADO (8:00 AM - 4:00 PM)', meta: '8:00 am - 4:00 pm · 30/01/2027' },
           { value: 'SÁBADO (TODO EL DÍA)', label: 'SÁBADO (TODO EL DÍA)', meta: '8:00 am - 5:00 pm · 30/01/2027' },
           { value: 'DOMINGO (MATUTINO)', label: 'DOMINGO (MATUTINO)', meta: '8:00 am - 12:00 pm · 31/01/2027' },
           { value: 'DOMINGO (VESPERTINO)', label: 'DOMINGO (VESPERTINO)', meta: '1:00 pm - 5:00 pm · 31/01/2027' },
+          { value: 'DOMINGO (8:00 AM - 4:00 PM)', label: 'DOMINGO (8:00 AM - 4:00 PM)', meta: '8:00 am - 4:00 pm · 31/01/2027' },
           { value: 'DOMINGO (TODO EL DÍA)', label: 'DOMINGO (TODO EL DÍA)', meta: '8:00 am - 5:00 pm · 31/01/2027' },
           ...(sector === 'ARTE Y CULTURA'
             ? [{ value: 'SÁBADO Y DOMINGO', label: 'SÁBADO Y DOMINGO', meta: 'Oferta de fin de semana · Arte y Cultura' }]
@@ -835,6 +837,7 @@
         { value: '', label: '— En blanco —', isBlank: true },
         '8:00 am - 12:00 pm',
         '1:00 pm - 5:00 pm',
+        '8:00 am - 4:00 pm',
         '8:00 am - 5:00 pm',
       ],
       scholarship_type: () => [
