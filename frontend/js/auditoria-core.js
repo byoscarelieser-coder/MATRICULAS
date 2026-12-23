@@ -349,9 +349,9 @@
       const table = panel?.querySelector('table');
       if (!table) return;
       const html = `
-        <html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head>
-        <body style="font-family:Arial,sans-serif;">
-          <h3>CLM ${window.CLMYear?.academicYear() || 2027} — ${escapeHtml(state.activeTab.toUpperCase())}</h3>
+        <html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>th,td{text-align:center;vertical-align:middle;}</style></head>
+        <body style="font-family:Arial,sans-serif;text-align:center;">
+          <h3 style="text-align:center;">CLM ${window.CLMYear?.academicYear() || 2027} — ${escapeHtml(state.activeTab.toUpperCase())}</h3>
           ${table.outerHTML}
         </body></html>
       `;
@@ -923,8 +923,8 @@
         }
 
         const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const td = v => `<td style="border:1px solid #cbd5e1;padding:4px 6px;">${esc(v || '—')}</td>`;
-        const th = v => `<th style="background:#15578c;color:#fff;border:1px solid #0c355d;padding:5px 7px;">${esc(v)}</th>`;
+        const td = v => `<td style="border:1px solid #cbd5e1;padding:4px 6px;text-align:center;">${esc(v || '—')}</td>`;
+        const th = v => `<th style="background:#15578c;color:#fff;border:1px solid #0c355d;padding:5px 7px;text-align:center;">${esc(v)}</th>`;
 
         const clmRowsHtml = clm.map(r => `<tr>${
           td(formatEnrollmentCode(r.enrollment_number)) +
@@ -953,10 +953,10 @@
         }</tr>`).join('') || '<tr><td colspan="10">Sin prematrículas registradas.</td></tr>';
 
         const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
-        const html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body style="font-family:Arial,sans-serif;font-size:11px;">` +
-          `<h3>RESPALDO DE CIERRE — MATRÍCULAS CLM 2027 (${clm.length} registros)</h3>` +
+        const html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>th,td{text-align:center;vertical-align:middle;}</style></head><body style="font-family:Arial,sans-serif;font-size:11px;text-align:center;">` +
+          `<h3 style="text-align:center;">RESPALDO DE CIERRE — MATRÍCULAS CLM 2027 (${clm.length} registros)</h3>` +
           `<table><tr>${['N.°','FECHA','PROTAGONISTA','CÉDULA','TELÉFONO','SECTOR','CURSO','TURNO','ESTADO','RESPONSABLE'].map(th).join('')}</tr>${clmRowsHtml}</table>` +
-          `<br><h3>RESPALDO DE CIERRE — PREMATRÍCULA TÉCNICA 2027 (${pre.length} registros)</h3>` +
+          `<br><h3 style="text-align:center;">RESPALDO DE CIERRE — PREMATRÍCULA TÉCNICA 2027 (${pre.length} registros)</h3>` +
           `<table><tr>${['CÓDIGO','FECHA','ASPIRANTE','CÉDULA','TELÉFONO','SECTOR','CARRERA','TURNO','ESTADO','RESPONSABLE'].map(th).join('')}</tr>${preRowsHtml}</table>` +
           `</body></html>`;
 

@@ -515,7 +515,7 @@
               const val = col.get(r);
               const style = col.key === 'codigo_clm'
                 ? 'mso-number-format:"\\@";border:1px solid #c5d0df;padding:5px 7px;text-align:center;font-weight:bold;'
-                : 'border:1px solid #c5d0df;padding:5px 7px;';
+                : 'border:1px solid #c5d0df;padding:5px 7px;text-align:center;';
               return `<td style="${style}">${escapeHtml(val)}</td>`;
             }).join('');
             return `<tr>${tds}</tr>`;
@@ -524,11 +524,11 @@
 
       const html = `
         <html xmlns:x="urn:schemas-microsoft-com:office:excel">
-        <head><meta charset="UTF-8"></head>
-        <body style="font-family:Arial,sans-serif;font-size:11px;">
+        <head><meta charset="UTF-8"><style>th,td{text-align:center;vertical-align:middle;}</style></head>
+        <body style="font-family:Arial,sans-serif;font-size:11px;text-align:center;">
           <table>
             <tr>
-              <td colspan="${OFFICIAL_COLUMNS.length}" style="background:#10243d;color:#ffffff;font-size:14px;font-weight:bold;padding:10px;text-align:left;">
+              <td colspan="${OFFICIAL_COLUMNS.length}" style="background:#10243d;color:#ffffff;font-size:14px;font-weight:bold;padding:10px;text-align:center;">
                 MATRÍCULAS CLM ${window.CLMYear?.academicYear() || 2027} — BASE DE DATOS DE ESTUDIANTES (56 COLUMNAS OFICIALES) · Emitido: ${escapeHtml(formatDateTimeEs(new Date().toISOString()))}
               </td>
             </tr>
@@ -808,7 +808,7 @@
             margin: { top: margin + 19, left: margin, right: margin, bottom: margin + 6 },
             tableWidth: 'auto',
             theme: 'grid',
-            styles: { font: 'helvetica', fontSize: state.viewMode === 'compact' ? 7.5 : 6.5, cellPadding: 1.2, overflow: 'linebreak', valign: 'top', lineColor: [148, 163, 184], lineWidth: 0.1, textColor: [15, 23, 42] },
+            styles: { font: 'helvetica', fontSize: state.viewMode === 'compact' ? 7.5 : 6.5, cellPadding: 1.2, overflow: 'linebreak', halign: 'center', valign: 'middle', lineColor: [148, 163, 184], lineWidth: 0.1, textColor: [15, 23, 42] },
             headStyles: { fillColor: NAVY, textColor: 255, fontStyle: 'bold', halign: 'center', valign: 'middle', fontSize: state.viewMode === 'compact' ? 7 : 6 },
             alternateRowStyles: { fillColor: [244, 247, 251] },
             columnStyles,

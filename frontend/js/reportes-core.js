@@ -771,19 +771,19 @@
       const districtSummaryHtml = districtData.list.length
         ? `
           <tr><td colspan="6"></td></tr>
-          <tr><td colspan="6" style="background:#1b365d;color:#ffffff;font-weight:bold;padding:6px 8px;">ALCANCE POR DISTRITO (MAYOR ALCANCE: ${escapeHtml(districtData.list[0].district)} — ${districtData.list[0].count} matrículas)</td></tr>
+          <tr><td colspan="6" style="background:#1b365d;color:#ffffff;font-weight:bold;padding:6px 8px;text-align:center;">ALCANCE POR DISTRITO (MAYOR ALCANCE: ${escapeHtml(districtData.list[0].district)} — ${districtData.list[0].count} matrículas)</td></tr>
           <tr>
-            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:left;">POSICIÓN</th>
-            <th colspan="2" style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:left;">DISTRITO</th>
-            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:right;">MATRÍCULAS</th>
-            <th colspan="2" style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:right;">% ALCANCE</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:center;">POSICIÓN</th>
+            <th colspan="2" style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:center;">DISTRITO</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:center;">MATRÍCULAS</th>
+            <th colspan="2" style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 8px;text-align:center;">% ALCANCE</th>
           </tr>
           ${districtData.list.map((d, idx) => `
             <tr>
-              <td style="border:1px solid #b8c4d4;padding:4px 8px;">${idx + 1}</td>
-              <td colspan="2" style="border:1px solid #b8c4d4;padding:4px 8px;font-weight:${idx === 0 ? 'bold' : 'normal'};">${escapeHtml(d.district)}</td>
-              <td style="border:1px solid #b8c4d4;padding:4px 8px;text-align:right;">${d.count}</td>
-              <td colspan="2" style="border:1px solid #b8c4d4;padding:4px 8px;text-align:right;">${escapeHtml(formatPercentEs(d.count, districtData.identifiedTotal))}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 8px;text-align:center;">${idx + 1}</td>
+              <td colspan="2" style="border:1px solid #b8c4d4;padding:4px 8px;text-align:center;font-weight:${idx === 0 ? 'bold' : 'normal'};">${escapeHtml(d.district)}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 8px;text-align:center;">${d.count}</td>
+              <td colspan="2" style="border:1px solid #b8c4d4;padding:4px 8px;text-align:center;">${escapeHtml(formatPercentEs(d.count, districtData.identifiedTotal))}</td>
             </tr>
           `).join('')}
         `
@@ -791,12 +791,12 @@
 
       const bodyRowsHtml = rows.map(r => `
         <tr>
-          <td style="border:1px solid #b8c4d4;padding:5px 8px;">${escapeHtml(r.indicador || r.sectorLabel)}</td>
-          <td style="border:1px solid #b8c4d4;padding:5px 8px;">${escapeHtml(r.course)}</td>
-          <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:right;">${r.metaBase}</td>
-          <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:right;font-weight:${r.enrolled > 0 ? 'bold' : 'normal'};">${r.enrolled}</td>
-          <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:right;">${r.available}</td>
-          <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:right;">${escapeHtml(formatPercentEs(r.enrolled, r.metaBase))}</td>
+          <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:center;">${escapeHtml(r.indicador || r.sectorLabel)}</td>
+          <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:center;">${escapeHtml(r.course)}</td>
+          <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:center;">${r.metaBase}</td>
+          <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:center;font-weight:${r.enrolled > 0 ? 'bold' : 'normal'};">${r.enrolled}</td>
+          <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:center;">${r.available}</td>
+          <td style="border:1px solid #b8c4d4;padding:5px 8px;text-align:center;">${escapeHtml(formatPercentEs(r.enrolled, r.metaBase))}</td>
         </tr>
       `).join('');
 
@@ -806,30 +806,30 @@
           const fullName = [item.first_name, item.second_name, item.last_name, item.second_last_name].filter(Boolean).join(' ');
           return `
             <tr>
-              <td style="border:1px solid #b8c4d4;padding:4px 6px;mso-number-format:'\\@';">${escapeHtml(formatEnrollmentNumber(item.enrollment_number))}</td>
-              <td style="border:1px solid #b8c4d4;padding:4px 6px;">${escapeHtml(formatDateEs(item.enrollment_date))}</td>
-              <td style="border:1px solid #b8c4d4;padding:4px 6px;">${escapeHtml(fullName)}</td>
-              <td style="border:1px solid #b8c4d4;padding:4px 6px;mso-number-format:'\\@';">${escapeHtml(item.identity_number || '')}</td>
-              <td style="border:1px solid #b8c4d4;padding:4px 6px;">${escapeHtml(formatSectorLabel(normalizeOfficialSectorKey(item.sector_name)))}</td>
-              <td style="border:1px solid #b8c4d4;padding:4px 6px;">${escapeHtml((item.specialty_course || '').toUpperCase())}</td>
-              <td style="border:1px solid #b8c4d4;padding:4px 6px;">${escapeHtml(getReportShiftLabel(item))}</td>
-              <td style="border:1px solid #b8c4d4;padding:4px 6px;">${escapeHtml(item.attending_staff_name || item.registered_by_email || '')}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 6px;text-align:center;mso-number-format:'\\@';">${escapeHtml(formatEnrollmentNumber(item.enrollment_number))}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 6px;text-align:center;">${escapeHtml(formatDateEs(item.enrollment_date))}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 6px;text-align:center;">${escapeHtml(fullName)}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 6px;text-align:center;mso-number-format:'\\@';">${escapeHtml(item.identity_number || '')}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 6px;text-align:center;">${escapeHtml(formatSectorLabel(normalizeOfficialSectorKey(item.sector_name)))}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 6px;text-align:center;">${escapeHtml((item.specialty_course || '').toUpperCase())}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 6px;text-align:center;">${escapeHtml(getReportShiftLabel(item))}</td>
+              <td style="border:1px solid #b8c4d4;padding:4px 6px;text-align:center;">${escapeHtml(item.attending_staff_name || item.registered_by_email || '')}</td>
             </tr>
           `;
         }).join('');
 
         detailHtml = `
           <tr><td colspan="6"></td></tr>
-          <tr><td colspan="8" style="background:#223b5e;color:#ffffff;font-weight:bold;padding:6px 8px;">DETALLE DE MATRÍCULAS ACTIVAS</td></tr>
+          <tr><td colspan="8" style="background:#223b5e;color:#ffffff;font-weight:bold;padding:6px 8px;text-align:center;">DETALLE DE MATRÍCULAS ACTIVAS</td></tr>
           <tr>
-            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;">N.° MATRÍCULA</th>
-            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;">FECHA</th>
-            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;">PROTAGONISTA</th>
-            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;">IDENTIFICACIÓN</th>
-            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;">SECTOR</th>
-            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;">CURSO</th>
-            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;">TURNO</th>
-            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;">MATRICULADOR</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;text-align:center;">N.° MATRÍCULA</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;text-align:center;">FECHA</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;text-align:center;">PROTAGONISTA</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;text-align:center;">IDENTIFICACIÓN</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;text-align:center;">SECTOR</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;text-align:center;">CURSO</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;text-align:center;">TURNO</th>
+            <th style="background:#eef2f8;border:1px solid #b8c4d4;padding:5px 6px;text-align:center;">MATRICULADOR</th>
           </tr>
           ${detailRows}
         `;
@@ -848,7 +848,7 @@
             </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook>
           </xml><![endif]-->
         </head>
-        <body style="font-family:Arial,sans-serif;font-size:11pt;">
+        <body style="font-family:Arial,sans-serif;font-size:11pt;text-align:center;">
           <table cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%;">
             <tr>
               <td colspan="6" style="background:#36537c;color:#ffffff;font-size:15pt;font-weight:bold;text-align:center;padding:10px;">
@@ -877,26 +877,26 @@
             </tr>
             <tr><td colspan="6"></td></tr>
             <tr>
-              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:left;">INDICADOR</th>
-              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:left;">CURSO</th>
-              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:right;">META BASE</th>
-              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:right;">MATRÍCULAS</th>
-              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:right;">DISPONIBLES</th>
-              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:right;">% AVANCE</th>
+              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:center;">INDICADOR</th>
+              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:center;">CURSO</th>
+              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:center;">META BASE</th>
+              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:center;">MATRÍCULAS</th>
+              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:center;">DISPONIBLES</th>
+              <th style="background:#36537c;color:#ffffff;border:1px solid #2b466b;padding:7px 8px;text-align:center;">% AVANCE</th>
             </tr>
             ${bodyRowsHtml}
             <tr>
-              <td colspan="2" style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;font-weight:bold;">${escapeHtml(totalsLabel.textContent)}</td>
-              <td style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:right;font-weight:bold;">${totals.metaBase}</td>
-              <td style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:right;font-weight:bold;">${totals.enrolled}</td>
-              <td style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:right;font-weight:bold;">${totals.available}</td>
-              <td style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:right;font-weight:bold;">${escapeHtml(formatPercentEs(totals.enrolled, totals.metaBase))}</td>
+              <td colspan="2" style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:center;font-weight:bold;">${escapeHtml(totalsLabel.textContent)}</td>
+              <td style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:center;font-weight:bold;">${totals.metaBase}</td>
+              <td style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:center;font-weight:bold;">${totals.enrolled}</td>
+              <td style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:center;font-weight:bold;">${totals.available}</td>
+              <td style="background:#e9eff7;border:1px solid #9eb1c8;padding:7px 8px;text-align:center;font-weight:bold;">${escapeHtml(formatPercentEs(totals.enrolled, totals.metaBase))}</td>
             </tr>
             ${districtSummaryHtml}
             ${detailHtml}
             <tr><td colspan="6"></td></tr>
             <tr>
-              <td colspan="6" style="font-size:9pt;color:#475569;padding:4px 0;">
+              <td colspan="6" style="font-size:9pt;color:#475569;padding:4px 0;text-align:center;">
                 Generado por: ${escapeHtml(generatedBy)} · Fecha y hora: ${escapeHtml(generatedAt)}
               </td>
             </tr>

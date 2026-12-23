@@ -1184,13 +1184,13 @@
           `${Number(r.avance_pct || 0).toFixed(1).replace('.', ',')}%`,
           r.estado_cupo || 'DISPONIBLE',
         ];
-        return `<tr>${vals.map(v => `<td style="border:1px solid #c5d0df;padding:5px 7px;">${escapeHtml(v)}</td>`).join('')}</tr>`;
+        return `<tr>${vals.map(v => `<td style="border:1px solid #c5d0df;padding:5px 7px;text-align:center;">${escapeHtml(v)}</td>`).join('')}</tr>`;
       }).join('');
 
       const html = `
         <html xmlns:x="urn:schemas-microsoft-com:office:excel">
-        <head><meta charset="UTF-8"></head>
-        <body style="font-family:Arial,sans-serif;font-size:11px;">
+        <head><meta charset="UTF-8"><style>th,td{text-align:center;vertical-align:middle;}</style></head>
+        <body style="font-family:Arial,sans-serif;font-size:11px;text-align:center;">
           <table>
             <tr>${thHtml}</tr>
             ${trHtml}

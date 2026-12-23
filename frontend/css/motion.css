@@ -1733,6 +1733,48 @@ nav.app-topbar .clm-bell-btn {
 .clm-phone-toast.is-mission { border-color: rgba(16, 185, 129, .65); }
 .clm-phone-toast.is-mission .clm-pt-icon { background: #d1fae5; }
 
+/* ---------- Centrado global de datos mostrados, ingresados e impresos ---------- */
+table th,
+table td,
+.sheet-table th,
+.sheet-table td,
+.report-table th,
+.report-table td,
+.data-table th,
+.data-table td,
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]):not([type="color"]),
+select,
+textarea,
+.sheet-control,
+.sheet-obs-textarea,
+.form-control,
+.filter-input,
+.filter-select,
+.stat-card,
+.kpi-card,
+.metric-card {
+  text-align: center !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  text-align: center;
+}
+
+/* Mantener alineación vertical centrada en tablas */
+table th,
+table td {
+  vertical-align: middle;
+}
+
+/* Evitar desorden en el buscador/mensajes del chat flotante */
+.clm-wa-form input,
+.clm-wa-bubble p,
+.clm-chat-msg p,
+.clm-chat-recent {
+  text-align: left !important;
+}
+
 /* ---------- Accesibilidad e impresión ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
