@@ -3,6 +3,7 @@
   window.__PREMATRICULAS_TECH_CORE__ = true;
   const LOCAL_ROWS_KEY = 'technical_pre_enrollments_local_v1';
   const LOCAL_AUDIT_KEY = 'technical_pre_enrollment_audit_local_v1';
+  const TECH_OFFER_CATALOG_KEY = 'technical_career_offer_catalog_v1';
   const CHANNEL_NAME = 'technical_pre_enrollments_live_v1';
   const DEFAULT_CAMPUS = 'CENTRO CULTURAL Y POLITÉCNICO JOSÉ CORONEL URTECHO ¡NO VOLVERÁ EL PASADO!';
   const DEFAULT_PROVISIONAL_NOTE = 'IMPORTANTE: La pre-matrícula registra el interés del protagonista y constituye una reserva provisional de cupo. La matrícula definitiva está sujeta a disponibilidad, apertura del grupo y cumplimiento de los requisitos establecidos por el centro. El protagonista deberá presentarse en la fecha indicada para formalizar su matrícula; de no hacerlo, la reserva quedará sin efecto y el cupo podrá asignarse a otra persona. Conserve esta ficha en buen estado y preséntela como comprobante. En caso de pérdida o deterioro, solicite al centro la verificación de su registro.';
@@ -931,7 +932,378 @@
     }
   }
 
+  function buildDefaultTechOfferCatalog() {
+    const items = [];
+    for (const [sector, byType] of Object.entries(TECHNICAL_OFFER)) {
+      for (const [tipo, courses] of Object.entries(byType)) {
+        for (const curso of courses) {
+          items.push({
+            id: `${sector}__${tipo}__${curso}`.replace(/[^A-Z0-9]+/gi, '_').toUpperCase(),
+            tipo,
+            sector,
+            curso,
+            meta_matutino: 0,
+            meta_vespertino: 0,
+            meta_sabado: 0,
+            meta_domingo: 0,
+            turno: 'TODOS LOS TURNOS',
+            dias: 'SEGÚN TURNO',
+            fecha_inicio: 'SEGÚN TURNO',
+            horario: 'SEGÚN TURNO (MATUTINO, VESPERTINO, SÁBADO Y DOMINGO)',
+            ubicacion: '',
+          });
+        }
+      }
+    }
+    return items;
+  }
+
+  function loadTechOfferCatalog() {
+    const defaults = buildDefaultTechOfferCatalog();
+    try {
+      const saved = JSON.parse(localStorage.getItem(TECH_OFFER_CATALOG_KEY) || 'null');
+      if (!Array.isArray(saved) || !saved.length) return defaults;
+      const byKey = new Map();
+      defaults.forEach(item => byKey.set(normalizeUpper(item.curso), item));
+      saved.forEach(item => {
+        if (!item || !item.curso) return;
+        const key = normalizeUpper(item.curso);
+        const base = byKey.get(key) || {};
+        byKey.set(key, {
+          ...base,
+          ...item,
+          id: item.id || base.id || `CUSTOM_${key.replace(/[^A-Z0-9]+/g, '_')}`,
+          tipo: normalizeUpper(item.tipo || base.tipo || 'TÉCNICO GENERAL'),
+          sector: normalizeUpper(item.sector || base.sector || 'COMERCIO Y SERVICIO'),
+          curso: normalizeUpper(item.curso),
+          meta_matutino: Math.max(0, Number(item.meta_matutino) || 0),
+          meta_vespertino: Math.max(0, Number(item.meta_vespertino) || 0),
+          meta_sabado: Math.max(0, Number(item.meta_sabado) || 0),
+          meta_domingo: Math.max(0, Number(item.meta_domingo) || 0),
+        });
+      });
+      return [...byKey.values()];
+    } catch {
+      return defaults;
+    }
+  }
+
+  function saveTechOfferCatalog(items) {
+    try {
+      localStorage.setItem(TECH_OFFER_CATALOG_KEY, JSON.stringify(items || []));
+    } catch {}
+    return items || [];
+  }
+
+  function getTechOfferTotalMeta(item) {
+    return (Number(item?.meta_matutino) || 0)
+      + (Number(item?.meta_vespertino) || 0)
+      + (Number(item?.meta_sabado) || 0)
+      + (Number(item?.meta_domingo) || 0);
+  }
+
+  function renderTechOfferDashboard() {
+    const tbody = byId('preTechOfferTableBody');
+    if (!tbody) return;
+
+    const locList = byId('preClassroomLocationList');
+    if (locList && window.CLMCatalog?.CLASSROOM_LOCATIONS && !locList.children.length) {
+      locList.innerHTML = window.CLMCatalog.CLASSROOM_LOCATIONS
+        .map(loc => `<option value="${escapeHtml(loc)}"></option>`)
+        .join('');
+    }
+
+    const activeRows = state.rows.filter(row => row.status !== 'ANULADA' && row.status !== 'NO_CONTINUA');
+    const catalog = loadTechOfferCatalog();
+    const canManage = Boolean(state.permissions?.manageUsers || state.permissions?.registerPreEnrollments || state.profile?.role === 'superadministrador' || state.profile?.role === 'administrador');
+
+    const countByCareerAndShift = (career, shift) => activeRows.filter(row => {
+      if (normalize(row.specialty_course) !== normalize(career)) return false;
+      const sh = normalizeUpper(row.shift_name);
+      if (shift === 'SÁBADO') return sh === 'SABADO' || sh === 'SABATINO';
+      if (shift === 'DOMINGO') return sh === 'DOMINGO' || sh === 'DOMINICAL';
+      return sh === normalizeUpper(shift);
+    }).length;
+
+    const countByCareer = career => activeRows.filter(row => normalize(row.specialty_course) === normalize(career)).length;
+
+    const enriched = catalog.map(item => {
+      const mat = countByCareerAndShift(item.curso, 'MATUTINO');
+      const vesp = countByCareerAndShift(item.curso, 'VESPERTINO');
+      const sab = countByCareerAndShift(item.curso, 'SÁBADO');
+      const dom = countByCareerAndShift(item.curso, 'DOMINGO');
+      const enrolled = countByCareer(item.curso);
+      const totalMeta = getTechOfferTotalMeta(item);
+      const disponibles = totalMeta > 0 ? Math.max(0, totalMeta - enrolled) : 0;
+      const pct = totalMeta > 0 ? Math.round((enrolled / totalMeta) * 100) : 0;
+      let estado = 'DISPONIBLE';
+      if (totalMeta <= 0) estado = 'SIN META';
+      else if (disponibles <= 0) estado = 'META CUMPLIDA';
+      else if (disponibles <= 5 || pct >= 85) estado = 'ÚLTIMOS CUPOS';
+      return { ...item, counts: { mat, vesp, sab, dom }, enrolled, totalMeta, disponibles, pct, estado };
+    });
+
+    // Sector summary cards (2 sectores · 4 turnos)
+    const sectorStats = sectorName => {
+      const rowsSec = activeRows.filter(row => (row.technical_sector || inferSector(row.specialty_course)) === sectorName);
+      const itemsSec = enriched.filter(it => it.sector === sectorName);
+      const meta = itemsSec.reduce((s, it) => s + it.totalMeta, 0);
+      const men = rowsSec.filter(r => normalize(r.sex) === 'masculino').length;
+      const women = rowsSec.filter(r => normalize(r.sex) === 'femenino').length;
+      const shiftMap = {
+        MATUTINO: rowsSec.filter(r => normalizeUpper(r.shift_name) === 'MATUTINO').length,
+        VESPERTINO: rowsSec.filter(r => normalizeUpper(r.shift_name) === 'VESPERTINO').length,
+        'SÁBADO': rowsSec.filter(r => ['SABADO', 'SABATINO'].includes(normalizeUpper(r.shift_name))).length,
+        DOMINGO: rowsSec.filter(r => ['DOMINGO', 'DOMINICAL'].includes(normalizeUpper(r.shift_name))).length,
+      };
+      return { total: rowsSec.length, men, women, meta, avail: meta > 0 ? Math.max(0, meta - rowsSec.length) : 0, shiftMap };
+    };
+
+    const com = sectorStats('COMERCIO Y SERVICIO');
+    const ind = sectorStats('INDUSTRIA Y CONSTRUCCIÓN');
+    const totalAll = activeRows.length;
+    const menAll = activeRows.filter(r => normalize(r.sex) === 'masculino').length;
+    const womenAll = activeRows.filter(r => normalize(r.sex) === 'femenino').length;
+    const metaAll = com.meta + ind.meta;
+    const availAll = metaAll > 0 ? Math.max(0, metaAll - totalAll) : 0;
+
+    if (byId('preDashEnrollTotal')) byId('preDashEnrollTotal').textContent = String(totalAll);
+    if (byId('preDashEnrollMenTotal')) byId('preDashEnrollMenTotal').textContent = `${menAll} varones`;
+    if (byId('preDashEnrollWomenTotal')) byId('preDashEnrollWomenTotal').textContent = `${womenAll} mujeres`;
+    if (byId('preDashMetaTotalSub')) byId('preDashMetaTotalSub').textContent = `Meta: ${metaAll} · Disponibles: ${availAll}`;
+
+    if (byId('preDashEnrollComercio')) byId('preDashEnrollComercio').textContent = String(com.total);
+    if (byId('preDashEnrollMenComercio')) byId('preDashEnrollMenComercio').textContent = `${com.men} varones`;
+    if (byId('preDashEnrollWomenComercio')) byId('preDashEnrollWomenComercio').textContent = `${com.women} mujeres`;
+    if (byId('preDashMetaComercio')) byId('preDashMetaComercio').textContent = String(com.meta);
+    if (byId('preDashAvailComercio')) byId('preDashAvailComercio').textContent = String(com.avail);
+    if (byId('preDashShiftsComercio')) {
+      byId('preDashShiftsComercio').innerHTML = Object.entries(com.shiftMap)
+        .map(([k, v]) => `<span>${escapeHtml(k)}: <strong>${v}</strong></span>`).join(' ');
+    }
+
+    if (byId('preDashEnrollIndustria')) byId('preDashEnrollIndustria').textContent = String(ind.total);
+    if (byId('preDashEnrollMenIndustria')) byId('preDashEnrollMenIndustria').textContent = `${ind.men} varones`;
+    if (byId('preDashEnrollWomenIndustria')) byId('preDashEnrollWomenIndustria').textContent = `${ind.women} mujeres`;
+    if (byId('preDashMetaIndustria')) byId('preDashMetaIndustria').textContent = String(ind.meta);
+    if (byId('preDashAvailIndustria')) byId('preDashAvailIndustria').textContent = String(ind.avail);
+    if (byId('preDashShiftsIndustria')) {
+      byId('preDashShiftsIndustria').innerHTML = Object.entries(ind.shiftMap)
+        .map(([k, v]) => `<span>${escapeHtml(k)}: <strong>${v}</strong></span>`).join(' ');
+    }
+
+    // Apply filters
+    const term = normalize(byId('preDashSearch')?.value || '');
+    const fType = byId('preDashTypeFilter')?.value || '';
+    const fSector = byId('preDashSectorFilter')?.value || '';
+    const fTurno = byId('preDashTurnoFilter')?.value || '';
+    const fEstado = byId('preDashEstadoFilter')?.value || '';
+
+    const filtered = enriched.filter(item => {
+      if (fType && item.tipo !== fType) return false;
+      if (fSector && item.sector !== fSector) return false;
+      if (fEstado && item.estado !== fEstado) return false;
+      if (fTurno) {
+        const metaKey = { MATUTINO: 'meta_matutino', VESPERTINO: 'meta_vespertino', 'SÁBADO': 'meta_sabado', DOMINGO: 'meta_domingo' }[fTurno];
+        const countKey = { MATUTINO: 'mat', VESPERTINO: 'vesp', 'SÁBADO': 'sab', DOMINGO: 'dom' }[fTurno];
+        const matchesTurno = normalizeUpper(item.turno) === normalizeUpper(fTurno)
+          || (metaKey && item[metaKey] > 0)
+          || (countKey && item.counts[countKey] > 0);
+        if (!matchesTurno) return false;
+      }
+      if (term) {
+        const hay = normalize(`${item.tipo} ${item.sector} ${item.curso} ${item.turno} ${item.dias} ${item.horario} ${item.ubicacion}`);
+        if (!hay.includes(term)) return false;
+      }
+      return true;
+    });
+
+    const sumMeta = filtered.reduce((s, it) => s + it.totalMeta, 0);
+    const sumEnrolled = filtered.reduce((s, it) => s + it.enrolled, 0);
+    const sumAvail = filtered.reduce((s, it) => s + it.disponibles, 0);
+    if (byId('preDashCountPill')) byId('preDashCountPill').textContent = `${filtered.length} carrera(s)`;
+    if (byId('preDashSummaryInline')) byId('preDashSummaryInline').textContent = `Meta total: ${sumMeta} · Pre-matrículas: ${sumEnrolled} · Disponibles: ${sumAvail}`;
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="18" class="empty-cell">No hay carreras técnicas que coincidan con los filtros aplicados.</td></tr>';
+      return;
+    }
+
+    const updateInlineField = (careerId, patch) => {
+      const updated = loadTechOfferCatalog().map(it => it.id === careerId ? { ...it, ...patch } : it);
+      saveTechOfferCatalog(updated);
+      renderTechOfferDashboard();
+    };
+
+    tbody.innerHTML = '';
+    for (const row of filtered) {
+      const tr = document.createElement('tr');
+
+      const tdAct = document.createElement('td');
+      tdAct.className = 'no-print';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'pre-row-action';
+      editBtn.textContent = canManage ? '✏️ Editar' : 'Ver';
+      editBtn.addEventListener('click', () => openPreCareerEditor(row));
+      tdAct.append(editBtn);
+      tr.append(tdAct);
+
+      const addTd = (text, cls = '') => {
+        const td = document.createElement('td');
+        if (cls) td.className = cls;
+        td.textContent = text;
+        tr.append(td);
+        return td;
+      };
+
+      addTd(row.tipo);
+      addTd(row.sector);
+      addTd(row.curso, 'course-name-cell');
+
+      const shiftMetaFields = [
+        ['meta_matutino', row.counts.mat],
+        ['meta_vespertino', row.counts.vesp],
+        ['meta_sabado', row.counts.sab],
+        ['meta_domingo', row.counts.dom],
+      ];
+
+      for (const [fieldKey, enrolledCount] of shiftMetaFields) {
+        const td = document.createElement('td');
+        td.className = 'num-col';
+        if (canManage) {
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.min = '0';
+          inp.step = '1';
+          inp.className = 'shift-meta-inline';
+          inp.value = String(row[fieldKey] || 0);
+          inp.title = 'Meta del turno (Enter o salir guarda)';
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+          inp.addEventListener('change', () => {
+            const val = Math.max(0, parseInt(inp.value, 10) || 0);
+            inp.value = String(val);
+            if (val !== (row[fieldKey] || 0)) updateInlineField(row.id, { [fieldKey]: val });
+          });
+          td.append(inp);
+        } else {
+          const strong = document.createElement('strong');
+          strong.textContent = String(row[fieldKey] || 0);
+          td.append(strong);
+        }
+        const sub = document.createElement('span');
+        sub.className = 'shift-cell-sub';
+        sub.textContent = `${enrolledCount} insc.`;
+        td.append(sub);
+        tr.append(td);
+      }
+
+      addTd(String(row.totalMeta), 'num-col total-becas-cell');
+      addTd(row.turno || 'TODOS LOS TURNOS');
+      addTd(row.dias || 'SEGÚN TURNO');
+      addTd(row.fecha_inicio || 'SEGÚN TURNO');
+      addTd(row.horario || 'SEGÚN TURNO');
+
+      const tdLoc = document.createElement('td');
+      if (canManage) {
+        const locInp = document.createElement('input');
+        locInp.type = 'text';
+        locInp.setAttribute('list', 'preClassroomLocationList');
+        locInp.className = 'shift-meta-inline';
+        locInp.style.width = '200px';
+        locInp.style.textAlign = 'center';
+        locInp.placeholder = 'Aula / taller…';
+        locInp.value = row.ubicacion || '';
+        locInp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); locInp.blur(); } });
+        locInp.addEventListener('change', () => {
+          const next = String(locInp.value || '').trim().toUpperCase();
+          locInp.value = next;
+          if (next !== (row.ubicacion || '')) updateInlineField(row.id, { ubicacion: next });
+        });
+        tdLoc.append(locInp);
+      } else {
+        tdLoc.textContent = row.ubicacion || '—';
+      }
+      tr.append(tdLoc);
+
+      addTd(String(row.enrolled), 'num-col');
+      addTd(row.totalMeta > 0 ? String(row.disponibles) : '—', 'num-col');
+      addTd(row.totalMeta > 0 ? `${row.pct}%` : '—', 'num-col');
+
+      const tdEst = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `pre-state${row.estado === 'META CUMPLIDA' ? ' cancelled' : ''}`;
+      badge.textContent = row.estado;
+      tdEst.append(badge);
+      tr.append(tdEst);
+
+      tbody.append(tr);
+    }
+
+    const totalTr = document.createElement('tr');
+    totalTr.className = 'pre-dashboard-total';
+    const sumMat = filtered.reduce((s, r) => s + (r.meta_matutino || 0), 0);
+    const sumVesp = filtered.reduce((s, r) => s + (r.meta_vespertino || 0), 0);
+    const sumSab = filtered.reduce((s, r) => s + (r.meta_sabado || 0), 0);
+    const sumDom = filtered.reduce((s, r) => s + (r.meta_domingo || 0), 0);
+    const totalPct = sumMeta > 0 ? `${Math.round((sumEnrolled / sumMeta) * 100)}%` : '—';
+    totalTr.innerHTML = `<th class="no-print">—</th><th colspan="3">TOTAL GENERAL (${filtered.length} CARRERAS)</th><th>${sumMat}</th><th>${sumVesp}</th><th>${sumSab}</th><th>${sumDom}</th><th>${sumMeta}</th><th colspan="5">—</th><th>${sumEnrolled}</th><th>${sumAvail}</th><th>${totalPct}</th><th>—</th>`;
+    tbody.append(totalTr);
+  }
+
+  function openPreCareerEditor(item = null) {
+    const modal = byId('preCareerEditorModal');
+    if (!modal) return;
+    byId('preCareerEditorTitle').textContent = item ? `Editar carrera: ${item.curso}` : 'Agregar carrera técnica';
+    byId('preEditCareerId').value = item?.id || '';
+    byId('preEditTipo').value = item?.tipo || 'TÉCNICO GENERAL';
+    byId('preEditSector').value = item?.sector || 'COMERCIO Y SERVICIO';
+    byId('preEditCarrera').value = item?.curso || '';
+    byId('preEditMetaMatutino').value = String(item?.meta_matutino || 0);
+    byId('preEditMetaVespertino').value = String(item?.meta_vespertino || 0);
+    byId('preEditMetaSabado').value = String(item?.meta_sabado || 0);
+    byId('preEditMetaDomingo').value = String(item?.meta_domingo || 0);
+    byId('preEditTurno').value = item?.turno || 'TODOS LOS TURNOS';
+    byId('preEditDias').value = item?.dias || 'SEGÚN TURNO';
+    byId('preEditFechaInicio').value = item?.fecha_inicio || 'SEGÚN TURNO';
+    byId('preEditHorario').value = item?.horario || 'SEGÚN TURNO (MATUTINO, VESPERTINO, SÁBADO Y DOMINGO)';
+    byId('preEditUbicacion').value = item?.ubicacion || '';
+    const updatePreview = () => {
+      const total = ['preEditMetaMatutino', 'preEditMetaVespertino', 'preEditMetaSabado', 'preEditMetaDomingo']
+        .reduce((s, id) => s + Math.max(0, parseInt(byId(id)?.value, 10) || 0), 0);
+      if (byId('preEditTotalMetaPreview')) byId('preEditTotalMetaPreview').textContent = String(total);
+    };
+    updatePreview();
+    ['preEditMetaMatutino', 'preEditMetaVespertino', 'preEditMetaSabado', 'preEditMetaDomingo'].forEach(id => {
+      if (byId(id)) byId(id).oninput = updatePreview;
+    });
+    modal.hidden = false;
+  }
+
+  function exportTechOfferCsv() {
+    const activeRows = state.rows.filter(row => row.status !== 'ANULADA' && row.status !== 'NO_CONTINUA');
+    const catalog = loadTechOfferCatalog();
+    const headers = ['TIPO', 'SECTOR', 'CARRERA TÉCNICA', 'META MATUTINO', 'META VESPERTINO', 'META SÁBADO', 'META DOMINGO', 'META TOTAL', 'TURNO PRINCIPAL', 'DÍAS', 'FECHA INICIO', 'HORARIO', 'UBICACIÓN', 'PRE-MATRÍCULAS', 'DISPONIBLES'];
+    const lines = catalog.map(it => {
+      const enrolled = activeRows.filter(r => normalize(r.specialty_course) === normalize(it.curso)).length;
+      const meta = getTechOfferTotalMeta(it);
+      const avail = meta > 0 ? Math.max(0, meta - enrolled) : 0;
+      return [it.tipo, it.sector, it.curso, it.meta_matutino, it.meta_vespertino, it.meta_sabado, it.meta_domingo, meta, it.turno, it.dias, it.fecha_inicio, it.horario, it.ubicacion, enrolled, avail];
+    });
+    const csv = '\ufeff' + [headers, ...lines].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `DASHBOARD_CARRERAS_TECNICAS_${yearNow()}_${localDate()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function renderDashboard() {
+    renderTechOfferDashboard();
     const kpiContainer = byId('preDashboardKpis');
     if (!kpiContainer) return;
     const activeRows = state.rows.filter(row => row.status !== 'ANULADA' && row.status !== 'NO_CONTINUA');
@@ -1580,6 +1952,47 @@
       if (event.target === byId('preDashboardModal')) byId('preDashboardModal').hidden = true;
     });
     byId('preDashboardRefresh')?.addEventListener('click', () => loadRows().catch(error => feedback(`No se pudo actualizar el dashboard: ${error.message || error}`, 'error')));
+    byId('btnPreDashRefresh')?.addEventListener('click', () => loadRows().catch(error => feedback(`No se pudo actualizar el dashboard: ${error.message || error}`, 'error')));
+    byId('btnPreAddCareer')?.addEventListener('click', () => openPreCareerEditor(null));
+    byId('btnPreExportTechExcel')?.addEventListener('click', exportTechOfferCsv);
+    byId('btnPrePrintTechDash')?.addEventListener('click', () => window.print());
+    ['preDashSearch', 'preDashTypeFilter', 'preDashSectorFilter', 'preDashTurnoFilter', 'preDashEstadoFilter'].forEach(id => {
+      byId(id)?.addEventListener('input', renderTechOfferDashboard);
+      byId(id)?.addEventListener('change', renderTechOfferDashboard);
+    });
+    byId('btnClosePreCareerEditor')?.addEventListener('click', () => { if (byId('preCareerEditorModal')) byId('preCareerEditorModal').hidden = true; });
+    byId('btnCancelPreCareerEditor')?.addEventListener('click', () => { if (byId('preCareerEditorModal')) byId('preCareerEditorModal').hidden = true; });
+    byId('preCareerEditorForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = byId('preEditCareerId').value;
+      const tipo = normalizeUpper(byId('preEditTipo').value);
+      const sector = normalizeUpper(byId('preEditSector').value);
+      const curso = normalizeUpper(byId('preEditCarrera').value);
+      if (!curso) return;
+      const payload = {
+        id: id || `${sector}__${tipo}__${curso}`.replace(/[^A-Z0-9]+/gi, '_').toUpperCase(),
+        tipo,
+        sector,
+        curso,
+        meta_matutino: Math.max(0, parseInt(byId('preEditMetaMatutino').value, 10) || 0),
+        meta_vespertino: Math.max(0, parseInt(byId('preEditMetaVespertino').value, 10) || 0),
+        meta_sabado: Math.max(0, parseInt(byId('preEditMetaSabado').value, 10) || 0),
+        meta_domingo: Math.max(0, parseInt(byId('preEditMetaDomingo').value, 10) || 0),
+        turno: normalizeUpper(byId('preEditTurno').value || 'TODOS LOS TURNOS'),
+        dias: normalizeUpper(byId('preEditDias').value || 'SEGÚN TURNO'),
+        fecha_inicio: clean(byId('preEditFechaInicio').value || 'SEGÚN TURNO'),
+        horario: clean(byId('preEditHorario').value || 'SEGÚN TURNO'),
+        ubicacion: normalizeUpper(byId('preEditUbicacion').value || ''),
+      };
+      const current = loadTechOfferCatalog();
+      const exists = current.some(it => it.id === payload.id || normalizeUpper(it.curso) === payload.curso);
+      const next = exists
+        ? current.map(it => (it.id === payload.id || normalizeUpper(it.curso) === payload.curso) ? payload : it)
+        : [...current, payload];
+      saveTechOfferCatalog(next);
+      if (byId('preCareerEditorModal')) byId('preCareerEditorModal').hidden = true;
+      renderTechOfferDashboard();
+    });
     byId('preCancellationsNav')?.addEventListener('click', event => { event.preventDefault(); window.location.href = 'prematricula-anulaciones.html'; });
     byId('preCancellationsRefresh')?.addEventListener('click', () => loadRows().then(renderCancellations).catch(error => feedback(`No se pudo actualizar anulaciones: ${error.message || error}`, 'error')));
     byId('preCancellationsClose')?.addEventListener('click', () => {

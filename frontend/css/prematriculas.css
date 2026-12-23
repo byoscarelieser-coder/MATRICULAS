@@ -192,7 +192,7 @@ body[data-pre-view="dashboard"] .pre-dashboard { gap:13px; }
 body[data-pre-view="registro"] .pre-general-register, body[data-pre-view="anulaciones"] .pre-modal { gap:12px; }
 body[data-pre-view="registro"] .pre-general-register>.pre-table-wrap, body[data-pre-view="anulaciones"] .pre-modal>.pre-table-wrap { flex:1; min-width:0; max-height:calc(100vh - 330px); }
 body[data-pre-view] .pre-modal>header { flex:0 0 auto; }
-body[data-pre-view="dashboard"] #preDashboardModal>.pre-modal>header,
+body[data-pre-view="dashboard"] .pre-dash-modal-header,
 body[data-pre-view] #preDashboardRefresh,
 body[data-pre-view] #preDashboardClose,
 body[data-pre-view] #preCloseList,
@@ -200,3 +200,9 @@ body[data-pre-view] #preCloseListBottom,
 body[data-pre-view] #preCancellationsRefresh,
 body[data-pre-view] #preCancellationsClose,
 body[data-pre-view] #preCancellationsModal .pre-dashboard-tools { display:none!important; }
+
+.pre-sector-dashboard-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.pre-tech-table th, .pre-tech-table td { text-align:center; vertical-align:middle; }
+.pre-tech-table .shift-meta-inline { width:62px; text-align:center; padding:4px 5px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; color:#0f172a; background:#fff; }
+.pre-tech-table .shift-cell-sub { display:block; margin-top:2px; font-size:10px; color:#475569; font-weight:600; }
+@media (max-width:1050px) { .pre-sector-dashboard-grid { grid-template-columns:1fr; } }
