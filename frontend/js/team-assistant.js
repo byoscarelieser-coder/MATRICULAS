@@ -695,6 +695,22 @@
     }
 
     window.addEventListener('clm-form-alerts-changed', renderFormAlertsInAi);
+    window.addEventListener('clm-alerts-reset', () => {
+      lastAiBaseBadge = 0;
+      lastAiAdminHtml = '';
+      lastAiState = {
+        completedList: [],
+        extraActiveList: [],
+        almostFullList: [],
+        emptyShiftsList: [],
+        inProgressList: [],
+        zeroCourses: [],
+      };
+      aiShowAllCards = false;
+      updateAiTabCounts();
+      renderAiCards();
+      runAiAnalysis(false);
+    });
 
     // ======================================================================
     // 1. ASISTENTE INTELIGENTE (VACÍOS · DÓNDE MATRICULAR · ADICIONALES · METAS)

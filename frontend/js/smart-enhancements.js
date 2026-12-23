@@ -1019,8 +1019,42 @@ import { generateQrSvg } from './qr-mini.js';
       getFormAlerts() {
         return Object.values(window.__CLM_FORM_ALERTS__ || {});
       },
+      resetAllAlerts({ broadcast = true } = {}) {
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (
+              k.startsWith('clm2027_bell_alerts_') ||
+              k === 'clm2027_ai_mission_celebrated_v1'
+            ) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch {}
+        try {
+          sessionStorage.removeItem('clm2027_dismissed_quota_alerts_v1');
+          sessionStorage.removeItem('clm2027_last_zero_alert_ts');
+          sessionStorage.removeItem('clm2027_ai_review_cursor_v1');
+        } catch {}
+        window.__CLM_FORM_ALERTS__ = {};
+        window.__CLM_LAST_REPORT_PROGRESS_KEY__ = '';
+        byId('clmPhoneToastStack')?.replaceChildren();
+        byId('clmGlobalQuotaAlertStack')?.remove();
+        refreshBell(false);
+        window.dispatchEvent(new CustomEvent('clm-form-alerts-changed'));
+        window.dispatchEvent(new CustomEvent('clm-alerts-reset'));
+        if (broadcast) {
+          try {
+            localStorage.setItem('clm2027_alerts_reset_at', String(Date.now()));
+          } catch {}
+        }
+      },
     };
     window.dispatchEvent(new CustomEvent('clm-notif-ready'));
+    window.addEventListener('storage', e => {
+      if (e.key === 'clm2027_alerts_reset_at' && e.newValue) {
+        window.CLMNotif?.resetAllAlerts?.({ broadcast: false });
+      }
+    });
 
     // Primera carga silenciosa, luego notifica estilo teléfono ante cualquier alerta nueva en vivo
     refreshBell(false);

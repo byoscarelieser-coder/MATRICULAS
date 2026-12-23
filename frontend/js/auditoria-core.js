@@ -588,6 +588,9 @@
           return false;
         }
         const filename = data?.payload ? downloadBackupJson(data.payload, scope, data.backup?.created_at) : '';
+        if (action === 'backup_and_reset') {
+          window.CLMNotif?.resetAllAlerts?.();
+        }
         notifyAllTabsRefresh();
         await Promise.all([loadBackups(), loadData()]);
         const msg = action === 'backup_and_reset'
@@ -643,6 +646,7 @@
           localStorage.setItem(LOCAL_PRE_KEY, '[]');
           localStorage.setItem(LOCAL_PRE_AUDIT_KEY, '[]');
         }
+        window.CLMNotif?.resetAllAlerts?.();
         window.CLMAuth?.logAuditEvent?.({
           actor: state.profile,
           action: 'REINICIO DE DATOS A CERO',
@@ -743,6 +747,7 @@
           : 'respaldo_fabrica.json';
 
         // Limpiar cachés locales de navegador (alertas, bienvenidas, metas, catálogo, cola local)
+        window.CLMNotif?.resetAllAlerts?.();
         try {
           Object.keys(localStorage).forEach(k => {
             if (/^clm2027_(bell_alerts|welcome_seen|local_enrollments|local_prematriculas|offline_queue|course_metas|shift_metas|catalog_offerings)/i.test(k)) {
