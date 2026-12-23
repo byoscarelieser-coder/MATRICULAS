@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10243d">
   <meta name="description" content="Ficha Oficial de Pre-Matrícula Técnica 2027 — Centro Cultural y Politécnico José Coronel Urtecho ¡No Volverá el Pasado!">
-  <title>PREMATRÍCULA TÉCNICA 2027 | Ficha Oficial</title>
+  <title>MATRÍCULA TÉCNICA 2027 | Ficha Oficial</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -19,19 +19,27 @@
   <link rel="stylesheet" href="css/motion.css">
   <script type="module" src="js/motion.js"></script>
 </head>
-<body class="pre-sheet-mode">
+<body class="pre-sheet-mode" data-tech-mode="matricula">
 
   <!-- BARRA SUPERIOR COMPACTA DE NAVEGACIÓN (SE OCULTA AL IMPRIMIR) -->
   <nav class="app-topbar no-print" aria-label="Navegación principal">
     <div class="topbar-left">
       <a href="panel.html" class="topbar-brand">
-        <span class="brand-badge">PM</span>
-        <span>PREMATRÍCULA TÉCNICA</span>
+        <span class="brand-badge">MT</span>
+        <span>MATRÍCULA TÉCNICA</span>
       </a>
       <span class="topbar-sep" aria-hidden="true"></span>
       <a href="panel.html" class="topbar-link topbar-back-pill" data-module="inicio">
         <span class="tl-ico">⌂</span>
         <span>Panel principal</span>
+      </a>
+      <a href="prematricula-ficha.html" class="topbar-link">
+        <span class="tl-ico">📋</span>
+        <span>Hoja de Prematrícula</span>
+      </a>
+      <a href="prematricula-dashboard.html" class="topbar-link">
+        <span class="tl-ico">▦</span>
+        <span>Dashboard</span>
       </a>
     </div>
 
@@ -50,7 +58,7 @@
       <form id="preForm" class="official-sheet" autocomplete="off" novalidate>
         <input type="hidden" id="preId" name="pre_id">
         <input type="hidden" id="enrollment_channel" name="enrollment_channel" value="PRESENCIAL">
-        <input type="hidden" id="preDisplayStatus" name="status" value="PRE_MATRICULADO">
+        <input type="hidden" id="preDisplayStatus" name="status" value="CONFIRMADA">
         <input type="hidden" id="attending_staff_name" name="attending_staff_name">
         <input type="hidden" id="followup_contact_phone" name="followup_contact_phone">
 
@@ -79,7 +87,7 @@
 
           <div class="sheet-title-block">
             <p class="sheet-course-banner" id="preCourseBanner"></p>
-            <h1 class="sheet-main-title" id="preSheetMainTitle">FICHA PRE-MATRÍCULA <span id="prePrintYear">2027</span></h1>
+            <h1 class="sheet-main-title" id="preSheetMainTitle">FICHA MATRÍCULAS <span id="prePrintYear">2027</span></h1>
             <p class="sheet-center-name">Centro Cultural y Politécnico José Coronel Urtecho</p>
             <p class="sheet-center-motto">¡No Volverá el Pasado!</p>
           </div>
@@ -113,13 +121,13 @@
           </colgroup>
           <tbody>
             <tr>
-              <th scope="row" id="preMetaDateLabel">FECHA DE PRE-MATRÍCULA</th>
+              <th scope="row" id="preMetaDateLabel">FECHA DE MATRÍCULA</th>
               <td class="cell-input">
-                <input type="date" id="application_date" name="application_date" class="sheet-control text-center" required aria-label="Fecha de pre-matrícula">
+                <input type="date" id="application_date" name="application_date" class="sheet-control text-center" required aria-label="Fecha de matrícula">
                 <input type="hidden" id="application_date_print">
                 <span class="print-only-val text-center" data-print="application_date"></span>
               </td>
-              <th scope="row" id="preMetaCodeLabel">N.° PRE-MATRÍCULA</th>
+              <th scope="row" id="preMetaCodeLabel">N.° MATRÍCULA</th>
               <td class="cell-input">
                 <input type="text" id="prePrintCode" name="pre_code_display" class="sheet-control text-center" readonly value="SE ASIGNA AL GUARDAR" aria-label="Número de pre-matrícula">
                 <span class="print-only-val text-center" data-print="prePrintCode"></span>
@@ -539,13 +547,13 @@
         <table class="sheet-table sheet-obs-table">
           <thead>
             <tr class="section-bar">
-              <th id="preObsSectionLabel">V. OBSERVACIONES / INFORMACIÓN ADICIONAL (Pre-Matrícula Provisional):</th>
+              <th id="preObsSectionLabel">V. OBSERVACIONES / INFORMACIÓN ADICIONAL:</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td class="obs-cell">
-                <textarea id="observations" name="observations" rows="4" class="sheet-obs-textarea pre-obs-textarea" aria-label="Observaciones o información adicional">IMPORTANTE: La pre-matrícula registra el interés del protagonista y constituye una reserva provisional de cupo. La matrícula definitiva está sujeta a disponibilidad, apertura del grupo y cumplimiento de los requisitos establecidos por el centro. El protagonista deberá presentarse en la fecha indicada para formalizar su matrícula; de no hacerlo, la reserva quedará sin efecto y el cupo podrá asignarse a otra persona. Conserve esta ficha en buen estado y preséntela como comprobante. En caso de pérdida o deterioro, solicite al centro la verificación de su registro.</textarea>
+                <textarea id="observations" name="observations" rows="4" class="sheet-obs-textarea pre-obs-textarea" aria-label="Observaciones o información adicional"></textarea>
               </td>
             </tr>
           </tbody>
@@ -561,7 +569,7 @@
           <div class="signature-col">
             <div class="signature-name" id="preAttendingSignature">&nbsp;</div>
             <div class="signature-line"></div>
-            <span class="signature-label" id="preStaffSignatureLabel">FIRMA Y SELLO DEL RESPONSABLE DE PRE-MATRÍCULA</span>
+            <span class="signature-label" id="preStaffSignatureLabel">FIRMA Y SELLO DEL RESPONSABLE DE MATRÍCULA</span>
           </div>
         </footer>
 
@@ -575,7 +583,7 @@
          (Exacto al diseño de Matrículas CLM 2027)
     =============================================================== -->
     <aside class="control-panel no-print" aria-label="Panel de control de Prematrícula Técnica">
-      <h2 class="panel-title">PRE-MATRÍCULA 2027</h2>
+      <h2 class="panel-title">MATRÍCULA TÉCNICA 2027</h2>
 
       <!-- TARJETA DE SESIÓN Y MODO -->
       <section class="panel-status-card">
@@ -604,7 +612,7 @@
       <div class="panel-actions">
         <button type="button" class="panel-btn btn-new" id="preNew">
           <span class="btn-ico" aria-hidden="true">🆕</span>
-          <span>NUEVA PRE-MATRÍCULA</span>
+          <span>NUEVA MATRÍCULA</span>
         </button>
 
         <button type="button" class="panel-btn btn-save" id="preSave">
@@ -616,7 +624,7 @@
           type="text"
           id="preSearch"
           class="panel-input"
-          placeholder="Código PM, cédula o nombre"
+          placeholder="Código, cédula o nombre"
           aria-label="Código, cédula o nombre para recuperar"
           autocomplete="off"
         >
@@ -628,12 +636,12 @@
 
         <button type="button" class="panel-btn btn-cancel" id="preCancel" disabled>
           <span class="btn-ico" aria-hidden="true">🚫</span>
-          <span>ANULAR PRE-MATRÍCULA</span>
+          <span>ANULAR MATRÍCULA</span>
         </button>
 
         <button type="button" class="panel-btn btn-registry" id="preOpenList">
           <span class="btn-ico" aria-hidden="true">📄</span>
-          <span>REGISTRO PRE-MATRÍCULAS</span>
+          <span>REGISTRO CARRERAS TÉCNICAS</span>
         </button>
 
         <button type="button" class="panel-btn btn-print" id="prePrint">
@@ -654,7 +662,7 @@
 
       <!-- CAJA DE ESTADO / MENSAJES DEL SISTEMA -->
       <div class="panel-log-box" id="preFeedback" role="status" aria-live="polite">
-        La información se guarda en el registro independiente de prematrículas técnicas.
+        La información se guarda en el registro de Matrículas de Carreras Técnicas (independiente de CLM).
       </div>
     </aside>
   </div>

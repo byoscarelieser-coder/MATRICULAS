@@ -27,8 +27,9 @@
         <span class="nav-section-title">PRINCIPAL</span>
         <a href="panel.html" class="nav-link" data-module="inicio"><span class="nav-icon">⌂</span><span>Panel principal</span></a>
         <a href="matriculas.html" class="nav-link" data-module="matriculas"><span class="nav-icon">▤</span><span>Matrículas CLM</span></a>
-        <a href="prematriculas.html" class="nav-link" data-module="prematriculas"><span class="nav-icon">▧</span><span>Prematrícula Técnica</span></a>
-        <a href="prematricula-dashboard.html" class="nav-link pre-subnav active" id="preDashboardNav"><span class="nav-icon">▦</span><span>Dashboard de Prematrícula</span></a>
+        <a href="prematriculas.html" class="nav-link" data-module="prematriculas"><span class="nav-icon">▧</span><span>Matrícula Técnica</span></a>
+        <a href="prematricula-ficha.html" class="nav-link pre-subnav"><span class="nav-icon">📋</span><span>Hoja de Prematrícula</span></a>
+        <a href="prematricula-dashboard.html" class="nav-link pre-subnav active" id="preDashboardNav"><span class="nav-icon">▦</span><span>Dashboard Técnico</span></a>
         <a href="prematricula-registro.html" class="nav-link pre-subnav" id="preRegistryNav"><span class="nav-icon">▤</span><span>Registro general</span></a>
         <a href="prematricula-anulaciones.html" class="nav-link pre-subnav" id="preCancellationsNav"><span class="nav-icon">⊘</span><span>Anulaciones</span></a>
         <a href="estudiantes.html" class="nav-link" data-module="estudiantes"><span class="nav-icon">♙</span><span>Estudiantes CLM</span></a>
@@ -117,10 +118,12 @@
       <div class="toolbar-card no-print">
         <div class="toolbar-top">
           <div class="toolbar-title">
-            <h2>DASHBOARD DE CARRERAS TÉCNICAS — PREMATRÍCULA 2027</h2>
-            <p>Control de metas, cupos, horarios, días, fechas de inicio y ubicaciones por turno (4 turnos · 2 sectores).</p>
+            <h2 id="preDashMainTitle">DASHBOARD DE MATRÍCULAS — CARRERAS TÉCNICAS 2027</h2>
+            <p id="preDashMainSubtitle">Control de metas, cupos adicionales, horarios, días, fechas de inicio y ubicaciones por turno (4 turnos · 2 sectores).</p>
           </div>
           <div class="export-actions">
+            <button type="button" class="action-btn btn-primary-link" id="btnTabTechMatriculas">📘 Matrículas</button>
+            <button type="button" class="action-btn btn-refresh" id="btnTabTechPrematriculas">📋 Prematrículas</button>
             <button type="button" class="action-btn btn-primary-link" id="btnPreAddCareer">➕ Agregar carrera</button>
             <button type="button" class="action-btn btn-refresh" id="btnPreDashRefresh">↻ Actualizar</button>
             <button type="button" class="action-btn btn-excel" id="btnPreExportTechExcel">📊 Exportar CSV</button>
@@ -176,9 +179,9 @@
           <span class="cursos-summary-inline" id="preDashSummaryInline">Meta total: 0 · Pre-matrículas: 0 · Disponibles: 0</span>
         </div>
 
-        <section class="enrollment-sector-dashboard pre-sector-dashboard-grid" aria-label="Resumen de prematrículas técnicas por sector">
+        <section class="enrollment-sector-dashboard pre-sector-dashboard-grid" aria-label="Resumen de carreras técnicas por sector">
           <article class="enrollment-total-card">
-            <span>Pre-matrículas activas</span>
+            <span id="preDashTotalCardLabel">Matrículas activas</span>
             <strong id="preDashEnrollTotal">0</strong>
             <small><span id="preDashEnrollMenTotal">0 varones</span> · <span id="preDashEnrollWomenTotal">0 mujeres</span></small>
             <small id="preDashMetaTotalSub">Meta: 0 · Disponibles: 0</small>
@@ -220,14 +223,16 @@
                 <th>FECHA DE INICIO</th>
                 <th>HORARIO</th>
                 <th>UBICACIÓN DE AULA / TALLER</th>
-                <th class="num-col">PRE-MATRÍCULAS</th>
+                <th class="num-col" id="preDashEnrolledColHeader">MATRÍCULAS</th>
+                <th class="num-col">CUPOS ADICIONALES</th>
+                <th class="num-col">ADICIONALES DISPONIBLES</th>
                 <th class="num-col">DISPONIBLES</th>
                 <th class="num-col">% AVANCE</th>
                 <th>ESTADO_CUPO</th>
               </tr>
             </thead>
             <tbody id="preTechOfferTableBody">
-              <tr><td colspan="18" class="empty-cell">Cargando oferta de carreras técnicas…</td></tr>
+              <tr><td colspan="20" class="empty-cell">Cargando oferta de carreras técnicas…</td></tr>
             </tbody>
           </table>
         </div>
@@ -311,7 +316,11 @@
               <option value="7:30 AM - 4:15 PM"></option>
             </datalist>
           </label>
-          <label class="filter-field cursos-col-span-2">
+          <label class="filter-field">
+            <span>CUPOS ADICIONALES (POR DEFECTO 5)</span>
+            <input type="number" id="preEditExtraLimit" min="0" step="1" value="5">
+          </label>
+          <label class="filter-field">
             <span>UBICACIÓN DE AULA / TALLER</span>
             <input type="text" id="preEditUbicacion" list="preClassroomLocationList" placeholder="Ej. EDIFICIO A: LAB #1, EDIFICIO D PLANTA BAJA: TALLER SOLDADURA…">
           </label>

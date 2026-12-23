@@ -93,6 +93,7 @@
   let state = {
     bridge: null,
     mode: 'local',
+    dashMode: 'matricula',
     profile: null,
     permissions: null,
     rows: [],
@@ -102,6 +103,8 @@
     initialized: false,
     channel: null,
   };
+
+  const getTechPageMode = () => (document.body?.dataset?.techMode === 'prematricula' ? 'prematricula' : 'matricula');
 
   const byId = id => document.getElementById(id);
   const localDate = () => {
@@ -236,11 +239,11 @@
     : 'SE ASIGNA AL GUARDAR';
   const fullName = row => [row.first_name, row.second_name, row.last_name, row.second_last_name].filter(Boolean).join(' ');
   const statusLabel = status => ({
-    PRE_MATRICULADO: 'PENDIENTE',
-    CONFIRMADA: 'CONFIRMADA',
+    PRE_MATRICULADO: 'PRE-MATRÍCULA',
+    CONFIRMADA: 'MATRÍCULA TÉCNICA',
     NO_CONTINUA: 'NO CONTINÚA',
     ANULADA: 'ANULADA',
-  })[status] || status || 'PENDIENTE';
+  })[status] || status || 'PRE-MATRÍCULA';
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[ch]));
@@ -333,7 +336,7 @@
       if (byId('preNumberBadge')) byId('preNumberBadge').textContent = 'SE ASIGNA AL GUARDAR';
       if (byId('preCancel')) byId('preCancel').disabled = true;
       if (byId('prePrintCode')) byId('prePrintCode').value = 'SE ASIGNA AL GUARDAR';
-      if (byId('preDisplayStatus')) byId('preDisplayStatus').value = 'PRE_MATRICULADO';
+      if (byId('preDisplayStatus')) byId('preDisplayStatus').value = getTechPageMode() === 'matricula' ? 'CONFIRMADA' : 'PRE_MATRICULADO';
       setMode('NUEVO');
       if (byId('attending_staff_name')) byId('attending_staff_name').value = officialName;
       document.querySelectorAll('#preForm input,#preForm select,#preForm textarea,#preForm .combo-toggle').forEach(el => {
@@ -437,7 +440,7 @@
     if (byId('preId')) byId('preId').value = row.id || '';
     if (byId('prePrintCode')) byId('prePrintCode').value = formatCode(row);
     if (byId('preDisplayStatus')) byId('preDisplayStatus').value = row.status;
-    if (byId('observations') && document.body.classList.contains('pre-sheet-mode') && !clean(byId('observations').value)) {
+    if (byId('observations') && document.body.classList.contains('pre-sheet-mode') && getTechPageMode() === 'prematricula' && !clean(byId('observations').value)) {
       byId('observations').value = DEFAULT_PROVISIONAL_NOTE;
     }
     autoSizeObservations();
@@ -946,6 +949,7 @@
             meta_vespertino: 0,
             meta_sabado: 0,
             meta_domingo: 0,
+            extra_limit: 5,
             turno: 'TODOS LOS TURNOS',
             dias: 'SEGÚN TURNO',
             fecha_inicio: 'SEGÚN TURNO',
@@ -980,6 +984,7 @@
           meta_vespertino: Math.max(0, Number(item.meta_vespertino) || 0),
           meta_sabado: Math.max(0, Number(item.meta_sabado) || 0),
           meta_domingo: Math.max(0, Number(item.meta_domingo) || 0),
+          extra_limit: item.extra_limit !== undefined && item.extra_limit !== null ? Math.max(0, Number(item.extra_limit) || 0) : 5,
         });
       });
       return [...byKey.values()];
@@ -1013,7 +1018,24 @@
         .join('');
     }
 
-    const activeRows = state.rows.filter(row => row.status !== 'ANULADA' && row.status !== 'NO_CONTINUA');
+    const isPreMode = state.dashMode === 'prematricula';
+    const modeLabelPlural = isPreMode ? 'PRE-MATRÍCULAS' : 'MATRÍCULAS';
+    const btnMat = byId('btnTabTechMatriculas');
+    const btnPre = byId('btnTabTechPrematriculas');
+    if (btnMat) btnMat.className = `action-btn ${!isPreMode ? 'btn-primary-link' : 'btn-refresh'}`;
+    if (btnPre) btnPre.className = `action-btn ${isPreMode ? 'btn-primary-link' : 'btn-refresh'}`;
+    if (byId('preDashMainTitle')) {
+      byId('preDashMainTitle').textContent = isPreMode
+        ? `DASHBOARD DE PREMATRÍCULAS — CARRERAS TÉCNICAS ${yearNow()}`
+        : `DASHBOARD DE MATRÍCULAS — CARRERAS TÉCNICAS ${yearNow()}`;
+    }
+    if (byId('preDashTotalCardLabel')) byId('preDashTotalCardLabel').textContent = isPreMode ? 'Pre-matrículas activas' : 'Matrículas activas';
+    if (byId('preDashEnrolledColHeader')) byId('preDashEnrolledColHeader').textContent = modeLabelPlural;
+
+    const activeRows = state.rows.filter(row => {
+      if (row.status === 'ANULADA' || row.status === 'NO_CONTINUA') return false;
+      return isPreMode ? row.status === 'PRE_MATRICULADO' : row.status === 'CONFIRMADA';
+    });
     const catalog = loadTechOfferCatalog();
     const canManage = Boolean(state.permissions?.manageUsers || state.permissions?.registerPreEnrollments || state.profile?.role === 'superadministrador' || state.profile?.role === 'administrador');
 
@@ -1034,13 +1056,17 @@
       const dom = countByCareerAndShift(item.curso, 'DOMINGO');
       const enrolled = countByCareer(item.curso);
       const totalMeta = getTechOfferTotalMeta(item);
+      const extraLimit = item.extra_limit !== undefined && item.extra_limit !== null ? Math.max(0, Number(item.extra_limit) || 0) : 5;
+      const extraUsed = totalMeta > 0 ? Math.max(0, enrolled - totalMeta) : 0;
+      const extraAvail = Math.max(0, extraLimit - extraUsed);
       const disponibles = totalMeta > 0 ? Math.max(0, totalMeta - enrolled) : 0;
       const pct = totalMeta > 0 ? Math.round((enrolled / totalMeta) * 100) : 0;
       let estado = 'DISPONIBLE';
       if (totalMeta <= 0) estado = 'SIN META';
-      else if (disponibles <= 0) estado = 'META CUMPLIDA';
+      else if (disponibles <= 0 && extraAvail <= 0) estado = 'META CUMPLIDA';
+      else if (disponibles <= 0 && extraAvail > 0) estado = 'CUPOS ADICIONALES';
       else if (disponibles <= 5 || pct >= 85) estado = 'ÚLTIMOS CUPOS';
-      return { ...item, counts: { mat, vesp, sab, dom }, enrolled, totalMeta, disponibles, pct, estado };
+      return { ...item, counts: { mat, vesp, sab, dom }, enrolled, totalMeta, extraLimit, extraUsed, extraAvail, disponibles, pct, estado };
     });
 
     // Sector summary cards (2 sectores · 4 turnos)
@@ -1120,12 +1146,14 @@
 
     const sumMeta = filtered.reduce((s, it) => s + it.totalMeta, 0);
     const sumEnrolled = filtered.reduce((s, it) => s + it.enrolled, 0);
+    const sumExtraLimit = filtered.reduce((s, it) => s + it.extraLimit, 0);
+    const sumExtraAvail = filtered.reduce((s, it) => s + it.extraAvail, 0);
     const sumAvail = filtered.reduce((s, it) => s + it.disponibles, 0);
     if (byId('preDashCountPill')) byId('preDashCountPill').textContent = `${filtered.length} carrera(s)`;
-    if (byId('preDashSummaryInline')) byId('preDashSummaryInline').textContent = `Meta total: ${sumMeta} · Pre-matrículas: ${sumEnrolled} · Disponibles: ${sumAvail}`;
+    if (byId('preDashSummaryInline')) byId('preDashSummaryInline').textContent = `Meta total: ${sumMeta} · ${modeLabelPlural}: ${sumEnrolled} · Adicionales disp.: ${sumExtraAvail}/${sumExtraLimit} · Disponibles: ${sumAvail}`;
 
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="18" class="empty-cell">No hay carreras técnicas que coincidan con los filtros aplicados.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="20" class="empty-cell">No hay carreras técnicas que coincidan con los filtros aplicados.</td></tr>';
       return;
     }
 
@@ -1227,6 +1255,30 @@
       tr.append(tdLoc);
 
       addTd(String(row.enrolled), 'num-col');
+
+      const tdExtra = document.createElement('td');
+      tdExtra.className = 'num-col';
+      if (canManage) {
+        const exInp = document.createElement('input');
+        exInp.type = 'number';
+        exInp.min = '0';
+        exInp.step = '1';
+        exInp.className = 'shift-meta-inline';
+        exInp.value = String(row.extraLimit);
+        exInp.title = 'Cupos adicionales editables (por defecto 5)';
+        exInp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); exInp.blur(); } });
+        exInp.addEventListener('change', () => {
+          const val = Math.max(0, parseInt(exInp.value, 10) || 0);
+          exInp.value = String(val);
+          if (val !== row.extraLimit) updateInlineField(row.id, { extra_limit: val });
+        });
+        tdExtra.append(exInp);
+      } else {
+        tdExtra.textContent = String(row.extraLimit);
+      }
+      tr.append(tdExtra);
+
+      addTd(String(row.extraAvail), 'num-col');
       addTd(row.totalMeta > 0 ? String(row.disponibles) : '—', 'num-col');
       addTd(row.totalMeta > 0 ? `${row.pct}%` : '—', 'num-col');
 
@@ -1247,7 +1299,7 @@
     const sumSab = filtered.reduce((s, r) => s + (r.meta_sabado || 0), 0);
     const sumDom = filtered.reduce((s, r) => s + (r.meta_domingo || 0), 0);
     const totalPct = sumMeta > 0 ? `${Math.round((sumEnrolled / sumMeta) * 100)}%` : '—';
-    totalTr.innerHTML = `<th class="no-print">—</th><th colspan="3">TOTAL GENERAL (${filtered.length} CARRERAS)</th><th>${sumMat}</th><th>${sumVesp}</th><th>${sumSab}</th><th>${sumDom}</th><th>${sumMeta}</th><th colspan="5">—</th><th>${sumEnrolled}</th><th>${sumAvail}</th><th>${totalPct}</th><th>—</th>`;
+    totalTr.innerHTML = `<th class="no-print">—</th><th colspan="3">TOTAL GENERAL (${filtered.length} CARRERAS)</th><th>${sumMat}</th><th>${sumVesp}</th><th>${sumSab}</th><th>${sumDom}</th><th>${sumMeta}</th><th colspan="5">—</th><th>${sumEnrolled}</th><th>${sumExtraLimit}</th><th>${sumExtraAvail}</th><th>${sumAvail}</th><th>${totalPct}</th><th>—</th>`;
     tbody.append(totalTr);
   }
 
@@ -1267,6 +1319,7 @@
     byId('preEditDias').value = item?.dias || 'SEGÚN TURNO';
     byId('preEditFechaInicio').value = item?.fecha_inicio || 'SEGÚN TURNO';
     byId('preEditHorario').value = item?.horario || 'SEGÚN TURNO (MATUTINO, VESPERTINO, SÁBADO Y DOMINGO)';
+    if (byId('preEditExtraLimit')) byId('preEditExtraLimit').value = String(item?.extra_limit !== undefined && item?.extra_limit !== null ? item.extra_limit : 5);
     byId('preEditUbicacion').value = item?.ubicacion || '';
     const updatePreview = () => {
       const total = ['preEditMetaMatutino', 'preEditMetaVespertino', 'preEditMetaSabado', 'preEditMetaDomingo']
@@ -1281,7 +1334,24 @@
   }
 
   function exportTechOfferCsv() {
-    const activeRows = state.rows.filter(row => row.status !== 'ANULADA' && row.status !== 'NO_CONTINUA');
+    const isPreMode = state.dashMode === 'prematricula';
+    const modeLabelPlural = isPreMode ? 'PRE-MATRÍCULAS' : 'MATRÍCULAS';
+    const btnMat = byId('btnTabTechMatriculas');
+    const btnPre = byId('btnTabTechPrematriculas');
+    if (btnMat) btnMat.className = `action-btn ${!isPreMode ? 'btn-primary-link' : 'btn-refresh'}`;
+    if (btnPre) btnPre.className = `action-btn ${isPreMode ? 'btn-primary-link' : 'btn-refresh'}`;
+    if (byId('preDashMainTitle')) {
+      byId('preDashMainTitle').textContent = isPreMode
+        ? `DASHBOARD DE PREMATRÍCULAS — CARRERAS TÉCNICAS ${yearNow()}`
+        : `DASHBOARD DE MATRÍCULAS — CARRERAS TÉCNICAS ${yearNow()}`;
+    }
+    if (byId('preDashTotalCardLabel')) byId('preDashTotalCardLabel').textContent = isPreMode ? 'Pre-matrículas activas' : 'Matrículas activas';
+    if (byId('preDashEnrolledColHeader')) byId('preDashEnrolledColHeader').textContent = modeLabelPlural;
+
+    const activeRows = state.rows.filter(row => {
+      if (row.status === 'ANULADA' || row.status === 'NO_CONTINUA') return false;
+      return isPreMode ? row.status === 'PRE_MATRICULADO' : row.status === 'CONFIRMADA';
+    });
     const catalog = loadTechOfferCatalog();
     const headers = ['TIPO', 'SECTOR', 'CARRERA TÉCNICA', 'META MATUTINO', 'META VESPERTINO', 'META SÁBADO', 'META DOMINGO', 'META TOTAL', 'TURNO PRINCIPAL', 'DÍAS', 'FECHA INICIO', 'HORARIO', 'UBICACIÓN', 'PRE-MATRÍCULAS', 'DISPONIBLES'];
     const lines = catalog.map(it => {
@@ -1306,7 +1376,24 @@
     renderTechOfferDashboard();
     const kpiContainer = byId('preDashboardKpis');
     if (!kpiContainer) return;
-    const activeRows = state.rows.filter(row => row.status !== 'ANULADA' && row.status !== 'NO_CONTINUA');
+    const isPreMode = state.dashMode === 'prematricula';
+    const modeLabelPlural = isPreMode ? 'PRE-MATRÍCULAS' : 'MATRÍCULAS';
+    const btnMat = byId('btnTabTechMatriculas');
+    const btnPre = byId('btnTabTechPrematriculas');
+    if (btnMat) btnMat.className = `action-btn ${!isPreMode ? 'btn-primary-link' : 'btn-refresh'}`;
+    if (btnPre) btnPre.className = `action-btn ${isPreMode ? 'btn-primary-link' : 'btn-refresh'}`;
+    if (byId('preDashMainTitle')) {
+      byId('preDashMainTitle').textContent = isPreMode
+        ? `DASHBOARD DE PREMATRÍCULAS — CARRERAS TÉCNICAS ${yearNow()}`
+        : `DASHBOARD DE MATRÍCULAS — CARRERAS TÉCNICAS ${yearNow()}`;
+    }
+    if (byId('preDashTotalCardLabel')) byId('preDashTotalCardLabel').textContent = isPreMode ? 'Pre-matrículas activas' : 'Matrículas activas';
+    if (byId('preDashEnrolledColHeader')) byId('preDashEnrolledColHeader').textContent = modeLabelPlural;
+
+    const activeRows = state.rows.filter(row => {
+      if (row.status === 'ANULADA' || row.status === 'NO_CONTINUA') return false;
+      return isPreMode ? row.status === 'PRE_MATRICULADO' : row.status === 'CONFIRMADA';
+    });
     const count = predicate => state.rows.filter(predicate).length;
     const countActive = predicate => activeRows.filter(predicate).length;
     const generalType = 'TÉCNICO GENERAL';
@@ -1504,11 +1591,12 @@
 
   async function createRecord(payload) {
     const duplicate = duplicateRecord(payload);
-    if (duplicate) throw new Error(`La identificación ya tiene una pre-matrícula activa en esta carrera (${formatCode(duplicate)}). Recupere esa ficha para consultarla o actualizarla.`);
+    if (duplicate) throw new Error(`La identificación ya tiene un registro activo en esta carrera (${formatCode(duplicate)}). Recupere esa ficha para consultarla o actualizarla.`);
+    const initialStatus = getTechPageMode() === 'matricula' ? 'CONFIRMADA' : 'PRE_MATRICULADO';
     if (state.mode === 'supabase') {
       const { data, error } = await state.bridge.supabase
         .from('technical_pre_enrollments')
-        .insert({ ...payload, academic_year: yearNow(), status: 'PRE_MATRICULADO' })
+        .insert({ ...payload, academic_year: yearNow(), status: initialStatus })
         .select('*')
         .single();
       if (error) throw error;
@@ -1522,7 +1610,7 @@
       id: crypto.randomUUID?.() || `pre-${Date.now()}`,
       academic_year: year,
       sequence_number: number,
-      status: 'PRE_MATRICULADO',
+      status: initialStatus,
       registered_by: state.profile?.id || state.profile?.email,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -1789,7 +1877,7 @@
     if (byId('campus_classroom') && !clean(byId('campus_classroom').value)) {
       byId('campus_classroom').value = DEFAULT_CAMPUS;
     }
-    if (byId('observations') && document.body.classList.contains('pre-sheet-mode') && !clean(byId('observations').value)) {
+    if (byId('observations') && document.body.classList.contains('pre-sheet-mode') && getTechPageMode() === 'prematricula' && !clean(byId('observations').value)) {
       byId('observations').value = DEFAULT_PROVISIONAL_NOTE;
     }
     autoSizeObservations();
@@ -1951,6 +2039,14 @@
     byId('preDashboardModal')?.addEventListener('click', event => {
       if (event.target === byId('preDashboardModal')) byId('preDashboardModal').hidden = true;
     });
+    byId('btnTabTechMatriculas')?.addEventListener('click', () => {
+      state.dashMode = 'matricula';
+      renderTechOfferDashboard();
+    });
+    byId('btnTabTechPrematriculas')?.addEventListener('click', () => {
+      state.dashMode = 'prematricula';
+      renderTechOfferDashboard();
+    });
     byId('preDashboardRefresh')?.addEventListener('click', () => loadRows().catch(error => feedback(`No se pudo actualizar el dashboard: ${error.message || error}`, 'error')));
     byId('btnPreDashRefresh')?.addEventListener('click', () => loadRows().catch(error => feedback(`No se pudo actualizar el dashboard: ${error.message || error}`, 'error')));
     byId('btnPreAddCareer')?.addEventListener('click', () => openPreCareerEditor(null));
@@ -1982,6 +2078,7 @@
         dias: normalizeUpper(byId('preEditDias').value || 'SEGÚN TURNO'),
         fecha_inicio: clean(byId('preEditFechaInicio').value || 'SEGÚN TURNO'),
         horario: clean(byId('preEditHorario').value || 'SEGÚN TURNO'),
+        extra_limit: Math.max(0, parseInt(byId('preEditExtraLimit')?.value, 10) || 0),
         ubicacion: normalizeUpper(byId('preEditUbicacion').value || ''),
       };
       const current = loadTechOfferCatalog();
@@ -2053,11 +2150,19 @@
           bannerEl.textContent = career ? `CARRERA TÉCNICA: ${career}` : 'CARRERA TÉCNICA';
         }
       } else {
-        if (titleEl) titleEl.innerHTML = `FICHA PRE-MATRÍCULA <span id="prePrintYear">${yearNow()}</span>`;
-        if (dateLabelEl) dateLabelEl.textContent = 'FECHA DE PRE-MATRÍCULA';
-        if (codeLabelEl) codeLabelEl.textContent = 'N.° PRE-MATRÍCULA';
-        if (obsLabelEl) obsLabelEl.textContent = 'V. OBSERVACIONES / INFORMACIÓN ADICIONAL (Pre-Matrícula Provisional):';
-        if (sigLabelEl) sigLabelEl.textContent = 'FIRMA Y SELLO DEL RESPONSABLE DE PRE-MATRÍCULA';
+        if (getTechPageMode() === 'matricula') {
+          if (titleEl) titleEl.innerHTML = `FICHA MATRÍCULAS <span id="prePrintYear">${yearNow()}</span>`;
+          if (dateLabelEl) dateLabelEl.textContent = 'FECHA DE MATRÍCULA';
+          if (codeLabelEl) codeLabelEl.textContent = 'N.° MATRÍCULA';
+          if (obsLabelEl) obsLabelEl.textContent = 'V. OBSERVACIONES / INFORMACIÓN ADICIONAL:';
+          if (sigLabelEl) sigLabelEl.textContent = 'FIRMA Y SELLO DEL RESPONSABLE DE MATRÍCULA';
+        } else {
+          if (titleEl) titleEl.innerHTML = `FICHA PRE-MATRÍCULA <span id="prePrintYear">${yearNow()}</span>`;
+          if (dateLabelEl) dateLabelEl.textContent = 'FECHA DE PRE-MATRÍCULA';
+          if (codeLabelEl) codeLabelEl.textContent = 'N.° PRE-MATRÍCULA';
+          if (obsLabelEl) obsLabelEl.textContent = 'V. OBSERVACIONES / INFORMACIÓN ADICIONAL (Pre-Matrícula Provisional):';
+          if (sigLabelEl) sigLabelEl.textContent = 'FIRMA Y SELLO DEL RESPONSABLE DE PRE-MATRÍCULA';
+        }
         syncPrintMirrors();
       }
     }
