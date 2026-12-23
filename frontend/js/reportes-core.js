@@ -334,6 +334,8 @@
 
       const rows = [...courseMap.values()]
         .filter(row => {
+          // Ocultar cursos activos que aún no tienen meta asignada en turnos
+          if (Number(row.metaBase || 0) <= 0) return false;
           if (selectedIndicator && normalizeText(row.indicador) !== selectedIndicator) return false;
           if (searchNorm && !normalizeText(row.course).includes(searchNorm) && !normalizeText(row.sectorLabel).includes(searchNorm) && !normalizeText(row.indicador).includes(searchNorm)) {
             return false;

@@ -796,25 +796,41 @@
         'POR ENCUENTRO',
         'SEMIPRESENCIAL',
       ],
-      shift_name: () => [
-        { value: '', label: '— En blanco —', isBlank: true },
-        { value: 'MATUTINO', label: 'MATUTINO', meta: '8:00 am - 12:00 pm · 25/01/2027' },
-        { value: 'VESPERTINO', label: 'VESPERTINO', meta: '1:00 pm - 5:00 pm · 25/01/2027' },
-        { value: 'SÁBADO (MATUTINO)', label: 'SÁBADO (MATUTINO)', meta: '8:00 am - 12:00 pm · 30/01/2027' },
-        { value: 'SÁBADO (VESPERTINO)', label: 'SÁBADO (VESPERTINO)', meta: '1:00 pm - 5:00 pm · 30/01/2027' },
-        { value: 'SÁBADO (TODO EL DÍA)', label: 'SÁBADO (TODO EL DÍA)', meta: '8:00 am - 5:00 pm · 30/01/2027' },
-        { value: 'DOMINGO (MATUTINO)', label: 'DOMINGO (MATUTINO)', meta: '8:00 am - 12:00 pm · 31/01/2027' },
-        { value: 'DOMINGO (VESPERTINO)', label: 'DOMINGO (VESPERTINO)', meta: '1:00 pm - 5:00 pm · 31/01/2027' },
-        { value: 'DOMINGO (TODO EL DÍA)', label: 'DOMINGO (TODO EL DÍA)', meta: '8:00 am - 5:00 pm · 31/01/2027' },
-        ...(() => {
-          const course = byId('specialty_course')?.value || '';
-          const catalogItem = window.CLMCatalog?.findCourseMatch(course);
-          const sector = catalogItem ? window.CLMCatalog.resolveOfficialSector(catalogItem.indicador, catalogItem.sector) : normalizeOfficialSector(byId('sector_name')?.value || '');
-          return sector === 'ARTE Y CULTURA'
+      shift_name: () => {
+        const course = (byId('specialty_course')?.value || '').trim();
+        const catalogItem = course ? window.CLMCatalog?.findCourseMatch?.(course) : null;
+        const sector = catalogItem
+          ? window.CLMCatalog.resolveOfficialSector(catalogItem.indicador, catalogItem.sector)
+          : normalizeOfficialSector(byId('sector_name')?.value || '');
+
+        const allShifts = [
+          { value: 'MATUTINO', label: 'MATUTINO', meta: '8:00 am - 12:00 pm · 25/01/2027' },
+          { value: 'VESPERTINO', label: 'VESPERTINO', meta: '1:00 pm - 5:00 pm · 25/01/2027' },
+          { value: 'SÁBADO (MATUTINO)', label: 'SÁBADO (MATUTINO)', meta: '8:00 am - 12:00 pm · 30/01/2027' },
+          { value: 'SÁBADO (VESPERTINO)', label: 'SÁBADO (VESPERTINO)', meta: '1:00 pm - 5:00 pm · 30/01/2027' },
+          { value: 'SÁBADO (TODO EL DÍA)', label: 'SÁBADO (TODO EL DÍA)', meta: '8:00 am - 5:00 pm · 30/01/2027' },
+          { value: 'DOMINGO (MATUTINO)', label: 'DOMINGO (MATUTINO)', meta: '8:00 am - 12:00 pm · 31/01/2027' },
+          { value: 'DOMINGO (VESPERTINO)', label: 'DOMINGO (VESPERTINO)', meta: '1:00 pm - 5:00 pm · 31/01/2027' },
+          { value: 'DOMINGO (TODO EL DÍA)', label: 'DOMINGO (TODO EL DÍA)', meta: '8:00 am - 5:00 pm · 31/01/2027' },
+          ...(sector === 'ARTE Y CULTURA'
             ? [{ value: 'SÁBADO Y DOMINGO', label: 'SÁBADO Y DOMINGO', meta: 'Oferta de fin de semana · Arte y Cultura' }]
-            : [];
-        })(),
-      ],
+            : []),
+        ];
+
+        // Si el curso existe en el catálogo oficial, mostrar SOLO los turnos que tienen meta > 0
+        if (catalogItem) {
+          const allowed = allShifts.filter(opt => getShiftMetaForCatalogItem(catalogItem, opt.value) > 0);
+          return [
+            { value: '', label: allowed.length ? '— En blanco —' : '— Sin turnos con meta asignada —', isBlank: true },
+            ...allowed,
+          ];
+        }
+
+        return [
+          { value: '', label: '— En blanco —', isBlank: true },
+          ...allShifts,
+        ];
+      },
       schedule_time: () => [
         { value: '', label: '— En blanco —', isBlank: true },
         '8:00 am - 12:00 pm',
@@ -1583,9 +1599,41 @@
     // ========================================================================
     // CONSULTAS (SUPABASE O ALMACENAMIENTO LOCAL)
     // ========================================================================
+    function getTotalShiftMetaForCatalogItem(item) {
+      if (!item) return 0;
+      const sum =
+        (Number(item.meta_matutino) || 0) +
+        (Number(item.meta_vespertino) || 0) +
+        (Number(item.meta_sabatino) || 0) +
+        (Number(item.meta_dominical) || 0);
+      return sum > 0 ? sum : 0;
+    }
+
+    function getShiftMetaForCatalogItem(item, shiftLabel) {
+      if (!item || !shiftLabel) return 0;
+      if (typeof window.CLMCatalog?.getShiftMetaForItem === 'function') {
+        return Number(window.CLMCatalog.getShiftMetaForItem(item, shiftLabel)) || 0;
+      }
+      const norm = String(shiftLabel)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase();
+      if (norm.includes('SAB') && norm.includes('DOM')) {
+        return (Number(item.meta_sabatino) || 0) + (Number(item.meta_dominical) || 0);
+      }
+      if (norm.includes('SAB')) return Number(item.meta_sabatino) || 0;
+      if (norm.includes('DOM')) return Number(item.meta_dominical) || 0;
+      if (norm.includes('VESP')) return Number(item.meta_vespertino) || 0;
+      if (norm.includes('MAT') || norm.includes('DIURN')) return Number(item.meta_matutino) || 0;
+      return 0;
+    }
+
     function hydrateOfferingsFromLocalCatalog() {
       if (!window.CLMCatalog?.readCatalog) return;
-      const cat = window.CLMCatalog.readCatalog().filter(i => i.active !== false);
+      // Mostrar solo cursos activos que ya tienen al menos una meta asignada en turnos
+      const cat = window.CLMCatalog.readCatalog().filter(
+        i => i.active !== false && getTotalShiftMetaForCatalogItem(i) > 0
+      );
       const localOfferings = cat.map(item => ({
         id: item.id,
         capacity: Number(item.becas) || 40,
@@ -1693,7 +1741,15 @@
         course_name: item.courses?.name || '',
         sector_name: item.courses?.areas?.sectors?.name || '',
         shift_name: item.shifts?.name || '',
-      }));
+      })).filter(off => {
+        const catItem = off.course_name ? window.CLMCatalog?.findCourseMatch?.(off.course_name) : null;
+        if (catItem) {
+          if (getTotalShiftMetaForCatalogItem(catItem) <= 0) return false;
+          if (off.shift_name && getShiftMetaForCatalogItem(catItem, off.shift_name) <= 0) return false;
+          return true;
+        }
+        return off.capacity > 0;
+      });
 
       offeringSelect.replaceChildren();
       const emptyOpt = document.createElement('option');
@@ -2078,7 +2134,24 @@
         }
       }
 
-      // 2. Validar cupo / Meta por Curso y Turno (motor global de alertas y bloqueo)
+      // 2. Bloquear cursos o turnos del catálogo que NO tienen meta asignada
+      if (courseKey && window.CLMCatalog?.findCourseMatch) {
+        const catItem = window.CLMCatalog.findCourseMatch(enrollmentPayload.specialty_course);
+        if (catItem) {
+          const totalMeta = getTotalShiftMetaForCatalogItem(catItem);
+          if (totalMeta <= 0) {
+            return `El curso "${enrollmentPayload.specialty_course}" no tiene metas asignadas en ningún turno. Asigne metas en el Dashboard de Cursos para habilitarlo.`;
+          }
+          if (enrollmentPayload.shift_name) {
+            const shiftMeta = getShiftMetaForCatalogItem(catItem, enrollmentPayload.shift_name);
+            if (shiftMeta <= 0) {
+              return `El turno "${enrollmentPayload.shift_name}" no tiene meta asignada para "${enrollmentPayload.specialty_course}". Seleccione un turno habilitado.`;
+            }
+          }
+        }
+      }
+
+      // 3. Validar cupo / Meta por Curso y Turno (motor global de alertas y bloqueo)
       if (courseKey && window.CLMAuth?.evaluateCourseShiftQuotas) {
         const { checkQuota } = window.CLMAuth.evaluateCourseShiftQuotas({
           enrollments: sourceEnrollments,
