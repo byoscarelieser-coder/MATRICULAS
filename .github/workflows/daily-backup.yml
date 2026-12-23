@@ -1,13 +1,14 @@
-name: Respaldo Nocturno Automático (Supabase + Neon)
+name: Respaldo Horario Inteligente (Supabase -> Neon)
 
 on:
   schedule:
-    # Todos los días a las 11:00 p. m. hora Nicaragua (05:00 UTC)
-    - cron: '0 5 * * *'
+    # Cada hora en punto (si no hubo cambios, omite la descarga para ahorrar Egress;
+    # a las 11:00 p. m. hora Nicaragua / 05:00 UTC siempre realiza respaldo completo)
+    - cron: '0 * * * *'
   workflow_dispatch:
 
 jobs:
-  nightly-backup:
+  hourly-backup:
     runs-on: ubuntu-latest
     steps:
       - name: Clonar repositorio
@@ -21,9 +22,10 @@ jobs:
       - name: Instalar driver PostgreSQL (solo en runner)
         run: npm install --no-save pg
 
-      - name: Ejecutar respaldo Supabase -> Neon Postgres
+      - name: Ejecutar respaldo inteligente Supabase -> Neon Postgres
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL || secrets.DATABASE_URL_UNPOOLED || secrets.DATABASE_URL }}
+          BACKUP_EVENT: ${{ github.event_name }}
         run: node scripts/backup_to_neon.mjs
