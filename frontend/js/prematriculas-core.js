@@ -900,7 +900,7 @@
   }
 
   async function loadRows() {
-    if (state.mode === 'supabase') {
+    if (state.mode === 'supabase' && navigator.onLine) {
       const catalogQuery = () =>
         state.bridge.supabase
           .from('technical_offer_catalog')
@@ -1843,13 +1843,19 @@
     rows.push(row);
     saveLocalRows(rows);
     addLocalAudit('CREATE', null, row, null);
+    if (!navigator.onLine) {
+      window.CLMOffline?.enqueue({
+        kind: 'PRE_CREATE',
+        payload: { ...payload, academic_year: year, status: initialStatus },
+      });
+    }
     return row;
   }
 
   async function updateRecord(payload, reason) {
     const duplicate = duplicateRecord(payload, state.current?.id);
     if (duplicate) throw new Error(`La identificación ya tiene una pre-matrícula activa en esta carrera (${formatCode(duplicate)}).`);
-    if (state.mode === 'supabase') {
+    if (state.mode === 'supabase' && navigator.onLine) {
       const { data, error } = await state.bridge.supabase
         .from('technical_pre_enrollments')
         .update({ ...payload, last_change_reason: reason })
@@ -1874,11 +1880,19 @@
     rows[index] = row;
     saveLocalRows(rows);
     addLocalAudit('UPDATE', oldRow, row, reason);
+    if (!navigator.onLine) {
+      window.CLMOffline?.enqueue({
+        kind: 'PRE_UPDATE',
+        id: row.id,
+        payload,
+        reason,
+      });
+    }
     return row;
   }
 
   async function cancelRecord(reason) {
-    if (state.mode === 'supabase') {
+    if (state.mode === 'supabase' && navigator.onLine) {
       const { data, error } = await state.bridge.supabase
         .from('technical_pre_enrollments')
         .update({ status: 'ANULADA', cancellation_reason: reason })
@@ -1906,6 +1920,13 @@
     rows[index] = row;
     saveLocalRows(rows);
     addLocalAudit('CANCEL', oldRow, row, reason);
+    if (!navigator.onLine) {
+      window.CLMOffline?.enqueue({
+        kind: 'PRE_CANCEL',
+        id: row.id,
+        reason,
+      });
+    }
     return row;
   }
 
@@ -2039,7 +2060,12 @@
     state.initialized = true;
     state.bridge = bridge;
     const localProfile = window.CLMAuth?.readLocalSession?.();
-    if (bridge?.supabase && bridge.isSupabaseConfigured) {
+    if (!navigator.onLine) {
+      state.profile = localProfile;
+      state.mode = 'local';
+      if (!state.profile) { window.location.replace('login.html'); return; }
+    }
+    if (!state.profile && bridge?.supabase && bridge.isSupabaseConfigured) {
       const { data: { session } } = await bridge.supabase.auth.getSession();
       if (session) {
         let profile = null;

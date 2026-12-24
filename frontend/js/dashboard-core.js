@@ -94,8 +94,7 @@
 
     bootFn = async function bootDashboard() {
       const bridge = window.__CLM_SUPABASE_BRIDGE__;
-
-      if (bridge && bridge.isSupabaseConfigured && bridge.supabase) {
+      if (navigator.onLine && bridge && bridge.isSupabaseConfigured && bridge.supabase) {
         if (bootedMode === 'supabase') return;
         bootedMode = 'supabase';
         state.mode = 'supabase';
@@ -366,9 +365,12 @@
       window.addEventListener('focus', refreshLocalCounts);
 
       if (badge) badge.textContent = '● En tiempo real';
+      if (!navigator.onLine && badge) badge.textContent = '● Sin internet · datos locales';
       if (status) {
         status.querySelector('strong').textContent = `Sesión activa: ${profile.full_name} (${profile.role})`;
-          status.querySelector('p').textContent = `Indicadores y accesos conectados en tiempo real según la matriz de roles CLM ${window.CLMYear?.academicYear() || 2027}.`;
+        status.querySelector('p').textContent = navigator.onLine
+          ? `Indicadores y accesos conectados en tiempo real según la matriz de roles CLM ${window.CLMYear?.academicYear() || 2027}.`
+          : `Indicadores calculados con datos guardados en este dispositivo. Se actualizan entre pestañas; la sincronización con el servidor espera la conexión.`;
       }
     };
 

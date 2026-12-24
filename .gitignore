@@ -13,3 +13,5 @@ skills-lock.json
 # Respaldos locales con datos personales
 RESPALDO_*.json
 backup-artifacts/
+lan-server/data/
+lan-server/certs/

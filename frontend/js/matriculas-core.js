@@ -2355,7 +2355,7 @@
       enrollmentPayload.attending_staff_name = actorName;
       enrollmentPayload.registered_by_email = state.profile?.email || enrollmentPayload.registered_by_email || '';
 
-      if (state.mode !== 'supabase' || !state.supabase) {
+      if (state.mode !== 'supabase' || !state.supabase || !navigator.onLine) {
         const newNumber = nextLocalEnrollmentNumber();
         const nowIso = new Date().toISOString();
         const localRecord = {
@@ -2384,6 +2384,13 @@
         const all = readLocalEnrollments();
         all.unshift(localRecord);
         writeLocalEnrollments(all);
+        if (!navigator.onLine) {
+          window.CLMOffline?.enqueue({
+            kind: 'CLM_CREATE',
+            student: studentPayload,
+            enrollment: { ...enrollmentPayload, enrollment_channel: enrollmentPayload.enrollment_channel || 'PRESENCIAL' },
+          });
+        }
 
         populateFullEnrollment(localRecord);
         window.CLMAuth?.logAuditEvent({
@@ -2514,7 +2521,7 @@
         return;
       }
 
-      if (state.mode !== 'supabase' || !state.supabase) {
+      if (state.mode !== 'supabase' || !state.supabase || !navigator.onLine) {
         const all = readLocalEnrollments();
         const idx = all.findIndex(r => r.enrollment_id === state.currentEnrollment.enrollment_id);
         if (idx === -1) {
@@ -2545,6 +2552,15 @@
         };
         all[idx] = updatedLocal;
         writeLocalEnrollments(all);
+        if (!navigator.onLine) {
+          window.CLMOffline?.enqueue({
+            kind: 'CLM_UPDATE',
+            enrollment_id: existing.enrollment_id,
+            student: studentPayload,
+            enrollment: enrollmentPayload,
+            reason,
+          });
+        }
         closeEditReasonModal();
         populateFullEnrollment(updatedLocal);
         window.CLMAuth?.logAuditEvent({
@@ -2625,7 +2641,7 @@
 
       const cleanedNum = raw.replace(/^#/, '');
 
-      if (state.mode !== 'supabase' || !state.supabase) {
+      if (state.mode !== 'supabase' || !state.supabase || !navigator.onLine) {
         const all = readLocalEnrollments();
         const normRaw = normalizeText(raw);
         let found = null;
@@ -2794,6 +2810,13 @@
         };
         all[idx] = cancelledLocal;
         writeLocalEnrollments(all);
+        if (!navigator.onLine) {
+          window.CLMOffline?.enqueue({
+            kind: 'CLM_CANCEL',
+            enrollment_id: cancelledLocal.enrollment_id,
+            reason,
+          });
+        }
         closeCancelModal();
         populateFullEnrollment(cancelledLocal);
         window.CLMAuth?.logAuditEvent({
@@ -2969,6 +2992,21 @@
 
     bootSessionFn = async function bootSession() {
       const bridge = window.__CLM_SUPABASE_BRIDGE__;
+
+      if (!navigator.onLine) {
+        if (sessionBootedMode === 'local') return;
+        sessionBootedMode = 'local';
+        state.mode = 'local';
+        state.supabase = null;
+        const activeLocalUser = window.CLMAuth?.readLocalSession();
+        if (!activeLocalUser) {
+          window.location.replace('login.html');
+          return;
+        }
+        applyAuthenticatedProfile(activeLocalUser, '● Modo local sin internet', false);
+        await Promise.all([loadOfferings(), loadEnrollments()]);
+        return;
+      }
 
       if (bridge && bridge.isSupabaseConfigured && bridge.supabase) {
         if (sessionBootedMode === 'supabase') return;

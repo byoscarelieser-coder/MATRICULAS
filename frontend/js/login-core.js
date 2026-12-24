@@ -238,6 +238,13 @@
 
     bootFn = async function bootLogin() {
       const bridge = window.__CLM_SUPABASE_BRIDGE__;
+      if (!navigator.onLine) {
+        bootedMode = 'local';
+        state.mode = 'local';
+        const activeLocal = window.CLMAuth?.readLocalSession();
+        if (activeLocal) window.location.replace('panel.html');
+        return;
+      }
       if (bridge && bridge.isSupabaseConfigured && bridge.supabase) {
         if (bootedMode === 'supabase') return;
         bootedMode = 'supabase';

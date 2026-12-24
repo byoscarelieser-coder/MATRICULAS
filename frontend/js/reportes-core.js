@@ -961,7 +961,9 @@
       if (state.mode !== 'supabase' || !state.supabase) {
         state.catalogCourses = readCatalogCoursesFromShared();
         state.enrollments = readLocalEnrollments();
-        statusBadge.textContent = 'En tiempo real (Matrículas)';
+        statusBadge.textContent = navigator.onLine
+          ? 'Datos locales (Matrículas)'
+          : 'Sin internet · datos locales';
         renderReport();
         return;
       }
@@ -1130,7 +1132,7 @@
     bootFn = async function bootReports() {
       const bridge = window.__CLM_SUPABASE_BRIDGE__;
 
-      if (bridge && bridge.isSupabaseConfigured && bridge.supabase) {
+      if (navigator.onLine && bridge && bridge.isSupabaseConfigured && bridge.supabase) {
         if (bootedMode === 'supabase') return;
         bootedMode = 'supabase';
         state.mode = 'supabase';

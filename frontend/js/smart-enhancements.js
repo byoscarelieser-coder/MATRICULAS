@@ -23,6 +23,29 @@ import { generateQrSvg } from './qr-mini.js';
     return window.__CLM_SUPABASE_CLIENT__ || window.__CLM_SUPABASE_BRIDGE__?.supabase || null;
   }
 
+  window.CLMOffline = {
+    key: OFFLINE_QUEUE_KEY,
+    read() {
+      try {
+        const queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+        return Array.isArray(queue) ? queue : [];
+      } catch {
+        return [];
+      }
+    },
+    enqueue(item) {
+      const queue = this.read();
+      queue.push({
+        uid: item.uid || `off-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        created_at: item.created_at || new Date().toISOString(),
+        ...item,
+      });
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
+      window.dispatchEvent(new Event('clm-offline-queue-change'));
+      return queue.length;
+    },
+  };
+
   // ==========================================================================
   // 0. REGISTRAR PWA SERVICE WORKER (INSTALABLE + CACHÉ OFFLINE)
   // ==========================================================================
@@ -417,6 +440,44 @@ import { generateQrSvg } from './qr-mini.js';
               p_student: item.student,
               p_enrollment: item.enrollment,
             });
+            if (error) throw error;
+          } else if (item.kind === 'CLM_CREATE') {
+            const { error } = await sb.rpc('register_enrollment_sheet', {
+              p_student: item.student,
+              p_enrollment: item.enrollment,
+            });
+            if (error) throw error;
+          } else if (item.kind === 'CLM_UPDATE') {
+            const { error } = await sb.rpc('update_enrollment_sheet', {
+              p_enrollment_id: item.enrollment_id,
+              p_student: item.student,
+              p_enrollment: item.enrollment,
+              p_reason: item.reason,
+            });
+            if (error) throw error;
+          } else if (item.kind === 'CLM_CANCEL') {
+            const { error } = await sb.rpc('cancel_enrollment', {
+              p_enrollment_id: item.enrollment_id,
+              p_reason: item.reason,
+            });
+            if (error) throw error;
+          } else if (item.kind === 'PRE') {
+            const { error } = await sb.from('technical_pre_enrollments').insert(item.payload);
+            if (error) throw error;
+          } else if (item.kind === 'PRE_CREATE') {
+            const { error } = await sb.from('technical_pre_enrollments').insert(item.payload);
+            if (error) throw error;
+          } else if (item.kind === 'PRE_UPDATE') {
+            const { error } = await sb.from('technical_pre_enrollments')
+              .update({ ...item.payload, last_change_reason: item.reason })
+              .eq('id', item.id)
+              .neq('status', 'ANULADA');
+            if (error) throw error;
+          } else if (item.kind === 'PRE_CANCEL') {
+            const { error } = await sb.from('technical_pre_enrollments')
+              .update({ status: 'ANULADA', cancellation_reason: item.reason })
+              .eq('id', item.id)
+              .neq('status', 'ANULADA');
             if (error) throw error;
           } else {
             const { error } = await sb.from('technical_pre_enrollments').insert(item.payload);
