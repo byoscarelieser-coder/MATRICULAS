@@ -901,6 +901,42 @@
 
   async function loadRows() {
     if (state.mode === 'supabase') {
+      const catalogQuery = () =>
+        state.bridge.supabase
+          .from('technical_offer_catalog')
+          .select('*')
+          .eq('academic_year', yearNow())
+          .eq('active', true);
+      const catalogResult = window.CLMAuth?.fetchAllRows
+        ? await window.CLMAuth.fetchAllRows(catalogQuery)
+        : await catalogQuery();
+      if (!catalogResult.error && Array.isArray(catalogResult.data) && catalogResult.data.length) {
+        const serverCatalogByKey = new Map();
+        catalogResult.data.forEach(item => {
+          serverCatalogByKey.set(normalizeUpper(item.curso), {
+            id: item.id,
+            tipo: item.tipo,
+            sector: item.sector,
+            curso: item.curso,
+            meta_matutino: Number(item.meta_matutino) || 0,
+            meta_vespertino: Number(item.meta_vespertino) || 0,
+            meta_sabado: Number(item.meta_sabado) || 0,
+            meta_domingo: Number(item.meta_domingo) || 0,
+            extra_limit: Number(item.extra_limit) || 0,
+            turno: item.turno,
+            dias: item.dias,
+            fecha_inicio: item.fecha_inicio,
+            horario: item.horario,
+            ubicacion: item.ubicacion || '',
+            active: true,
+          });
+        });
+        const serverCatalog = buildDefaultTechOfferCatalog().map(base => {
+          const saved = serverCatalogByKey.get(normalizeUpper(base.curso));
+          return saved ? { ...base, ...saved } : base;
+        });
+        saveTechOfferCatalog(serverCatalog);
+      }
       const buildQuery = () =>
         state.bridge.supabase
           .from('technical_pre_enrollments')
@@ -997,6 +1033,35 @@
     try {
       localStorage.setItem(TECH_OFFER_CATALOG_KEY, JSON.stringify(items || []));
     } catch {}
+    if (state.mode === 'supabase' && state.bridge?.supabase) {
+      const year = yearNow();
+      const rows = (items || []).map(item => ({
+        academic_year: year,
+        id: String(item.id),
+        tipo: normalizeUpper(item.tipo || 'TÉCNICO GENERAL'),
+        sector: normalizeUpper(item.sector || 'COMERCIO Y SERVICIO'),
+        curso: normalizeUpper(item.curso),
+        meta_matutino: Math.max(0, Number(item.meta_matutino) || 0),
+        meta_vespertino: Math.max(0, Number(item.meta_vespertino) || 0),
+        meta_sabado: Math.max(0, Number(item.meta_sabado) || 0),
+        meta_domingo: Math.max(0, Number(item.meta_domingo) || 0),
+        extra_limit: Math.max(0, Number(item.extra_limit) || 0),
+        turno: item.turno || 'TODOS LOS TURNOS',
+        dias: item.dias || 'SEGÚN TURNO',
+        fecha_inicio: item.fecha_inicio || 'SEGÚN TURNO',
+        horario: item.horario || 'SEGÚN TURNO',
+        ubicacion: item.ubicacion || '',
+        active: true,
+        updated_at: new Date().toISOString(),
+      }));
+      state.bridge.supabase
+        .from('technical_offer_catalog')
+        .upsert(rows, { onConflict: 'academic_year,id' })
+        .then(({ error }) => {
+          if (error) console.error('No se pudo sincronizar el catálogo técnico:', error);
+        })
+        .catch(error => console.error('No se pudo sincronizar el catálogo técnico:', error));
+    }
     return items || [];
   }
 

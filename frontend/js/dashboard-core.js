@@ -140,6 +140,8 @@
           let availableSpots = 0;
           let technicalPrematriculas = 0;
           let technicalMatriculas = 0;
+          let technicalMeta = 0;
+          let technicalAvailableSpots = 0;
 
           if (!summaryRes.error && summaryRes.data && typeof summaryRes.data === 'object') {
             const s = summaryRes.data;
@@ -151,6 +153,12 @@
             availableSpots = Math.max(0, totalBecas - regularActive);
             technicalPrematriculas = Number(s.technical_prematriculas) || 0;
             technicalMatriculas = Number(s.technical_matriculas) || 0;
+            technicalMeta = Number(s.technical_meta) || 0;
+            technicalAvailableSpots = Number(s.technical_available);
+            if (!Number.isFinite(technicalAvailableSpots)) {
+              const occupancy = Number(s.technical_occupancy) || (technicalPrematriculas + technicalMatriculas);
+              technicalAvailableSpots = Math.max(0, technicalMeta - occupancy);
+            }
           } else {
             const fetchEnr = () =>
               window.CLMAuth?.fetchAllRows
@@ -203,20 +211,23 @@
             technicalMatriculas = technicalRows.filter(r => r.status === 'CONFIRMADA').length;
           }
 
-          let technicalMeta = 0;
-          try {
-            const technicalCatalog = JSON.parse(localStorage.getItem('technical_career_offer_catalog_v1') || '[]');
-            if (Array.isArray(technicalCatalog)) {
-              technicalMeta = technicalCatalog.reduce((sum, item) =>
-                sum
-                + (Number(item.meta_matutino) || 0)
-                + (Number(item.meta_vespertino) || 0)
-                + (Number(item.meta_sabado) || 0)
-                + (Number(item.meta_domingo) || 0),
-              0);
+          if (!technicalMeta) {
+            try {
+              const technicalCatalog = JSON.parse(localStorage.getItem('technical_career_offer_catalog_v1') || '[]');
+              if (Array.isArray(technicalCatalog)) {
+                technicalMeta = technicalCatalog.reduce((sum, item) =>
+                  sum
+                  + (Number(item.meta_matutino) || 0)
+                  + (Number(item.meta_vespertino) || 0)
+                  + (Number(item.meta_sabado) || 0)
+                  + (Number(item.meta_domingo) || 0),
+                0);
+              }
+            } catch {}
+            if (!technicalAvailableSpots) {
+              technicalAvailableSpots = Math.max(0, technicalMeta - technicalPrematriculas - technicalMatriculas);
             }
-          } catch {}
-          const technicalAvailableSpots = Math.max(0, technicalMeta - technicalMatriculas);
+          }
 
           const values = {
             studentCount: uniqueStudents.toLocaleString('es-ES'),
@@ -301,6 +312,7 @@
         ).size;
         const technicalPrematriculas = technicalRows.filter(r => r.status === 'PRE_MATRICULADO').length;
         const technicalMatriculas = technicalRows.filter(r => r.status === 'CONFIRMADA').length;
+        const technicalOccupancy = technicalPrematriculas + technicalMatriculas;
         let technicalMeta = 0;
         try {
           const technicalCatalog = JSON.parse(localStorage.getItem('technical_career_offer_catalog_v1') || '[]');
@@ -326,7 +338,7 @@
         if (eEl) eEl.textContent = String(activeEnrollments.length);
         if (tpEl) tpEl.textContent = String(technicalPrematriculas);
         if (tmEl) tmEl.textContent = String(technicalMatriculas);
-        if (tsEl) tsEl.textContent = String(Math.max(0, technicalMeta - technicalMatriculas));
+        if (tsEl) tsEl.textContent = String(Math.max(0, technicalMeta - technicalOccupancy));
 
         if (window.CLMCatalog?.readCatalog) {
           const cat = window.CLMCatalog.readCatalog().filter(i => i.active !== false);
